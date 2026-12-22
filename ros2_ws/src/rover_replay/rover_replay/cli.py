@@ -47,9 +47,18 @@ def main(argv=None):
     input_group.add_argument(
         "--fixture", type=Path, help="write and fit a generated trace"
     )
+    loc = cmd.add_parser(
+        "fusion", help="compare delayed-fix strategies on the same observations"
+    )
+    loc.add_argument("--seed", type=int, default=721)
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
+        if args.action == "fusion":
+            from .fusion_trial import fusion_trial
+
+            print(canonical(fusion_trial(args.seed)).decode())
+            return 0
         if args.action == "fit-drive":
             from .identification import describe, fixture
 

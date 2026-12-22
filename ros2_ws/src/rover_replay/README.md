@@ -34,3 +34,11 @@ Use the generated header as a template for pre-aligned data. Provide a monotone,
 The virtual plant starts from the `sim-dev` 9cb190e4 Gazebo model's 0.14 m radius and 0.93 m track. The footprint rounds out the simulator wheel locations and excludes attachments. The four channel groups follow `drive/config/drive_config.yaml` on main. Neither the channel polarity nor the actuator electrical interface is inferred. No chip, address, pulse or real bus call is involved.
 
 [The mock broker](rover_replay/broker.py) holds independent atomic channel groups on fixed device clocks. A wrong cohort inhibits its own client. A virtual bus failure inhibits all clients. It only tests logical isolation. Output disable, residual motion, stored energy, load retention and restart behavior need independent physical evidence.
+
+## Capture-time localization
+
+`python -m rover_replay fusion --seed 721` compares dead reckoning, applying delayed fixes at receipt, and the same filter correcting at capture. The input includes gyro bias, traction changes, an offset antenna, fix jumps and independent heading outliers. Both sensor streams and ground truth are synthetic.
+
+The EKF state is planar position, yaw, gyro bias and forward scale. It retains a 600 ms window, rejects fixes aged 400 ms or older and requires capture stamps aligned to motion ticks in increasing order. It gates position and heading separately, applies a Joseph covariance update and repropagates to the current tick. The continuous local frame never receives a pose reset. It only uses new calibration estimates on later increments. Interpolation is confined to the buffered local frame. Missing, reversed or implausible motion invalidates this estimator instance.
+
+The WGS84 conversion requires ellipsoidal height, a versioned origin and an independent control away from the origin. It is a local ENU fixture within 5 km. This is a candidate for testing a FromLL adapter. Real datum, antenna offsets, time alignment, covariances, IMU orientation, validation controls and controller lifecycle remain separate integration requirements.
