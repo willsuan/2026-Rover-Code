@@ -100,7 +100,8 @@ def _thin_face(poly, center, normal, camera, depth, edge_m, face_m):
 
 
 def observe_prism(
-    gray, depth_m, camera: Camera, marker_id: int, edge_m: float, face_m: float
+    gray, depth_m, camera: Camera, marker_id: int, edge_m: float, face_m: float,
+    *, rescan=True,
 ) -> Center:
     """Return one axis position only when decoded faces support a single post."""
     if (
@@ -116,34 +117,50 @@ def observe_prism(
         raise Rejected("image_format")
     if depth_m.shape != gray.shape or depth_m.dtype not in (np.float32, np.float64):
         raise Rejected("depth_format")
+
+    def fit(polygons, ids):
+        return _fit(gray, depth_m, camera, marker_id, edge_m, face_m, polygons, ids)
+
     try:
         try:
             polygons, ids = _candidates(gray)
         except Rejected as exc:
             if str(exc) != "no_marker":
                 raise
-            polygons, ids = _candidates(cv.convertScaleAbs(gray, alpha=3.5))
-        try:
-            return _fit(gray, depth_m, camera, marker_id, edge_m, face_m, polygons, ids)
-        except Rejected as exc:
-            if str(exc) not in ("undersampled", "different_posts"):
-                raise
-        augmented = _complement(gray, polygons, marker_id)
-        return _fit(
-            gray,
-            depth_m,
-            camera,
-            marker_id,
-            edge_m,
-            face_m,
-            augmented,
-            [marker_id] * len(augmented),
-        )
+            try:
+                polygons, ids = _candidates(cv.convertScaleAbs(gray, alpha=3.5))
+            except Rejected as secondary:
+                if str(secondary) != "no_marker" or not rescan or np.ptp(gray) < 25:
+                    raise
+                polygons, ids = (), ()
+        if polygons:
+            try:
+                return fit(polygons, ids)
+            except Rejected as exc:
+                if str(exc) not in ("undersampled", "different_posts"):
+                    if str(exc) != "range_disagreement" or not rescan:
+                        raise
+                else:
+                    polygons = _complement(gray, polygons, marker_id)
+                    try:
+                        return fit(polygons, [marker_id] * len(polygons))
+                    except Rejected as more:
+                        if not rescan or str(more) not in (
+                            "undersampled", "different_posts", "range_disagreement"
+                        ):
+                            raise
+
+        # Only corner proposals may come from the enlarged view. Keep the
+        # native camera, depth, photometric edges and all decoded locations.
+        proposals = _complement(gray, polygons, marker_id, resample=True)
+        if not proposals:
+            raise Rejected("no_marker")
+        return fit(proposals, [marker_id] * len(proposals))
     except (cv.error, np.linalg.LinAlgError) as exc:
         raise Rejected("vision_error") from exc
 
 
-def _complement(gray, primary, marker_id):
+def _complement(gray, primary, marker_id, *, resample=False):
     """
     Union across threshold windows. No original marker can disappear.
 
@@ -159,11 +176,22 @@ def _complement(gray, primary, marker_id):
 
     result = list(primary)
     centers = [np.mean(p.reshape(4, 2), axis=0) for p in primary]
-    for window in (5, 21, 41):
+    if resample:
+        searches = [(gray, 3), (gray, 71)]
+        if gray.size <= 320000:
+            large = cv.resize(gray, None, fx=2, fy=2, interpolation=cv.INTER_CUBIC)
+            searches.extend(((large, 21), (large, 41)))
+    else:
+        searches = [(gray, w) for w in (5, 21, 41)]
+    for image, window in searches:
         try:
-            candidates, ids = _candidates(gray, window)
-        except Rejected:
+            candidates, ids = _candidates(image, window)
+        except Rejected as exc:
+            if str(exc) != "no_marker":
+                raise
             continue
+        if image is not gray:
+            candidates = [(p + 0.5) * 0.5 - 0.5 for p in candidates]
         if len(ids) != len(candidates) or any(int(i) != marker_id for i in ids):
             raise Rejected("wrong_marker")
         matched = set()

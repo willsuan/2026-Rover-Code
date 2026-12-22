@@ -130,3 +130,48 @@ def test_secondary_search_never_drops_a_conflict(monkeypatch):
     monkeypatch.setattr(prism, "_candidates", lambda image, w: ([wider], np.array([2])))
     with pytest.raises(Rejected, match="wrong_marker"):
         prism._complement(frame, [original], 1)
+
+
+def test_refit_keeps_pixel_centers_and_native_depth(monkeypatch):
+    import perception.post_prism as prism
+
+    v = image()
+    native, ids = prism._candidates(v.gray)
+    assert len(ids) == 1
+    reference = observe_prism(v.gray, v.depth, v.camera, 1, 0.15, 0.20, rescan=False)
+
+    def scaled_only(view, window=13):
+        if view.shape == v.gray.shape:
+            raise Rejected("no_marker")
+        return [(native[0] + 0.5) * 2 - 0.5], ids
+
+    monkeypatch.setattr(prism, "_candidates", scaled_only)
+    assert observe_prism(v.gray, v.depth, v.camera, 1, 0.15, 0.20) == reference
+    with pytest.raises(Rejected, match="no_marker"):
+        observe_prism(v.gray, v.depth, v.camera, 1, 0.15, 0.20, rescan=False)
+    with pytest.raises(Rejected):
+        observe_prism(v.gray, v.depth + 0.15, v.camera, 1, 0.15, 0.20)
+    with pytest.raises(Rejected):
+        observe_prism(v.gray, np.full_like(v.depth, np.nan), v.camera, 1, 0.15, 0.20)
+
+
+def test_refit_cannot_erase_a_conflict_or_reuse_an_assignment(monkeypatch):
+    import perception.post_prism as prism
+
+    v = image()
+    native, ids = prism._candidates(v.gray)
+    scaled = (native[0] + 0.5) * 2 - 0.5
+
+    def search(view, window):
+        if view.shape == v.gray.shape:
+            return native, ids
+        return [scaled], np.array([2])
+
+    monkeypatch.setattr(prism, "_candidates", search)
+    with pytest.raises(Rejected, match="wrong_marker"):
+        prism._complement(v.gray, native, 1, resample=True)
+    monkeypatch.setattr(
+        prism, "_candidates", lambda im, w: ([native[0], native[0]], np.array([1, 1]))
+    )
+    with pytest.raises(Rejected, match="ambiguous_match"):
+        prism._complement(v.gray, native, 1, resample=True)

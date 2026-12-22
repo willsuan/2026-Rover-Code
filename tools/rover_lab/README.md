@@ -202,3 +202,11 @@ python tools/rover_lab/compare_seating.py descent.json --seed 161302 --count 100
 The `fixed` and `observed` labels denote the reference and candidate in each pair. For `height` both descend directly and only the candidate compensates drift. For `descent` both compensate and only the candidate brakes before final approach. For `both` the original fixed-height direct motion is compared to both changes together. Every pair checks the same route and retained-load history. The descent comparison also requires equal placement heights.
 
 Report completion, holds and peak force distributions over all descents. The time and per-pair peak changes are for joint completions, with that denominator recorded separately. Forces are sums over simulated deck contacts. These experiments have no calibrated physical load rating. The timing change is the extra duration of the simulated motion, independent of host execution time.
+
+### Test difficult post views in closed loop
+
+```sh
+python tools/rover_lab/compare_routes.py routes.json --seed 621410 --count 400 --fault-seeds 8 --workers 3
+```
+
+The reference uses the original native threshold search. The candidate rescans selected failed frames. A process-local test wrapper switches this option for the comparison and measures observer calls. The environment seed, fault and simulated sensor behavior stay fixed for each pair. The reported interval resamples complete nominal pairs. Frame timings include contention and run outside the virtual clock, so also check deadlines on the intended computer with real recordings.
