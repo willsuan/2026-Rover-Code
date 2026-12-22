@@ -132,3 +132,14 @@ Each attempt starts with a clear display and an explicit hands-off announcement.
 The default motion profile keeps the original standoff, a second checkpoint approximately 8 mm before contact and the reverse retreat. It coalesces other waypoints only when an independent sweep and a curvature bound on the tip path permit the longer chords. `--dense` restores a stop at every original approach step. The interpolation bound covers the ideal joint segment. Actual following error is measured separately in the simulation.
 
 The default benchmark generates 40 strings including repeats, repeats four at half the timestep and injects nine faults into each of those four attempts. Limits are regression criteria for this fixture. No physical authorization, collision rating, panel survey, occlusion model, tool change qualification, or measured gravity compensation is implied.
+
+## Pickup and delivery custody
+
+```sh
+python -m rover_replay delivery --output staged.json
+python -m rover_replay delivery --fault late_slip
+```
+
+A ledger pins the item, source and destination signs, revision, mass and grip class. A skipped stage, duplicate assignment, changed order or unresolved load prevents the next pickup. The replay requires independent contact on both sides, lift clearance, measured load and sustained retention before departure. It checks the load during transit, the sign and placement at arrival, support before release and separation with a stable item afterward. A fault holds the attempt with the original order. An uncertain load must be accounted for separately.
+
+The scripted observations exercise the decision logic and deterministic replay. Nominal masses, timeouts, load bounds, station geometry, contact and stability checks are fixture assumptions. They establish neither physical carrying capacity nor acceptable driving conditions. Use `--output` to retain every input and the decision ledger, including failed runs.

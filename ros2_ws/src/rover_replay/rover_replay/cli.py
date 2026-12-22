@@ -88,6 +88,14 @@ def main(argv=None):
     keys.add_argument("--seed", type=int, default=311)
     keys.add_argument("--fault", default="none")
     keys.add_argument("--output", type=Path, help="save a detailed trace")
+    delivery = cmd.add_parser(
+        "delivery", help="replay staged delivery against a custody ledger"
+    )
+    delivery.add_argument("--seed", type=int, default=630)
+    delivery.add_argument("--fault", default="none")
+    delivery.add_argument(
+        "--output", type=Path, help="save detailed observations and evaluation"
+    )
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
@@ -101,6 +109,22 @@ def main(argv=None):
                 seal(args.output, canonical(data) + b"\n")
                 del data["tip_trace_ms_xyz_travel"], data["key_centers"]
             print(canonical(data).decode())
+            return 0
+        if args.action == "delivery":
+            from .delivery_trial import trial as delivery_trial
+
+            result = delivery_trial(args.seed, args.fault, detail=bool(args.output))
+            if args.output:
+                seal(args.output, canonical(result) + b"\n")
+            print(
+                canonical(
+                    {
+                        k: v
+                        for k, v in result.items()
+                        if k not in ("inputs", "ledger", "trace")
+                    }
+                ).decode()
+            )
             return 0
         if args.action == "route":
             from .route_trial import run_route
