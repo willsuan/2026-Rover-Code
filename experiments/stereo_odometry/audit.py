@@ -16,7 +16,7 @@ from .pipeline import estimate
 from .sparse import match
 
 
-def reference(source, number):
+def orientation(source, number):
     first, last = devon.SEQUENCES[number]
     r = np.loadtxt(devon.log(source, "known-orientations"))
     (row,) = r[r[:, 0] == first]
@@ -25,6 +25,12 @@ def reference(source, number):
         raise ValueError("invalid_initial_rotation")
     # Dataset axis-angle convention uses a *negative* skew term.
     camera_to_enu = cv.Rodrigues(-axis * row[4] / np.linalg.norm(axis))[0]
+    return camera_to_enu
+
+
+def reference(source, number):
+    first, last = devon.SEQUENCES[number]
+    camera_to_enu = orientation(source, number)
     gps = np.loadtxt(devon.log(source, "gps-topocentric"))[first - 1 : last]
     if (
         not np.array_equal(gps[:, 0], np.arange(first, last + 1))
