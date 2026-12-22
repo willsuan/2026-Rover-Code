@@ -1,6 +1,18 @@
-# Stationary post replay
+# Local perception checks
 
-Evaluate a known practice board from paired rectified camera and registered depth images. The observer reports the marker center in the left optical frame, including range disagreement and image quality checks. The optional artificial fixture exercises three-frame verification. There are no publishers, device handles or motion commands.
+These paths use prepared images and recorded data. Keep hardware disconnected. Use separate environments for the laptop wheels and the Humble workspace.
+
+| What to check | Entry point | Evidence |
+| --- | --- | --- |
+| Calibration, geometry and refusal | [Stationary replay](#stationary-post-replay) | One receipt for each image pair, including every miss |
+| Existing recorded data | [Bag import](#import-a-recorded-ros-2-bag) and [survey scoring](survey.md) | Immutable inputs, capture stamps and held-out measurements |
+| Hammer model | [Pinned ONNX replay and timings](hammer.md) | Actual model output, a selected fixture and a blank image |
+| Wire types | [Interface tests](../../ros2_ws/src/rover_interfaces/README.md) | C++ types and Python serialization |
+| ROS delivery | [Isolated subscriber checks](#observe-a-local-ros-2-replay) | Real middleware, artificial inputs and no field endpoints |
+
+## Stationary post replay
+
+Evaluate a known practice board from paired rectified camera and registered depth images. The observer reports the marker center in the left optical frame, including range disagreement and image quality checks. The optional artificial fixture exercises three-frame verification. The offline replay opens no ROS nodes or device handles and issues no commands.
 
 ## Run from the repository root
 
@@ -118,10 +130,15 @@ colcon build --packages-up-to perception
 . install/setup.sh
 cd ..
 export ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=72
+python3 -m pytest -q ros2_ws/src/perception/test/test_yolo_publication.py
+python3 tools/rover_lab/check_yolo_delivery.py
 python3 tools/rover_lab/check_post_delivery.py --count 300
+python3 tools/rover_lab/check_hammer_delivery.py --count 200
 ```
 
-The check creates synthetic camera, registered depth and CameraInfo publishers on localhost. It measures one prepared 1280 × 720 group at a time, from stamping and publication through receipt of a typed result. It deliberately sends an expired group, a wrong ID and finally a repeated timestamp. The last one must hold the run, which produces an expected error log. Eight positive warm-ups are excluded from the timing sample.
+The callback suite and the first loopback check use controlled detector outputs and include a deliberate exception. The final loopback check runs the reviewed ONNX file. Check them separately. All three delivery scripts require a hardware-free network environment. A localhost setting alone cannot isolate other local nodes.
+
+The post check creates synthetic camera, registered depth and CameraInfo publishers on localhost. It measures one prepared 1280 × 720 group at a time, from stamping and publication through receipt of a typed result. It deliberately sends an expired group, a wrong ID and finally a repeated timestamp. The last one must hold the run, which produces an expected error log. Eight positive warm-ups are excluded from the timing sample.
 
 For a separate subscriber-only session on isolated inputs, run
 
