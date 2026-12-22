@@ -68,6 +68,14 @@ def main(argv=None):
     route.add_argument("--owner", default="local-review")
     route.add_argument("--output", type=Path)
     route.add_argument(
+        "--layout", default="none", help="unmapped virtual obstacle fixture"
+    )
+    route.add_argument(
+        "--mapping",
+        action="store_true",
+        help="use scan updates and replanning during staging",
+    )
+    route.add_argument(
         "--record", action="store_true", help="include lossless sensor inputs"
     )
     replay = cmd.add_parser(
@@ -428,7 +436,13 @@ def main(argv=None):
                 parser.error("--record requires --output")
             tape = Tape() if args.record else None
             result = run_route(
-                args.seed, args.fault, profile=profile, owner=args.owner, capture=tape
+                args.seed,
+                args.fault,
+                profile=profile,
+                owner=args.owner,
+                capture=tape,
+                layout=args.layout,
+                mapping=args.mapping,
             )
             if args.output:
                 export_route(args.output, result, tape)

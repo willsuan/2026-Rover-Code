@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+import numpy as np
+
 from .geometry import Pose, wrap
 from .planning import Plan, Terrain
 from .records import WRITERS, identifier, natural, finite
@@ -108,9 +110,51 @@ class Navigator:
         self._last = self._progress = ms
         self._index = 0
         self._best_distance = math.inf
+        self._slope_weight = slope_weight
+        self._base = self.terrain
+        self._replans = 0
         self._final_yaw = final_yaw
         self.status = "tracking"
         return self.plan
+
+    def revise(self, ms: int, pose: Pose, terrain: Terrain) -> bool:
+        """Replace only the untraveled tail. Never reset permission or the deadline."""
+        if (
+            not self.goal
+            or self.plan is None
+            or not self._last <= natural(ms) < self._deadline
+        ):
+            raise ValueError("no_active_plan")
+        prior = self._base
+        if (
+            terrain.origin != prior.origin
+            or terrain.resolution != prior.resolution
+            or terrain.inflation_m != prior.inflation_m
+            or terrain.grade_limit_deg != prior.grade_limit_deg
+            or terrain.blocked.shape != prior.blocked.shape
+            or (prior.blocked & ~terrain.blocked).any()
+            or not np.array_equal(prior.elevation, terrain.elevation, equal_nan=True)
+        ):
+            raise ValueError("changed_prior")
+        here = (pose.x, pose.y)
+        path = (here, *self.plan.points[self._index :])
+        self.terrain = terrain
+        if all(terrain.free_segment(a, b) for a, b in zip(path, path[1:])):
+            return False
+        if self._replans >= 16:
+            self._finish("replan_limit")
+            raise ValueError("replan_limit")
+        try:
+            replacement = terrain.solve(
+                here, path[-1], slope_weight=self._slope_weight, margin_m=1.85
+            )
+        except ValueError as exc:
+            self._finish("no_detour")
+            raise ValueError("no_detour") from exc
+        self._replans += 1
+        self._index = 0
+        self.plan = replacement
+        return True
 
     def cancel(self, goal_id):
         if goal_id != self.goal or not self.goal:

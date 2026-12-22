@@ -239,3 +239,11 @@ python tools/rover_lab/paired_timing.py matched --verify --ring
 Three isolated model workers share one local monotonic start time with four background processes. Two use 20 ms releases with different wait strategies. A third uses the staged wait and a 10 ms period. All run the same synthetic lease and plant operation. The physical controller frequency is unchanged. The all-process comparison adds the cost of the extra workers and their shared wakeups. It estimates relative timing under that contention. It cannot predict a new host in isolation.
 
 Check missed periods at each worker's own deadline separately from modeled 40 ms expiry. The comparison groups the latter by nonoverlapping ten-second windows at the next arrival, including the final partial window. A shared event window does not prove a common cause. See the per-arm traces and source checksums in the folder. `--ring` requires the retained circular preview. Omit the flag for a trace-only copy.
+
+### Compare surveyed and updated routes
+
+```sh
+python tools/rover_lab/map_routes.py detours.json --seed 492217 --count 25 --fault-seeds 3 --workers 3
+```
+
+For each independent scene, pair the original prior with the measured overlay in seven layouts, then run a separate fault matrix on the ridge route with mapping. The four detour layouts test the controller's response to unsurveyed obstacles. Success is never required on an impassable layout. A green decision at the wall or occupied endpoint counts as a failure. Resample complete scenes for the paired change, retaining the dependence among layouts. Review individual holds, missed fault triggers and prohibited events separately.

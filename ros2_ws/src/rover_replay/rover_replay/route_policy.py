@@ -55,6 +55,7 @@ class RoutePolicy:
         spec: TaskSpec,
         *,
         slope_weight: float = 1.0,
+        mapping: bool = False,
     ):
         run = journal.run
         self.journal = journal
@@ -66,6 +67,14 @@ class RoutePolicy:
         self.task_id = f"post-{spec.marker_id}"
         self.odom = Localizer(initial, self.epoch, "local-enu-v1")
         self.nav = Navigator(grid)
+        if type(mapping) is not bool:
+            raise ValueError("map_mode")
+        self.scan_map = None
+        self.revisions = []
+        if mapping:
+            from .scan_map import ScanMap
+
+            self.scan_map = ScanMap(grid, profile, self.epoch)
         self.lock = PostLock(profile, Rig(), spec.marker_id, self.epoch)
         self.gate = Gate(profile, self.epoch)
         self.executive = Executive(journal)
@@ -206,6 +215,29 @@ class RoutePolicy:
 
     def _propose(self, ms, data, speed, turn):
         if self.phase == "stage":
+            if self.scan_map is not None:
+                stamp = data.scan.stamp
+                pose = self.odom.map_odom.compose(self.odom.at(stamp))
+                terrain = self.scan_map.consume(ms, data.scan, pose)
+                if terrain is not None and self.nav.revise(
+                    ms, self.odom.global_pose, terrain
+                ):
+                    summary = self.scan_map.summary(ms)
+                    path = self.nav.plan
+                    self.journal.emit(
+                        ms,
+                        "mapping",
+                        "detour",
+                        dict(
+                            capture=stamp.ms,
+                            remaining_m=path.length_m,
+                            index=len(self.revisions) + 1,
+                            **summary,
+                        ),
+                    )
+                    self.revisions.append(dict(ms=ms, waypoints=path.points, **summary))
+                    # Initiate braking and require a new proposal next cycle.
+                    return Proposal(0.0, 0.0, "replanned")
             proposal = self.nav.update(
                 ms, self.odom.global_pose, data.graph, self.odom.health(ms)
             )

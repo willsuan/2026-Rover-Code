@@ -50,11 +50,11 @@ class Tape:
     def __init__(self):
         self.lines = []
 
-    def begin(self, run, initial, terrain, task, slope_weight):
+    def begin(self, run, initial, terrain, task, slope_weight, *, mapping=False):
         if self.lines:
             raise ValueError("single run per tape")
         head = dict(
-            schema="rover-tape-v1",
+            schema="rover-tape-v2-map" if mapping else "rover-tape-v1",
             run=asdict(run),
             initial=asdict(initial),
             task=asdict(task),
@@ -220,7 +220,10 @@ def _replay(raw: bytes, profile: Profile, snapshots: list[Snapshot] | None) -> b
         raise ValueError("tape checksum")
     h = parse(lines[0])
     run = Run(**h["run"])
-    if h["schema"] != "rover-tape-v1" or run.profile_sha256 != profile.sha256:
+    if (
+        h["schema"] not in ("rover-tape-v1", "rover-tape-v2-map")
+        or run.profile_sha256 != profile.sha256
+    ):
         raise ValueError("unknown tape schema or profile")
     shape = tuple(natural(n, 3, 2048) for n in h["shape"])
     if len(shape) != 2:
@@ -242,6 +245,7 @@ def _replay(raw: bytes, profile: Profile, snapshots: list[Snapshot] | None) -> b
         Pose(**h["initial"]),
         TaskSpec(**h["task"]),
         slope_weight=h["slope_weight"],
+        mapping=h["schema"] == "rover-tape-v2-map",
     )
     chassis = Chassis(policy)
     used_scan = None

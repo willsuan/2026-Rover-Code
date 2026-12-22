@@ -321,3 +321,19 @@ The deck and wrist are hypothetical. This planar test couples vehicle motion int
 For mobile placement, compare the last 100 ms of load-clearance measurements before departure and at confirmed rest, with the same arm hold pose. Reject missing, moving or inconsistent measurements. A small drop in the jaws offsets the wrist at the final descent by at most 5.5 mm. This fixture uses a 3 mm allowance for compliance and tilt. An evaluator records the sum of normal forces between the block and deck at each physics step from descent to the terminal decision. These samples never enter the correction. The checker can also read the earlier 1 mm allowance profile. The geometric target, 12 mrad tracking limit and support tests stay fixed. The arm recomputes IK and collision checks after the drive. Use `--fixed-height` on `carry` or `mobile_bench.py` for a matched comparison. With height adaptation, the mobile controller brakes at 92% of the joint chord before the final descent. Both segments follow the same collision-checked path with a fresh zero-speed endpoint. The last segment takes at least 1.10 seconds. Use `--direct-descent` to preserve the offset and remove that intermediate stop, or `--fixed-height` to disable both changes. These flags are for offline comparisons.
 
 The model's soft contacts can creep. Verify the assumed height measurement, deck datum and real gripper slip separately.
+
+## Replan around obstacles missing from the prior
+
+```sh
+python -m rover_replay route --mapping --layout double --seed 211 --record --output detour
+python -m rover_replay play detour/sensors.jsonl --journal repeated.jsonl
+python -m rover_replay route --mapping --layout wall --seed 211 --output impasse
+```
+
+Use `none`, `near`, `ridge`, `bend`, `double`, `wall` or `terminal`. Omit `--mapping` for the fixed-prior policy with the same obstacles and independent stop screen. The controller receives the same initial terrain in both cases. The evaluator alone knows the additional cylinder positions. The separate `evaluation.json` contains truth, the initial route and any replacements. The v2 map tape stores the original prior and sensor inputs with the policy selection. The existing v1 tape selects the fixed-prior policy.
+
+At staging, project each accepted range scan using odometry at capture and the current local-to-map transform. The bounded overlay integrates at most once per 120 ms. A return within six metres adds an exclusion immediately on that integration. The cell can clear after three to five new scans in which both bracketing rays clear its half-diagonal plus 35 mm. Time alone never removes a hit. Historical free labels become unknown after 600 ms. Free observations cannot remove surveyed exclusions, grade limits or the footprint margin. Keep the latest overlay even when no new solution is required.
+
+If a new exclusion breaks the remaining path, use the same goal, slope cost and original deadline. A replacement requests zero speed in that cycle. Missing coverage, cancellation, exhausted replans and unresolved obstructions stop the exercise. The terminal approach still depends on the expiring camera lock and range witness. Unknown cells beyond the measured area are only provisional routes over the surveyed map. Every proposed motion still needs independent fresh local coverage.
+
+This example assumes a **virtual 360° scan**, 180 rays, ideal known mounting, wide opaque cylinders, an eight-metre sensor horizon and a bounded low-drift map. It does not establish that a real camera covers the same space. The overlay is a quantized inverse sensor model. It does not represent small debris, overhead geometry, cliffs, moving people, tilt or ambiguous ground returns. Never substitute a front-only camera image with absent sectors labeled clear.

@@ -113,6 +113,37 @@ def scene(seed: int) -> Scene:
     )
 
 
+HAZARDS = ("none", "near", "ridge", "bend", "double", "wall", "terminal")
+
+
+def hidden_obstacles(s: Scene, layout: str):
+    """Unsurveyed cylinders, known only by the sensor model and scorer."""
+    if layout not in HAZARDS:
+        raise ValueError("unknown_layout")
+    rng = np.random.default_rng(9321 + s.seed)
+
+    def rock(x, y):
+        return (
+            x + float(rng.uniform(-0.23, 0.23)),
+            (y if s.seed % 2 else 12.8 - y) + float(rng.uniform(-0.30, 0.30)),
+            float(rng.uniform(0.31, 0.58)),
+        )
+
+    if layout == "near":
+        return (rock(4.90, 9.30),)
+    if layout == "ridge":
+        return (rock(7.40, 10.35),)
+    if layout == "bend":
+        return (rock(10.45, 9.50),)
+    if layout == "double":
+        return (rock(4.9, 9.3), rock(9.65, 10.12))
+    if layout == "wall":
+        return tuple((7.4, float(i), 0.63) for i in range(15))
+    if layout == "terminal":
+        return ((s.task.hint[0] - 2.85, s.task.hint[1], 0.42),)
+    return ()
+
+
 class Sensors:
     def __init__(self, s: Scene, fault: str):
         self.scene = s
@@ -248,11 +279,16 @@ def run_route(
     owner: str = "local-review",
     capture=None,
     load_fixture=None,
+    mapping=False,
+    layout="none",
 ) -> Result:
     if fault not in FAULTS:
         raise ValueError("unknown fault")
     profile = profile or Profile.read()
     s = scene(seed)
+    extra = hidden_obstacles(s, layout)
+    if extra:
+        s = replace(s, obstacles=s.obstacles + extra)
     run = Run(f"route-{seed}-{fault}", 1, seed, owner, profile.sha256)
     j = Journal(run)
     sensors = Sensors(s, fault)
@@ -264,6 +300,7 @@ def run_route(
         s.initial,
         s.task,
         slope_weight=slope_weight,
+        mapping=mapping,
     )
     plant = Plant(
         s.start,
@@ -273,8 +310,9 @@ def run_route(
     )
     chassis = Chassis(policy)
     if capture is not None:
-        capture.begin(run, s.initial, s.terrain, s.task, slope_weight)
+        capture.begin(run, s.initial, s.terrain, s.task, slope_weight, mapping=mapping)
     trace = []
+    driven = 0.0
     closest = math.inf
     eligibility_after_hold = blind = 0
     hold_time = rest_time = None
@@ -384,12 +422,14 @@ def run_route(
         ):
             break
         grip = s.grip if 5.0 < plant.pose.x < 9.5 else 1.0
+        prior = plant.pose
         plant.step(
             left,
             right,
             enabled=report.eligible and not chassis.bus.fault,
             grip=(grip, grip),
         )
+        driven += math.hypot(plant.pose.x - prior.x, plant.pose.y - prior.y)
     green = policy.outcome == Phase.VERIFIED
     witness = (
         0.4 <= post_gap <= 1.0
@@ -428,6 +468,16 @@ def run_route(
         path_length_m=policy.path.length_m,
         journal_sha256=digest(raw),
     )
+    details = {}
+    if mapping or extra:
+        summary.update(
+            mapping=mapping,
+            layout=layout,
+            driven_m=driven,
+            detours=len(policy.revisions),
+            map=policy.scan_map.summary(ms) if mapping else None,
+        )
+        details = dict(unsurveyed=extra, revisions=policy.revisions)
     return Result(
         summary,
         raw,
@@ -437,6 +487,7 @@ def run_route(
             post=asdict(s.post),
             hint=s.task.hint,
             waypoints=policy.path.points,
+            **details,
             initial=asdict(s.initial),
         ),
     )
