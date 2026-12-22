@@ -156,9 +156,30 @@ def main(argv=None):
     )
     nav.add_argument("--starts", type=int, default=20)
     nav.add_argument("--output", type=Path)
+    instrument = cmd.add_parser(
+        "inspect-site", help="check a committed visit against its source telemetry"
+    )
+    instrument.add_argument("archive", type=Path)
+    instrument.add_argument("run")
+    instrument.add_argument("site")
+    instrument.add_argument("--revision", type=int, default=1)
+    instrument.add_argument(
+        "--native", action="store_true", help="check installed ROS message codec"
+    )
+    instrument.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
+        if args.action == "inspect-site":
+            from .instrument_exchange import inspect
+
+            result = inspect(
+                args.archive, args.run, args.site, args.revision, cdr=args.native
+            )
+            if args.output:
+                seal(args.output, canonical(result) + b"\n")
+            print(canonical(result).decode())
+            return 0
         if args.action == "nav-check":
             from .nav_exercise import rehearse
 
