@@ -296,3 +296,5 @@ Travel here means moving the free item with the arm on a fixed fixture. A moving
 | Item angular speed | 0.03 rad/s |
 
 The virtual servo holds its last reference with gravity compensation. The limits are fixture hypotheses. The independently evaluated post-hold samples use the same simulated plant. They cannot demonstrate a physical stop, certify a tolerance or establish safe behavior after loss of power.
+
+For an optional feedback comparison in the virtual fixture, `pickup --effort-n 9.2` records both simulated slide forces after closure. The loop trims both positions together at observation times and verifies two-pad support before each adjustment. It cannot increase the nominal 26 mm command by more than 4.5 mm. Release scales the trim down with opening. `inspect-pickup` recomputes the feedback history from the logged forces. This is an experiment with the modeled actuator gains and travel. Do not adapt these settings to a physical tool without measured drive, jaw, material and feedback limits.

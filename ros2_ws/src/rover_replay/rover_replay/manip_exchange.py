@@ -15,6 +15,7 @@ from .exchange_check import require
 from .executive import Executive, Proof, Phase
 from .manip.calibration import calibrate
 from .manip.custody import Load, Transfer
+from .manip.jaw import JawLoop
 from .records import Run, Journal, canonical, digest, finite, natural, parse
 
 DEADLINE_MS = 60000
@@ -74,7 +75,13 @@ def _replay(record):
             not transfer.terminal
             and stop["ms"] == end
             and stop["reason"]
-            in ("tracking", "pad_hit_table", "pad_hit_other_part", "obstacle_contact"),
+            in (
+                "tracking",
+                "pad_hit_table",
+                "pad_hit_other_part",
+                "obstacle_contact",
+                "trim_feedback",
+            ),
             "plant stop",
         )
         transfer.stop(stop["reason"])
@@ -106,6 +113,53 @@ def _replay(record):
             "missing release evidence",
         )
     return restored
+
+
+def _trim(record, ledger):
+    if record.get("effort_setpoint_n") is None:
+        require(
+            not record.get("jaw_feedback") and not record.get("peak_trim_m"),
+            "unexpected trim",
+        )
+        return
+    control = JawLoop(record["effort_setpoint_n"])
+    require(isinstance(record["jaw_feedback"], list), "jaw records")
+    samples = iter(record["jaw_feedback"])
+    missing = object()
+    for frame, event in zip(record["inputs"], ledger["events"]):
+        if event["after"] in ("held", "verified") or control.releasing:
+            break
+        if control.last is None and frame["action"] != "close":
+            continue
+        sample = next(samples, None)
+        require(sample and frame["ms"] == sample["ms"], "jaw feedback time")
+        raw = frame["observation"]
+        try:
+            actual = control.update(
+                sample["ms"],
+                sample["left_n"],
+                sample["right_n"],
+                contact=raw["left"] and raw["right"],
+                release=frame["action"] == "lower",
+            )
+        except ValueError as exc:
+            require(
+                record["stop_event"] == dict(ms=frame["ms"], reason=str(exc))
+                and sample["trim_m"] is None,
+                "jaw failure",
+            )
+            break
+        require(
+            actual == sample["trim_m"]
+            and max(abs(sample["left_n"]), abs(sample["right_n"]))
+            <= record["peak_jaw_n"],
+            "jaw feedback",
+        )
+    require(
+        next(samples, missing) is missing and control.peak == record["peak_trim_m"],
+        "trim samples",
+    )
+    require((record["reason"] == "trim_feedback") == control.held, "trim status")
 
 
 def _hold(record):
@@ -158,6 +212,7 @@ def _hold(record):
 
 def inspect(record, profile, *, cdr=False):
     ledger = _replay(record)
+    _trim(record, ledger)
     still, placed = _hold(record)
     code = _code(record)
     log = Journal(

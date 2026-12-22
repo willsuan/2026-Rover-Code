@@ -34,7 +34,7 @@ def init(head, surface):
 
 
 def trial(job):
-    seed, style, case, physics, landing, rotate = job
+    seed, style, case, physics, landing, rotate, effort = job
     drop = None
     solid = case in CASES
     cover = case == "covered"
@@ -54,6 +54,11 @@ def trial(job):
         if landing and name == "sweep" and outcomes[name].pick:
             drop = plan(pair, outcomes[name].pick, DESTINATION, rotate=rotate)
         times[name] = (time.perf_counter_ns() - start) / 1e6
+    # Isolate controller effect by replaying exactly the same sweep and
+    # landing once with a fixed jaw reference and once with trim.
+    if effort is not None:
+        outcomes["fixed"] = outcomes["sweep"]
+        times["fixed"] = times["sweep"]
     # This adapter requires a reference at the original camera pose.
     # Only the independent scorer may consume it.
     t = make(seed, "pick", style)[1]
@@ -70,7 +75,7 @@ def trial(job):
             continue
         adjustment = (0.0, 0.0)
         turn = 0.0
-        if name == "sweep" and drop:
+        if name != "point" and drop:
             row["landing"] = asdict(drop)
             if not drop.allowed:
                 row.update(reason="landing", accepted=False)
@@ -88,10 +93,18 @@ def trial(job):
             sweep=asdict(check(points, reading)),
         )
         if physics:
-            key = (p, adjustment, turn)
+            setpoint = effort if name == "sweep" else None
+            key = (p, adjustment, turn, setpoint)
             if key not in contact:
                 contact[key] = simulate(
-                    seed, style, t, p, blocks=blocks, adjust=adjustment, turn=turn
+                    seed,
+                    style,
+                    t,
+                    p,
+                    blocks=blocks,
+                    adjust=adjustment,
+                    turn=turn,
+                    effort_n=setpoint,
                 )
             sim = contact[key]
             row["physical"] = {
@@ -99,6 +112,9 @@ def trial(job):
                 for k in (
                     "outcome",
                     "turn_rad",
+                    "peak_jaw_n",
+                    "peak_trim_m",
+                    "effort_setpoint_n",
                     "heading_error_rad",
                     "reason",
                     "obstacle_hit",
@@ -178,7 +194,47 @@ def describe(rows):
     )
 
 
-def jobs(seed, reps, solid, physics, landing=False, rotate=False):
+def controllers(rows):
+    matched = []
+    for row in rows:
+        fixed, regulated = row["fixed"], row["sweep"]
+        if {k: v for k, v in fixed.items() if k != "physical"} != {
+            k: v for k, v in regulated.items() if k != "physical"
+        }:
+            raise ValueError("unmatched controller inputs")
+        if fixed["accepted"]:
+            matched.append(dict(point=fixed, sweep=regulated))
+    if not matched:
+        return dict(attempted=0)
+    delta = describe(matched)
+    out = dict(
+        attempted=len(matched),
+        mean_gain=delta["mean_gain"],
+        interval_95=delta["interval_95"],
+        gains=delta["gains"],
+        losses=delta["losses"],
+    )
+    for label, method in (("fixed", "point"), ("regulated", "sweep")):
+        values = [
+            d[method]["physical"]
+            for d in matched
+            if d[method]["physical"]["peak_jaw_n"] is not None
+        ]
+        out[label] = dict(**delta[method], measured=len(values))
+        for channel in ("peak_jaw_n", "peak_roll_nm", "peak_trim_m", "final_error_m"):
+            x = [
+                v[channel]
+                for v in values
+                if channel != "final_error_m" or v["outcome"] == "verified"
+            ]
+            if x:
+                out[label][channel] = dict(
+                    zip(("p50", "p95", "max"), np.percentile(x, [50, 95, 100]).tolist())
+                )
+    return out
+
+
+def jobs(seed, reps, solid, physics, landing=False, rotate=False, effort=None):
     for k, case in enumerate(CASES if solid else ("ordinary", "covered")):
         for j, style in enumerate(DISTORTIONS):
             for i in range(reps):
@@ -189,6 +245,7 @@ def jobs(seed, reps, solid, physics, landing=False, rotate=False):
                     physics,
                     landing,
                     rotate,
+                    effort,
                 )
 
 
@@ -208,7 +265,10 @@ def main():
     p.add_argument("--physics", action="store_true")
     p.add_argument("--landing", action="store_true")
     p.add_argument("--turn", action="store_true")
+    p.add_argument("--effort-n", type=float)
     a = p.parse_args()
+    if a.effort_n is not None and (not a.physics or not 6 <= a.effort_n <= 10):
+        p.error("effort experiment requires physics and a setpoint from 6 to 10 N")
     if a.turn and not a.landing:
         p.error("turn requires landing")
     if (
@@ -223,7 +283,15 @@ def main():
     ) as pool:
         for row in pool.map(
             trial,
-            jobs(a.seed, a.per_cell, not a.visual, a.physics, a.landing, a.turn),
+            jobs(
+                a.seed,
+                a.per_cell,
+                not a.visual,
+                a.physics,
+                a.landing,
+                a.turn,
+                a.effort_n,
+            ),
             chunksize=2,
         ):
             rows.append(row)
@@ -236,10 +304,12 @@ def main():
         visual_only=a.visual,
         landing=a.landing,
         rotate=a.turn,
+        effort_n=a.effort_n,
         seed=a.seed,
         head_sha256=digest((a.head / "head.json").read_bytes()),
         surface_sha256=digest((a.surface / "surface.json").read_bytes()),
         overall=summary,
+        controllers=controllers(rows) if a.effort_n is not None else None,
         cases={
             k: describe([r for r in rows if r["case"] == k])
             for k in sorted(set(r["case"] for r in rows))

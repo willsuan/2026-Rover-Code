@@ -11,6 +11,7 @@ from ..delivery_trial import FIRST, frame, replay, sample
 from ..records import canonical, digest, natural
 from .calibration import calibrate, fixture
 from .custody import Transfer
+from .jaw import JawLoop
 from .gripper import TABLE, HEIGHT, CLOSED, Gripper, pickup_path
 
 FAULTS = (
@@ -38,6 +39,7 @@ def trial(
     friction=None,
     mass=None,
     width=None,
+    effort_n=None,
 ):
     """Optional offsets in metres and radians are experiment interventions."""
     if fault not in FAULTS or dt not in (0.001, 0.002):
@@ -90,6 +92,7 @@ def trial(
         dt=dt,
         fault=fault,
         tool=False,
+        effort_n=effort_n,
     )
 
 
@@ -114,6 +117,7 @@ def transfer(
     placement_offset=(0.0, 0.0),
     blocks=(),
     turn=0.0,
+    effort_n=None,
 ):
     """The planner receives only the estimate, its axis and a fixed destination.
 
@@ -146,6 +150,8 @@ def transfer(
     yaw = math.remainder(direction - axis, math.pi)
     order = replace(FIRST, mass_kg=kg)
     run = Transfer(order, 1, capacity_kg=0.25, grip="parallel")
+    regulator = JawLoop(effort_n) if effort_n is not None else None
+    forces = []
     tape = []
     trace = []
     q = path[0]
@@ -204,6 +210,24 @@ def transfer(
             )
         if run.apply(sim.ms, action, x) in ("held", "verified"):
             raise Terminal
+        if regulator and (
+            action == "close" or regulator.last is not None and not regulator.releasing
+        ):
+            left, right = map(float, sim.data.actuator_force[5:7])
+            trim = None
+            try:
+                trim = regulator.update(
+                    sim.ms,
+                    left,
+                    right,
+                    contact=x.left and x.right,
+                    release=action == "lower",
+                )
+            finally:
+                if detail:
+                    forces.append(
+                        dict(ms=sim.ms, left_n=left, right_n=right, trim_m=trim)
+                    )
         if action == "depart":
             departed = True
 
@@ -221,7 +245,11 @@ def transfer(
             t = (np.arange(len(steps)) + 0.5) / len(steps)
             derivative = 30 * t * t * (1 - t) ** 2
             velocities = derivative[:, None] * (np.array(end) - q) / (dt * len(steps))
+        if regulator and regulator.last is not None:
+            steps[:, 5] = np.clip(steps[:, 5], 0.0, CLOSED)
         for i, request in enumerate(steps, 1):
+            if regulator and regulator.last is not None:
+                request[5] = regulator.request(float(request[5]), CLOSED)
             sim.step(request, velocities[i - 1] if speed else None, stabilize)
             if i == len(steps):
                 if final or action:
@@ -304,6 +332,9 @@ def transfer(
         elapsed_ms=sim.ms,
         tracking_rad=sim.peak_error,
         peak_roll_nm=sim.peak_roll_torque,
+        peak_jaw_n=sim.peak_jaw_effort,
+        effort_setpoint_n=effort_n,
+        peak_trim_m=regulator.peak if regulator else 0.0,
         stand_m=stand,
         velocity_compensation=speed,
         roll_feedback=stabilize,
@@ -323,6 +354,7 @@ def transfer(
     if detail:
         samples = settle(sim, target)
         summary.update(
+            jaw_feedback=forces,
             hold=samples,
             hold_sha256=digest(canonical(samples)),
             survey_csv=survey.decode("ascii"),

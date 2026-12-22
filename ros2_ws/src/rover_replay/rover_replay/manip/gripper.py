@@ -250,6 +250,7 @@ class Gripper:
         self.half = self.model.geom_size[self.parts].copy()
         self.peak_error = 0.0
         self.peak_roll_torque = 0.0
+        self.peak_jaw_effort = 0.0
         self.vel_gain = np.array(
             [10.1 / 180.0, 13.1 / 240.0, 7.1 / 180.0, 1.9 / 48.0, 0.7 / 12.0]
         )
@@ -285,6 +286,11 @@ class Gripper:
             self.peak_roll_torque, float(abs(d.actuator_force[4]))
         )
         self.peak_error = max(self.peak_error, err)
+        self.peak_jaw_effort = max(
+            self.peak_jaw_effort,
+            float(abs(d.actuator_force[5])),
+            float(abs(d.actuator_force[6])),
+        )
         if self.obstacles:
             for contact in d.contact:
                 a, b = contact.geom1, contact.geom2

@@ -102,6 +102,9 @@ def main(argv=None):
     pickup.add_argument("--seed", type=int, default=362)
     pickup.add_argument("--fault", default="none")
     pickup.add_argument(
+        "--effort-n", type=float, help="optional simulated slide servo effort target"
+    )
+    pickup.add_argument(
         "--output", type=Path, help="save detailed observations and evaluation"
     )
     suit = cmd.add_parser(
@@ -266,7 +269,9 @@ def main(argv=None):
         if args.action == "pickup":
             from .manip.pick_trial import trial as pickup_trial
 
-            result = pickup_trial(args.seed, args.fault, detail=bool(args.output))
+            result = pickup_trial(
+                args.seed, args.fault, detail=bool(args.output), effort_n=args.effort_n
+            )
             if args.output:
                 seal(args.output, canonical(result) + b"\n")
             print(

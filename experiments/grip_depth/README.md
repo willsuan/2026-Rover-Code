@@ -153,3 +153,10 @@ A visible center pixel can be correct when there is no room for the fingers. The
 Add `--landing` to compare against an approach plus landing check. The fixed destination is assumed to be a surveyed, otherwise empty mat. The only unknown solids are the static source-table obstructions visible in the two depth crops. The planner removes the approximate starting tool footprint, filters isolated outliers, and checks a padded footprint of the handle, stem, head and gripper. It tries small offsets up to 20 mm inside the 45 mm placement tolerance. Original target error still counts after the shift. A real receiver needs new images and its own uncertainty estimate, including previously occluded regions. No continuous path guarantee is implied.
 
 Where the receiving fixture permits arbitrary yaw, add `--turn` with `--landing` to try reorientation. Fixed-angle placements are tested first. The remaining search is bounded to ±1 radian and screens wrist angles before the full inverse-kinematics and interpolation checks. The gripper's offset from the observed handle center rotates with the item. Report the final yaw error, placement error and peak roll torque, and count loss of grip even if clearance improves. No change of orientation is attempted by default.
+
+The optional `--effort-n 9.2` arm experiment runs a third simulation. It compares the same chosen point, landing and turn with fixed jaw closure versus a symmetric feedback adjustment. The `controllers` section counts only matched attempts. Its placement error uses completed attempts. Peak jaw effort is the maximum absolute simulated slide actuator force per jaw, including transients. Neither a contact force measurement nor a rating of the real gripper follows from these parameters.
+
+```sh
+python -m grip_depth.clearance_trial "$out/head-net" "$out/surface-net" paired-solid.json \
+  --physics --landing --turn --effort-n 9.2 --seed 41350000 --per-cell 20 --workers 2
+```
