@@ -176,3 +176,18 @@ Report dispatch delay, work and response time separately. A late completion stil
 To compare periodic phasing, repeat with `--wait paced --schedule spread`. The default aligned schedule releases the first job of each stream at the same instant. Spread offsets the first releases by 0, 3, 7, 17 and 5 ms for lease, camera, recording, planning and grip respectively. Each offset stays below one period, preserving the total number of releases. The paced wait uses repeated short sleeps without busy polling. It may consume more CPU. Keep the worker script unchanged until the run has ended.
 
 `python tools/rover_lab/overruns.py sustained` groups events by timing evidence. The per-job `release_ms` is relative to its first release. Add `phase_ms` to get `common_release_ms`. Gaps between jobs can include time spent waiting, housekeeping, and time the process was not scheduled. Their cause cannot be inferred from the two timestamps alone. Keep all skipped slots in the denominator even when p99 looks good.
+
+## Rehearse the offline stations
+
+Use the same Python environment and two model directories as `experiments/grip_depth`. Add `experiments`, `ros2_ws/src/perception`, `ros2_ws/src/rover_replay` and optionally the native terrain build to `PYTHONPATH`. Each recording needs an empty destination that does not exist yet.
+
+```sh
+python tools/rover_lab/rehearse.py record rehearsal --models "$out" --seed 71420
+python tools/rover_lab/rehearse.py verify rehearsal
+python tools/rover_lab/rehearse.py verify rehearsal --models "$out" --repeat
+python tools/rover_lab/rehearse.py record drill --models "$out" --seed 71423 --script faults
+```
+
+A record includes seven capability reviews, nine independent assisted control traces, a cancellation preflight and two generated trace-reader checks. The load CSV is an artificial input for the reader. It does not time the host. The approach and delivery share one loaded navigation run. The other fixtures reset separately. The recording includes the initial scenario, sources, evidence and checksums. The top-level receipt is written last. The nominal script expects completion at every station. The fault script expects all seven to withhold completion. Both also require the assisted and bookkeeping checks. An unexpected outcome leaves the receipt for review and exits nonzero.
+
+`verify` checks the file inventory, replayable load and navigation logs, station bindings, witnesses and verdicts. `--repeat` also regenerates every observation, model output and physics result in a new directory and requires an identical receipt. Use the same numerical dependencies and backend for this strict comparison. An evidence digest identifies bytes, not their authenticity or independent review. The rehearsal contains no authorization, physical operator, site experiments, real timing gates, video, or field results. It cannot establish readiness for a real trial.
