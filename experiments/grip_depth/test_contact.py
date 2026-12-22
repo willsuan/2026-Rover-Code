@@ -46,3 +46,39 @@ class Contact(unittest.TestCase):
         self.assertEqual(report["profiles"]["b"]["skipped"], 1)
         self.assertEqual(report["comparisons"]["b"]["mean"], 0.5)
         self.assertEqual(report["wrong_tool"], 1)
+
+
+class MultiView(unittest.TestCase):
+    def test_same_scene_known_views(self):
+        import numpy as np
+
+        for seed, style in enumerate(DISTORTIONS):
+            poses = []
+            pixels = []
+            widths = []
+            for k in range(3):
+                view, truth = make(seed + 97, "pick", style, k)
+                pos, yaw = locate(
+                    calibration(seed + 97, style, k), truth.center, truth.axis
+                )
+                poses.append((*pos, yaw))
+                widths.append(truth.width_m)
+                pixels.append(view.rgb.tobytes())
+            self.assertTrue(np.allclose(poses, poses[0], atol=1.0e-10))
+            self.assertEqual(len(set(widths)), 1)
+            self.assertEqual(len(set(pixels)), 3)
+        with self.assertRaises(ValueError):
+            make(97, "pick", "dim", 3)
+
+    def test_refuse_conflicting_or_missing_revisits(self):
+        from dataclasses import replace
+        from .multiview import Reading, choose
+
+        a = Reading(0, (0.46, 0.07, 0.276), -math.pi + 0.02, 17.0, (77, 89))
+        b = replace(a, angle=math.pi - 0.03, index=1, score=18.0)
+        c = replace(a, index=2, point=(0.46, -0.07, 0.276), score=20.0)
+        self.assertEqual(choose((a, b, c), "two"), b)
+        self.assertEqual(choose((None, b, c), "revisit"), b)
+        self.assertIsNone(choose((a, None, c), "best"))
+        self.assertIsNone(choose((None, None, c), "two"))
+        self.assertIsNone(choose((None, None, None), "best"))

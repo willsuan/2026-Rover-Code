@@ -48,3 +48,15 @@ The separate contact study needs the `rover_replay` package on `PYTHONPATH`, Ope
 This is a conditional simulation on positive detections. Each rejected target counts as a missed opportunity. Every paired negative is inspected and an accepted negative counts as a wrong tool. Negative contacts and surrounding clutter are not simulated. Rendered geometry and the three-box proxy differ. No link to an actual gripper or motor controller exists. The absolute rates are sensitive to friction, active force, proxy inertia and unobserved arm parameters.
 
 `--profiles original centered velocity feedback higher` selects an ablation. The original uses the proposed depth point. Centered switches to the cross-section point. Velocity adds a damping feedforward term and a quicker quintic motion. Feedback adds a bounded roll correction during the entire transfer. Higher adds 25 mm of standoff, bringing the lift to 108 mm. Tracking always uses the unmodified joint reference. A 12 mrad following error or less than 40 mm of measured whole-tool carry clearance still fails. Compare roll torque as well as success and time. The fixture's instantaneous feedback and bias compensation may be unachievable on hardware.
+
+## Revisit study
+
+```sh
+python -m grip_depth.multiview "$out/edge" views.json
+python -m grip_depth.multiview "$out/edge" lift.json --physics --seed 841293 --per-style 54
+python -m unittest grip_depth.test_contact
+```
+
+Three virtual cameras share a fixed table origin, clutter, object, material and orientation. The first uses the original sampled optics and pose. The second and third change distance, azimuth, tilt and sensor noise. Selection uses the same frozen strict joint cutoff and a valid cross section. `first` uses only the first view. `revisit` uses the earliest valid reading. `best` prioritizes agreement and then confidence, rejecting conflicting reads. `two` also requires a supporting view. The chosen point always belongs to one actual observation. Different policies may use the same simulation for identical inputs. The view count is the number of positive views the policy would need. The analysis renders all three and does not model camera travel time or view acquisition risk.
+
+These are hypothetical calibrated poses. Verify visibility, feasible camera placement, accumulated positioning error, object motion, latency and obstruction before interpreting a second view as available. The narrow test scenes cannot establish a rate for arbitrary tools.

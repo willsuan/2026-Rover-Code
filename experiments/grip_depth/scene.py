@@ -159,7 +159,7 @@ class Rig:
         return np.asarray(axis) @ self.rotation
 
 
-def _layout(seed, style):
+def _layout(seed, style, index=0):
     if style not in DISTORTIONS:
         raise ValueError(style)
     r = np.random.default_rng(seed)
@@ -167,21 +167,32 @@ def _layout(seed, style):
     z0 = float(r.uniform(0.61, 0.88))
     tilt = float(r.uniform(0.84, 1.04) if style == "steep" else r.uniform(0.06, 0.77))
     x0, y0 = r.uniform(-0.050, 0.050, 2)
+    if type(index) is not int or not 0 <= index <= 2:
+        raise ValueError("unknown camera")
+    if index:
+        # Additional calibrated viewpoints keep the object and clutter fixed.
+        z0, tilt = ((0.72, 0.19), (0.765, 0.32))[index - 1]
     c, s = math.cos(tilt), math.sin(tilt)
     a, b = math.cos(yaw), math.sin(yaw)
     world_camera = np.array([[1.0, 0.0, 0.0], [0.0, -c, -s], [0.0, s, -c]])
+    if index:
+        alpha = (1.03, -1.14)[index - 1]
+        ca, sa = math.cos(alpha), math.sin(alpha)
+        world_camera = world_camera @ np.array(
+            [[ca, -sa, 0.0], [sa, ca, 0.0], [0.0, 0.0, 1.0]]
+        )
     return Rig(world_camera, z0), r, a, b, c, s, x0, y0
 
 
-def calibration(seed, style):
-    return _layout(seed, style)[0]
+def calibration(seed, style, index=0):
+    return _layout(seed, style, index)[0]
 
 
-def make(seed: int, label: str, style: str) -> tuple[View, Truth]:
-    rig, r, a, b, c, s, x0, y0 = _layout(seed, style)
+def make(seed: int, label: str, style: str, index: int = 0) -> tuple[View, Truth]:
+    rig, r, a, b, c, s, x0, y0 = _layout(seed, style, index)
     world_camera, z0 = rig.rotation, rig.depth_at_origin
     rng = np.random.default_rng(seed + 73191)
-    noise = np.random.default_rng(seed + 107766)
+    noise = np.random.default_rng(seed + 107766 + 8000011 * index)
     rot = np.array([[a, -b, 0.0], [b, a, 0.0], [0.0, 0.0, 1.0]])
     base = rng.uniform(75.0, 190.0, 3)
     grip_color = rng.uniform(30.0, 222.0, 3)
@@ -308,7 +319,7 @@ def make(seed: int, label: str, style: str) -> tuple[View, Truth]:
     return View(rgb, measured.astype(np.float32)), Truth(
         strip,
         label == "pick",
-        (-b, -c * a, s * a),
+        tuple(map(float, world_camera @ [-b, a, 0.0])),
         tuple(map(float, center)),
         float(2 * width),
     )
