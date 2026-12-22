@@ -117,11 +117,12 @@ def _marker(gray, marker_id):
         corners, ids, _ = aruco.detectMarkers(gray, dictionary)
     if ids is None:
         raise Rejected('no_marker')
-    if len(ids) != 1:
+    if np.size(ids) != 1 or len(corners) != 1:
         raise Rejected('multiple_markers')
-    if int(ids[0, 0]) != marker_id:
+    # Python bindings return either (N, 1) or (N,) depending on the build.
+    if int(np.asarray(ids).item()) != marker_id:
         raise Rejected('wrong_marker')
-    pixels = corners[0][0].copy()
+    pixels = corners[0].reshape(4, 2).copy()
     side = float(np.min(np.linalg.norm(pixels - np.roll(pixels, 1, axis=0), axis=1)))
     if side < 12:
         raise Rejected('undersampled')
