@@ -142,6 +142,28 @@ def heads(label, seed):
                 0.037,
             )
         ]
+    if label == "offset_mallet":
+        return [(box(0.076, 0.104, 0.155) + np.array([0.022, 0.0]), 0.042)]
+    if label == "hoe":
+        return [
+            ([(-0.054, 0.120), (0.066, 0.123), (0.092, 0.192), (-0.090, 0.184)], 0.034)
+        ]
+    if label == "crossbar":
+        return [
+            (
+                [
+                    (-0.092, 0.11),
+                    (0.065, 0.115),
+                    (0.065, 0.087),
+                    (0.099, 0.087),
+                    (0.099, 0.174),
+                    (0.065, 0.174),
+                    (0.065, 0.15),
+                    (-0.092, 0.147),
+                ],
+                0.038,
+            )
+        ]
     raise ValueError(label)
 
 
@@ -159,7 +181,24 @@ class Rig:
         return np.asarray(axis) @ self.rotation
 
 
-def _layout(seed, style, index=0):
+@dataclass(frozen=True)
+class Look:
+    """One alternative calibrated view, specified without object information."""
+
+    distance_m: float
+    tilt_rad: float
+    azimuth_rad: float
+
+    def __post_init__(self):
+        if not (
+            0.50 <= self.distance_m <= 0.92
+            and 0 <= self.tilt_rad <= 0.75
+            and abs(self.azimuth_rad) <= math.pi
+        ):
+            raise ValueError("outside observation fixture")
+
+
+def _layout(seed, style, index=0, look=None):
     if style not in DISTORTIONS:
         raise ValueError(style)
     r = np.random.default_rng(seed)
@@ -169,14 +208,18 @@ def _layout(seed, style, index=0):
     x0, y0 = r.uniform(-0.050, 0.050, 2)
     if type(index) is not int or not 0 <= index <= 2:
         raise ValueError("unknown camera")
+    if look is not None:
+        if not isinstance(look, Look) or index:
+            raise ValueError("ambiguous viewpoint")
+        z0, tilt = look.distance_m, look.tilt_rad
     if index:
         # Additional calibrated viewpoints keep the object and clutter fixed.
         z0, tilt = ((0.72, 0.19), (0.765, 0.32))[index - 1]
     c, s = math.cos(tilt), math.sin(tilt)
     a, b = math.cos(yaw), math.sin(yaw)
     world_camera = np.array([[1.0, 0.0, 0.0], [0.0, -c, -s], [0.0, s, -c]])
-    if index:
-        alpha = (1.03, -1.14)[index - 1]
+    if index or look is not None:
+        alpha = look.azimuth_rad if look is not None else (1.03, -1.14)[index - 1]
         ca, sa = math.cos(alpha), math.sin(alpha)
         world_camera = world_camera @ np.array(
             [[ca, -sa, 0.0], [sa, ca, 0.0], [0.0, 0.0, 1.0]]
@@ -184,17 +227,45 @@ def _layout(seed, style, index=0):
     return Rig(world_camera, z0), r, a, b, c, s, x0, y0
 
 
-def calibration(seed, style, index=0):
-    return _layout(seed, style, index)[0]
+def calibration(seed, style, index=0, *, look=None):
+    return _layout(seed, style, index, look)[0]
 
 
 def make(
-    seed: int, label: str, style: str, index: int = 0, *, cover=False
+    seed: int,
+    label: str,
+    style: str,
+    index: int = 0,
+    *,
+    cover=False,
+    look: Look | None = None,
+    sample: int = 0,
 ) -> tuple[View, Truth]:
-    rig, r, a, b, c, s, x0, y0 = _layout(seed, style, index)
+    views, truth = sequence(
+        seed, label, style, index, cover=cover, look=look, sample=sample, count=1
+    )
+    return views[0], truth
+
+
+def sequence(
+    seed: int,
+    label: str,
+    style: str,
+    index: int = 0,
+    *,
+    cover=False,
+    look: Look | None = None,
+    sample: int = 0,
+    count: int = 5,
+):
+    """Reuse one fixed scene across consecutive sensor-noise realizations."""
+    if type(count) is not int or not 1 <= count <= 9:
+        raise ValueError("capture count")
+    if type(sample) is not int or not 0 <= sample <= 32:
+        raise ValueError("capture index")
+    rig, r, a, b, c, s, x0, y0 = _layout(seed, style, index, look)
     world_camera, z0 = rig.rotation, rig.depth_at_origin
     rng = np.random.default_rng(seed + 73191)
-    noise = np.random.default_rng(seed + 107766 + 8000011 * index)
     rot = np.array([[a, -b, 0.0], [b, a, 0.0], [0.0, 0.0, 1.0]])
     base = rng.uniform(75.0, 190.0, 3)
     grip_color = rng.uniform(30.0, 222.0, 3)
@@ -316,6 +387,20 @@ def make(
             image * (1 - 0.55 * glare[:, :, None]) + 137 * glare[:, :, None], 0, 255
         ).astype(np.uint8)
     rgb = cv.GaussianBlur(image, (3, 3), 0.68)
+    views = tuple(
+        _readout(rgb, depth, style, seed, index, sample + j) for j in range(count)
+    )
+    return views, Truth(
+        strip,
+        label == "pick",
+        tuple(map(float, world_camera @ [-b, a, 0.0])),
+        tuple(map(float, center)),
+        float(2 * width),
+    )
+
+
+def _readout(rgb, depth, style, seed, index, sample):
+    noise = np.random.default_rng(seed + 107766 + 8000011 * index + 44000201 * sample)
     rgb = np.clip(rgb.astype(float) + noise.normal(0, 3.4, (N, N, 1)), 0, 255).astype(
         np.uint8
     )
@@ -327,10 +412,4 @@ def make(
     if style == "holes":
         missing |= cv.resize(noise.random((18, 18)), (N, N)) < 0.15
     measured[missing] = np.nan
-    return View(rgb, measured.astype(np.float32)), Truth(
-        strip,
-        label == "pick",
-        tuple(map(float, world_camera @ [-b, a, 0.0])),
-        tuple(map(float, center)),
-        float(2 * width),
-    )
+    return View(rgb, measured.astype(np.float32))

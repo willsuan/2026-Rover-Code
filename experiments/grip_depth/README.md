@@ -82,3 +82,28 @@ python -m grip_depth.guard_trial "$out/edge" "$out/surface-net" "$out/cover.json
 ```
 
 The training command accepts `--device cuda` for a suitable isolated environment. The tuning rule rejects at least 95% of known invalid recentered pixels on the tuning split. This is a finite sample criterion. Evaluate ONNX decisions separately from the PyTorch reference and keep the threshold with its model. The final trials compare the observed headward selection with and without the veto. If it rejects a shifted point, the original point must pass its own check before selection. Another view is considered only when no valid choice remains. Presence of a visible pixel cannot rule out obstacles elsewhere along the approach. Extra obstructions affect image visibility only, so the cover challenge is intended for vision testing. A meaningful transfer needs both a labeled valid point and a verified physical result in the fixture.
+
+## Paired head and surface check
+
+The [paired head classifier](head_model.py) learns tool identity from two independently reconstructed head crops. A shared encoder forms two embeddings. The combined classifier sees their mean and absolute difference. The loss also checks the label from either view alone. Training and tuning include the previously studied tapered and notched shapes. Fork, offset mallet, hoe and crossbar stay out of both. A paired negative shares the target's placement, lighting and clutter. A view without geometry is omitted from classifier training and counted in end-to-end trials.
+
+From the repository root set the same package paths in the training and evaluation environments. Generate the data using the standalone replay dependencies. Use the pinned PyTorch environment for fitting and export. For a CPU-only inspection use NumPy and OpenCV. A contact study additionally needs MuJoCo.
+
+```sh
+export PYTHONPATH="$PWD/experiments:$PWD/ros2_ws/src/rover_replay:$PWD/ros2_ws/src/perception"
+python -m unittest grip_depth.test_burst grip_depth.test_contact
+python -m grip_depth.head_data "$out/head-data" --workers 4
+python -m grip_depth.head_model fit "$out/head-data" "$out/head-net"
+python -m grip_depth.head_model verify "$out/head-data" "$out/head-net"
+```
+
+Both table views are fixed hypotheses. Each uses five frames with synthetic acquisition times 20 ms apart. The [burst reader](burst.py) requires consecutive exposures, the same calibration, a stationary indication and no large local image change. It rejects depth outliers in inverse range, requires recent support, and leaves unsupported pixels unknown. A stationary flag does not prove stationarity. Correlated bias, movement during the camera change and inaccurate rig transforms can invalidate the result.
+
+The [second opinion](active.py) requires both head logits to be positive and an order-independent score above a cutoff fixed on tuning negatives. It checks alignment between two independently observed shafts. A grip pixel must be supported in the other registered view with matching depth. The separate surface network checks both images. The comparison evaluates each method first and applies scoring labels only afterwards. The retained baseline has its original cutoff. No live action interface consumes either model.
+
+```sh
+python -m grip_depth.head_trial "$out/edge-center" "$out/surface-net" "$out/head-net" pairs.json \
+  --seed 30242000 --per-style 64 --physics --workers 4
+```
+
+The `only` comparison replaces the whole original inspection. The `recover` comparison retains the unmodified first choice and requests the new procedure on abstention. For scoring, both sets of choices are generated even when the additional views would be unnecessary. Negative proposals are counted without physics. The reported selection timer excludes rendering, camera movement, exposure, fusion and the initial registration. It is a component time.

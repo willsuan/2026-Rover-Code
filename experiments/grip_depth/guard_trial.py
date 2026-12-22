@@ -73,6 +73,37 @@ def first_usable(seed, style, label, cover):
     return (raw, guarded), truth
 
 
+def simulate(seed, style, truth, pick):
+    """Score a frozen choice with the same sampled mechanics for each method."""
+    r = pick.chosen
+    rng = np.random.default_rng(1763 + seed)
+    kg = float(rng.uniform(0.145, 0.222))
+    mu = float(rng.uniform(0.58, 1.0))
+    source, axis = locate(calibration(seed, style), truth.center, truth.axis)
+    off = tuple(a - b for a, b in zip(r.point[:2], pick.anchor.point[:2]))
+    try:
+        result = transfer(
+            seed,
+            source,
+            axis,
+            truth.width_m,
+            kg,
+            mu,
+            r.point,
+            math.remainder(r.angle, math.pi),
+            DESTINATION,
+            speed=True,
+            stabilize=True,
+            stand=0.108,
+            placement_offset=off,
+        )
+    except ValueError as e:
+        if str(e) not in ("outside_fixture", "bench_bounds", "blocked_fixture"):
+            raise
+        result = dict(outcome="abstained", reason=str(e))
+    return result
+
+
 def episode(args):
     seed, style, negative, cover, physics = args
     positives, truth = first_usable(seed, style, "pick", cover)
@@ -80,9 +111,6 @@ def episode(args):
     # Label access and physics evaluation only after both policy decisions.
     sim = {}
     out = {}
-    rng = np.random.default_rng(1763 + seed)
-    kg = float(rng.uniform(0.145, 0.222))
-    mu = float(rng.uniform(0.58, 1.0))
     for method, pick, wrong in zip(("baseline", "guard"), positives, negatives):
         row = dict(wrong_tool=bool(wrong), accepted=bool(pick))
         out[method] = row
@@ -99,31 +127,7 @@ def episode(args):
         if not physics:
             continue
         if r not in sim:
-            source, axis = locate(
-                calibration(seed, style), truth[0].center, truth[0].axis
-            )
-            off = tuple(a - b for a, b in zip(r.point[:2], pick.anchor.point[:2]))
-            try:
-                result = transfer(
-                    seed,
-                    source,
-                    axis,
-                    truth[0].width_m,
-                    kg,
-                    mu,
-                    r.point,
-                    math.remainder(r.angle, math.pi),
-                    DESTINATION,
-                    speed=True,
-                    stabilize=True,
-                    stand=0.108,
-                    placement_offset=off,
-                )
-            except ValueError as e:
-                if str(e) not in ("outside_fixture", "bench_bounds", "blocked_fixture"):
-                    raise
-                result = dict(outcome="abstained", reason=str(e))
-            sim[r] = result
+            sim[r] = simulate(seed, style, truth[0], pick)
         row["simulation"] = sim[r]
     return dict(seed=seed, style=style, negative=negative, cover=cover, **out)
 

@@ -1,0 +1,102 @@
+"""Paired identity plus a separate observed, cross-checked contact surface.
+
+No scene category, random seed, truth mask or physics state is an input.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import math
+import numpy as np
+
+from .balance import offset_reading
+from .center import recenter
+from .contact import locate
+from .guard_trial import Pick
+from .head_data import extract
+from .head_observer import score
+from .multiview import Reading
+from .surface import crop
+
+
+@dataclass(frozen=True)
+class Choice:
+    pick: Pick | None
+    reason: str
+    identity: float | None = None
+    logit_a: float | None = None
+    logit_b: float | None = None
+    axis_error: float | None = None
+    cross_error: float | None = None
+    gap: float | None = None
+
+
+def _reading(obs):
+    proposal = obs.candidate
+    center = recenter(obs.image, proposal)
+    point, angle = locate(obs.rig, center.point_m, proposal.direction)
+    return Reading(obs.index, point, angle, proposal.score, center.pixel)
+
+
+def _other_pixel(reading, other):
+    # Table registration is part of the fixture and must be measured on a rig.
+    table = np.array([reading.point[0] - 0.500, reading.point[1] - 0.083, 0.032])
+    q = other.rig.rotation @ table + [0.0, 0.0, other.rig.depth_at_origin]
+    if not 0.2 < q[2] < 2.0:
+        raise ValueError("projection")
+    pix = tuple(int(round(79.5 + other.image.focal * v / q[2])) for v in q[:2])
+    u, v = pix
+    if not 1 <= u < 159 or not 1 <= v < 159:
+        raise ValueError("border")
+    depth = other.image.depth[v - 1 : v + 2, u - 1 : u + 2]
+    # A local majority must observe this surface. A nearby offset cannot
+    # establish support if the actual projected pixel is missing or occluded.
+    agrees = np.abs(depth - q[2]) < 0.012
+    if not agrees[1, 1] or np.count_nonzero(agrees) < 5:
+        raise ValueError("depth_disagreement")
+    return pix
+
+
+def decide(pair, identifier, surface):
+    patch = extract(pair)
+    if patch is None:
+        return Choice(None, "missing_geometry")
+    logits = identifier.evaluate(patch)
+    value = float(score(logits))
+    flags = dict(identity=value, logit_a=float(logits[1]), logit_b=float(logits[2]))
+    if value < identifier.cutoff or min(logits[1:]) <= 0:
+        return Choice(None, "identity", **flags)
+    try:
+        readings = [_reading(x) for x in pair]
+    except ValueError:
+        return Choice(None, "registration", **flags)
+    a, b = readings
+    diff = math.remainder(b.angle - a.angle, math.tau)
+    delta = np.subtract(b.point[:2], a.point[:2])
+    yaw = a.angle + 0.5 * diff
+    across = abs(math.cos(yaw) * delta[1] - math.sin(yaw) * delta[0])
+    gap = float(np.linalg.norm(delta))
+    flags.update(axis_error=abs(diff), cross_error=float(across), gap=gap)
+    if abs(diff) > 0.11 or across > 0.0075 or gap > 0.035:
+        return Choice(None, "geometry_disagreement", **flags)
+    choices = []
+    for k, base in enumerate(readings):
+        now = pair[k]
+        other = pair[1 - k]
+        shifted = offset_reading(now.image, now.rig, base, 0.024)
+        for item in (shifted, base):
+            if item is None:
+                continue
+            try:
+                pixel = _other_pixel(item, other)
+                primary = surface.score(crop(now.image, now.rig, item.pixel))
+                check = surface.score(crop(other.image, other.rig, pixel))
+            except ValueError:
+                continue
+            lower = min(primary, check)
+            if lower >= surface.cutoff:
+                rank = (item != base, lower, base.score, -base.index)
+                choices.append((rank, Pick(base, item, lower)))
+    if not choices:
+        return Choice(None, "surface", **flags)
+    return Choice(max(choices, key=lambda x: x[0])[1], "observed", **flags)
