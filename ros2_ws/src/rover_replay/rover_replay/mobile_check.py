@@ -158,6 +158,22 @@ def check(summary, record, samples, raw, profile):
         and transfer.possession == summary["possession"] == record["possession"],
         "mobile transfer",
     )
+    from .manip.seat import correction
+
+    require(type(summary.get("adapt", False)) is bool, "seat profile")
+    adjusted = 0.0
+    if route and route["verified"] and loss is None and summary.get("adapt", False):
+        try:
+            adjusted = correction(record["inputs"], start, end)
+        except ValueError as e:
+            require(
+                transfer.reason == str(e) and record["elapsed_ms"] == end,
+                "seat failure",
+            )
+    require(
+        record.get("seat_m", 0.0) == summary.get("seat_m", 0.0) == adjusted,
+        "seat mismatch",
+    )
     _trim(record, record["ledger"])
     success = transfer.phase == "verified"
     if success:

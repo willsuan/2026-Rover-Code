@@ -185,6 +185,11 @@ def main(argv=None):
     carry.add_argument("--seed", type=int, default=211)
     carry.add_argument("--fault", default="none")
     carry.add_argument(
+        "--fixed-height",
+        action="store_true",
+        help="use the nominal wrist height for comparison",
+    )
+    carry.add_argument(
         "--output", type=Path, help="record the payload, telemetry and sensor tape"
     )
     carry_check = cmd.add_parser(
@@ -401,7 +406,11 @@ def main(argv=None):
             from .mobile import trial as mobile_trial
 
             result = mobile_trial(
-                args.seed, args.fault, profile=profile, folder=args.output
+                args.seed,
+                args.fault,
+                profile=profile,
+                folder=args.output,
+                adapt=not args.fixed_height,
             )
             print(canonical(result).decode())
             return 0

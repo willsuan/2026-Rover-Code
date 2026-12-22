@@ -12,6 +12,7 @@ from ..records import canonical, digest, natural
 from .calibration import calibrate, fixture
 from .custody import Transfer
 from .jaw import JawLoop
+from .seat import correction
 from .gripper import TABLE, HEIGHT, CLOSED, Gripper, pickup_path
 
 FAULTS = (
@@ -164,6 +165,7 @@ def transfer(
     min_clearance = math.inf
 
     stop_event = None
+    seat_m = 0.0
 
     class Terminal(Exception):
         pass
@@ -298,6 +300,20 @@ def transfer(
                 raise Terminal
             if not carrier.arrived:
                 raise ValueError("route_not_verified")
+            if carrier.adapt:
+                seat_m = correction(tape, carrier.entered, sim.ms)
+                replanned = pickup_path(
+                    arm,
+                    estimate,
+                    release,
+                    direction,
+                    stand=stand,
+                    turn=turn,
+                    seat_m=seat_m,
+                )
+                if replanned[:3] != path[:3]:
+                    raise ValueError("lift_pose_mismatch")
+                path = replanned
         if fault == "slip":
             for geom in [sim.item, *sim.pads]:
                 sim.model.geom_friction[geom, 0] = 0.008
@@ -334,6 +350,7 @@ def transfer(
     summary = dict(
         scope="synthetic-arm-and-free-load",
         base="fixed" if carrier is None else "transport",
+        seat_m=seat_m,
         stop_event=stop_event,
         calibration_sha256=digest(survey),
         seed=seed,

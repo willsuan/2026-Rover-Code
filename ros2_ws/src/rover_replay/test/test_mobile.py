@@ -40,7 +40,16 @@ def test_replay_loaded_drive_and_release(trip):
 
 
 @pytest.mark.parametrize(
-    "bad", ["sample", "status", "clock", "impersonation", "provenance", "early_release"]
+    "bad",
+    [
+        "sample",
+        "status",
+        "clock",
+        "impersonation",
+        "provenance",
+        "early_release",
+        "seat",
+    ],
 )
 def test_independent_cross_checks(trip, bad):
     p, _ = trip
@@ -57,6 +66,8 @@ def test_independent_cross_checks(trip, bad):
     elif bad == "impersonation":
         s["seed"] += 11
         r["seed"] = s["seed"]
+    elif bad == "seat":
+        s["seat_m"] = r["seat_m"] = 0.0
     elif bad == "provenance":
         x = next(x for x in r["inputs"] if x["action"] == "travel")
         x["observation"]["stationary_base"] = True

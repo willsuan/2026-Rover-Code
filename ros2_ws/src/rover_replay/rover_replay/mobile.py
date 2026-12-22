@@ -56,7 +56,8 @@ def acceleration(v0, w0, v, w, position, relative, dt=0.020):
 
 
 class Carrier:
-    def __init__(self, seed, fault, profile, record):
+    def __init__(self, seed, fault, profile, record, adapt):
+        self.adapt = adapt
         self.seed = seed
         self.fault = fault
         self.profile = profile
@@ -185,12 +186,14 @@ class Carrier:
         return self.first_loss is None
 
 
-def trial(seed=211, fault="none", *, profile=None, folder=None, detail=False):
+def trial(
+    seed=211, fault="none", *, profile=None, folder=None, detail=False, adapt=True
+):
     natural(seed, 1, 2**31)
     if fault not in FAULTS:
         raise ValueError("mobile scenario")
     profile = profile or Profile.read()
-    carrier = Carrier(seed, fault, profile, folder is not None)
+    carrier = Carrier(seed, fault, profile, folder is not None, adapt)
     rng = np.random.default_rng(seed + 42861)
 
     def draw(low, high):
@@ -302,6 +305,9 @@ def trial(seed=211, fault="none", *, profile=None, folder=None, detail=False):
         verified=verified,
         final_error_m=record["final_error_m"],
         elapsed_ms=record["elapsed_ms"],
+        tracking_rad=record["tracking_rad"],
+        seat_m=record["seat_m"],
+        adapt=adapt,
         transfer_sha256=digest(canonical(record)),
         samples_sha256=digest(canonical(carrier.log)),
     )

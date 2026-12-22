@@ -14,7 +14,7 @@ from rover_replay.records import canonical, seal
 
 def run(job):
     cv.setNumThreads(1)
-    return trial(*job)
+    return trial(job[0], job[1], adapt=job[2])
 
 
 def report(rows):
@@ -57,6 +57,7 @@ def main():
     p.add_argument("--normal", type=int, default=60)
     p.add_argument("--per-fault", type=int, default=3)
     p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--fixed-height", action="store_true")
     a = p.parse_args()
     if not (1 <= a.normal <= 1000 and 1 <= a.per_fault <= 100 and 1 <= a.workers <= 16):
         p.error("invalid bench size")
@@ -65,6 +66,7 @@ def main():
         for i, case in enumerate(FAULTS[1:])
         for j in range(a.per_fault)
     ]
+    jobs = [(*j, not a.fixed_height) for j in jobs]
     rows = []
     with ProcessPoolExecutor(max_workers=a.workers) as pool:
         for r in pool.map(run, jobs, chunksize=1):
