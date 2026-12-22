@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from .center import recenter
 from .dataset import DTYPE, pair, schedule
 from .model import Verifier, normalize, save, restore
 from .proposal import propose, plane
@@ -36,6 +37,15 @@ class Study(unittest.TestCase):
             self.assertEqual(a[1][0], b[1][0])
         v, t = make(0, "pick", "clear")
         self.assertTrue(t.hit(propose(v).pixel))
+
+    def test_cross_section(self):
+        for k in range(5):
+            v, t = make(k, "pick", "clear")
+            result = recenter(v, propose(v))
+            self.assertTrue(t.hit(result.pixel))
+            self.assertGreaterEqual(result.support, 3)
+        no_depth = View(v.rgb, np.full_like(v.depth, np.nan))
+        self.assertIsNone(recenter(no_depth, propose(v)).pixel)
 
     def test_degenerate_plane(self):
         z = np.full((N, N), np.nan, np.float32)

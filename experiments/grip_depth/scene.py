@@ -31,7 +31,7 @@ class View:
 class Truth:
     grip: np.ndarray
     target: bool
-    axis: tuple[float, float]
+    axis: tuple[float, float, float]
     center: tuple[float, float, float]
 
     def hit(self, point):
@@ -280,5 +280,5 @@ def make(seed: int, label: str, style: str) -> tuple[View, Truth]:
         missing |= cv.resize(noise.random((18, 18)), (N, N)) < 0.15
     measured[missing] = np.nan
     return View(rgb, measured.astype(np.float32)), Truth(
-        strip, label == "pick", (-b, a), tuple(map(float, center))
+        strip, label == "pick", (-b, -c * a, s * a), tuple(map(float, center))
     )

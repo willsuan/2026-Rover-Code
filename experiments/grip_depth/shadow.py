@@ -16,6 +16,7 @@ import cv2 as cv
 import numpy as np
 
 from .proposal import propose
+from .center import recenter
 
 
 class OfflineEnsemble:
@@ -66,6 +67,14 @@ class OfflineEnsemble:
         if p.pixel is None:
             result["above_synthetic_cut"] = False
             return result
+        correction = recenter(view, p)
+        result["cross_section"] = dict(
+            status=correction.reason,
+            pixel=correction.pixel,
+            observed_surface_xyz_m=correction.point_m,
+            shift_m=correction.shift_m,
+            support=correction.support,
+        )
         single, ensemble = self.infer(p.patch)
         joint = ensemble + 18.0 * (p.score - 0.75)
         return dict(

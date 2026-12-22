@@ -34,3 +34,9 @@ python -m grip_depth.edge "$out/models" "$out/cutoffs.json" "$out/test.npz" "$ou
 `python -m grip_depth.shadow "$out/edge" crop.npz` accepts a NumPy archive produced locally without pickled objects. Include `rgb` as RGB uint8 H×W×3, `depth` as float32 axial metres with NaN for missing pixels, scalar `focal` in pixels, `calibration` as a nonempty string, `pair_skew_ms` as an integer magnitude from 0–10 and string fields `mode=rectified_axial_m` and `frame=optical`. Supply an already registered centered crop. Neither skew nor registration can be inferred from these arrays. Audit the original timestamps and intrinsics before interpreting a score.
 
 A real comparison needs a measured inventory, distinct training and held-out sites, missing and reflective surfaces, nonplanar ground, unknown tools, physical grasp margins, verification by custody sensors and timing on the selected host. Count every abstention and failed proposal. A synthetic cutoff is never deployment approval.
+
+## Measure centering separately
+
+`python -m grip_depth.center_trial "$out/edge" "$out/cross_section" --workers 3` uses new scene keys and the frozen strict joint cutoff. The extra estimate fits the local upper surface from measured depth around the candidate. It assumes a flat supporting patch and a nominal 32 mm handle height. Visible strip accuracy can hide a large metric error. Compare perpendicular distance to the true axis for **the same accepted pairs**, and also report any additional abstentions and all off-strip points.
+
+The offline inspector reports both the original pixel and a separate `cross_section` result. A failed correction never silently becomes a corrected point. Neither estimate includes hand-eye calibration, approach clearance or grasp confirmation.
