@@ -17,7 +17,8 @@ from perception.post_observation import Camera, Rejected, observe_post
 
 CAMERA = Camera(1280, 720, 700, 700, 639.5, 359.5)
 POSITIVE = ('near', 'far', 'degraded')
-NEGATIVE = ('wrong_id', 'empty', 'wrong_size', 'bad_depth', 'mixed_depth', 'no_depth')
+NEGATIVE = ('wrong_id', 'empty', 'wrong_size', 'bad_depth', 'mixed_depth', 'no_depth',
+            'extra_id', 'far_bad_depth')
 SRC = np.array([[-0.5, -0.5], [359.5, -0.5], [359.5, 359.5], [-0.5, 359.5]], np.float32)
 
 
@@ -33,7 +34,7 @@ def case(kind, seed):
     rng = np.random.default_rng(seed)
     k = CAMERA.matrix()
     h, w = CAMERA.height, CAMERA.width
-    z = rng.uniform(3.0, 5.0) if kind == 'far' else rng.uniform(1.5, 3.0)
+    z = rng.uniform(3.0, 5.0) if kind.startswith('far') else rng.uniform(1.5, 3.0)
     truth = np.array([rng.uniform(-0.58, 0.58) * z, rng.uniform(-0.32, 0.32) * z, z])
     angles = np.radians(rng.uniform([-20, -40, -45], [20, 40, 45]))
     r = cv.Rodrigues(angles)[0] @ np.diag([1.0, -1.0, -1.0])
@@ -68,6 +69,9 @@ def case(kind, seed):
         cv.circle(gray, p, int(rng.integers(3, 23)), int(rng.integers(10, 155)), -1)
     if kind != 'empty':
         gray[y:y + dy, x:x + dx] = np.clip(patch, 0, 255).astype(np.uint8)
+    if kind == 'extra_id':
+        gray[12:108, 12:108] = 255
+        gray[36:84, 36:84] = cv.resize(_marker(4), (48, 48), interpolation=cv.INTER_AREA)
 
     depth = np.full((h, w), np.nan, np.float32)
     if kind not in ('empty', 'no_depth'):
@@ -79,7 +83,7 @@ def case(kind, seed):
         normal = r[:, 2]
         axial = (normal @ truth) / np.einsum('i,ij->j', normal, rays)
         axial += rng.normal(0, 0.003 * z, len(xx))
-        if kind == 'bad_depth':
+        if kind in ('bad_depth', 'far_bad_depth'):
             axial += 0.25
         elif kind == 'mixed_depth':
             axial[::2] += 0.35

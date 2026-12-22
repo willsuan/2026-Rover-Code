@@ -50,3 +50,21 @@ Real recordings return only `OBSERVED` or `REFUSED`. `OBSERVED` establishes a ca
 The benchmark times one full-frame call including detection, corner refinement, PnP and depth validation. Generation, transport, decoding and I/O are outside the timer. The near set spans 1.5–3 m and the far set 3–5 m. Degraded near samples have more blur and lower contrast. Negatives include incorrect IDs, scale and depth. Count refusals as failures on positives. p95 error is conditional on acceptance.
 
 Choose a fresh seed after selecting parameters. Compare identical scenes and CPU settings, include cold and steady runs separately and record all negative proposals. Re-run with the actual camera and consumer under competing onboard load before drawing operational conclusions.
+
+## Why the observer fits edges
+
+The initial observer used the default threshold sweep and subpixel corners. The new observer uses one 13 px threshold window over the full practice image, samples twelve profiles per edge, fits lines to the dark transitions and intersects adjacent edges. Weak profiles or a correction of two pixels or more fall back to subpixel corners. The 8 cm depth-consistency limit stays fixed. The legacy OpenCV API uses its default detector settings.
+
+A paired test used seed 310733 and 400 positives per family. Each of eight negative groups had 200 trials. Both observers saw the same generated frames in random order, after eight warm-ups each. This run used Python 3.11, OpenCV 4.11 and NumPy 1.26 on an ARM Mac. The requested OpenCV thread count was 1. The backend reported 10.
+
+| Result | Initial observer | Edge fit |
+| --- | ---: | ---: |
+| Within 10 cm at 1.5–3 m | 400/400 | 400/400 |
+| Within 10 cm at 3–5 m | 343/400 | 396/400 |
+| Within 10 cm on degraded near views | 394/400 | 398/400 |
+| Incorrectly accepted negatives | 1/1,600 | 0/1,600 |
+| p95 PnP Z error, same 1,136 accepted positives | 62.8 mm | 15.5 mm |
+| p95 final 3D error, same accepted positives | 3.55 mm | 3.22 mm |
+| Observer p50 / p95 / p99 | 5.07 / 6.77 / 8.16 ms | 1.79 / 2.68 / 3.44 ms |
+
+There were 58 recovered positives and one new miss (far case 313319). Among all accepted positives, p95 3D error went from 3.57 mm to 3.67 mm as more difficult cases were admitted. The simulated depth is close to ideal. Rerun the current version with `--seed 310733 --count 400`. These examples are now regressions. Use independent setups for subsequent promotion decisions, especially under exposure changes, different print scales, multiple visible IDs, lens changes, motion blur and missing depth.

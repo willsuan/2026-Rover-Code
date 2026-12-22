@@ -54,11 +54,65 @@ class Observation:
     depth_mad_m: float
 
 
+_FRACTIONS = np.linspace(-0.32, 0.32, 12, dtype=np.float32)
+_OFFSETS = np.linspace(-2.5, 2.5, 15, dtype=np.float32)
+_CENTERS = (_OFFSETS[1:] + _OFFSETS[:-1]) * 0.5
+
+
+def _cross(a, b):
+    return a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]
+
+
+def _refine_edges(gray, corners):
+    """Fit four lines to the white-to-black transitions around the marker.
+
+    At small pixel sizes, a subpixel corner can drift toward the interior.
+    Sample along each edge away from the corners. Intersect adjacent fits to
+    reduce that bias. Keep the subpixel estimate on weak or inconsistent fits.
+    """
+    end = np.roll(corners, -1, axis=0)
+    edge = end - corners
+    lengths = np.linalg.norm(edge, axis=1)
+    if np.any(lengths < 10):
+        return corners
+    # Detector points are in clockwise image order. Normals point inward.
+    normal = np.stack((-edge[:, 1], edge[:, 0]), axis=1) / lengths[:, None]
+    mid = (end + corners) * 0.5
+    center = mid[:, None, :] + edge[:, None, :] * _FRACTIONS[None, :, None]
+    xy = center[:, :, None, :] + normal[:, None, None, :] * _OFFSETS[None, None, :, None]
+    samples = cv.remap(gray, xy.reshape(-1, len(_OFFSETS), 2), None, cv.INTER_LINEAR,
+                       borderMode=cv.BORDER_REPLICATE)
+    values = samples.reshape(4, len(_FRACTIONS), -1).astype(np.float32)
+    strength = np.maximum(0, values[:, :, :-1] - values[:, :, 1:])
+    contrast = strength.sum(axis=2)
+    if np.any(contrast < 25) or np.any(np.median(contrast, axis=1) < 40):
+        return corners
+    # Edge samples are symmetric, so the least-squares intercept is the mean.
+    shift = (strength @ _CENTERS) / contrast
+    slope = (shift @ _FRACTIONS) / (_FRACTIONS @ _FRACTIONS)
+    point = mid + normal * shift.mean(axis=1)[:, None]
+    direction = edge + normal * slope[:, None]
+    previous = np.roll(direction, 1, axis=0)
+    denom = _cross(direction, previous)
+    if np.any(np.abs(denom) < 1):
+        return corners
+    offset = _cross(np.roll(point, 1, axis=0) - point, previous) / denom
+    refined = point + direction * offset[:, None]
+    if np.max(np.linalg.norm(refined - corners, axis=1)) >= 2:
+        return corners
+    return refined
+
+
 def _marker(gray, marker_id):
     aruco = cv.aruco
     dictionary = aruco.getPredefinedDictionary(aruco.DICT_4X4_50)
     if hasattr(aruco, 'ArucoDetector'):
-        corners, ids, _ = aruco.ArucoDetector(dictionary).detectMarkers(gray)
+        parameters = aruco.DetectorParameters()
+        # One threshold window selected on the 720p stationary practice set.
+        # Still scan the full image, including any conflicting second ID.
+        parameters.adaptiveThreshWinSizeMin = 13
+        parameters.adaptiveThreshWinSizeMax = 13
+        corners, ids, _ = aruco.ArucoDetector(dictionary, parameters).detectMarkers(gray)
     else:
         corners, ids, _ = aruco.detectMarkers(gray, dictionary)
     if ids is None:
@@ -73,7 +127,8 @@ def _marker(gray, marker_id):
         raise Rejected('undersampled')
     w = min(4, max(1, int(side / 9)))
     criteria = (cv.TERM_CRITERIA_EPS | cv.TERM_CRITERIA_MAX_ITER, 25, 0.01)
-    return cv.cornerSubPix(gray, pixels, (w, w), (-1, -1), criteria), side
+    pixels = cv.cornerSubPix(gray, pixels, (w, w), (-1, -1), criteria)
+    return _refine_edges(gray, pixels), side
 
 
 def _center_depth(depth, uv, side):

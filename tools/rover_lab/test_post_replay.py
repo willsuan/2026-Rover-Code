@@ -9,6 +9,7 @@ import unittest
 
 import numpy as np
 
+from benchmark_post import CAMERA, case
 from make_post_fixture import config, frame, generate, render
 from post_replay import MS, Replay, main, replay
 from perception.post_observation import Camera, Rejected, observe_post
@@ -39,6 +40,18 @@ class ObservationTests(unittest.TestCase):
         gray, _ = render(7, marker_id=3, shift=(120, 0))
         with self.assertRaisesRegex(Rejected, 'multiple_markers'):
             observe_post(np.minimum(gray, self.gray), self.z, self.camera, 1, 0.15)
+
+    def test_oblique_small_markers(self):
+        for key in (312274, 314969, 311405, 314837):
+            gray, depth, truth = case('far', key)
+            candidate = observe_post(gray, depth, CAMERA, 1, 0.15)
+            self.assertLess(abs(candidate.pnp_z_m - truth[2]), 0.08)
+            self.assertLess(np.linalg.norm(candidate.optical_m - truth), 0.10)
+
+    def test_small_marker_cannot_hide_quarter_metre_depth_offset(self):
+        gray, depth, _ = case('far_bad_depth', 312437)
+        with self.assertRaisesRegex(Rejected, 'range_disagreement'):
+            observe_post(gray, depth, CAMERA, 1, 0.15)
 
     def test_depth_quality(self):
         for bad in (0, -1, np.nan, np.inf):
