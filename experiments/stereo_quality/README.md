@@ -48,3 +48,22 @@ On ETH3D the area-weighted block improvement was 0.84 percentage points with a d
 
 * [Middlebury data and citations](https://vision.middlebury.edu/stereo/data/) and [calibration notes](https://vision.middlebury.edu/stereo/data/scenes2014/). D. Scharstein and R. Szeliski, *High-accuracy stereo depth maps using structured light*, CVPR 2003. D. Scharstein and C. Pal, *Learning conditional random fields for stereo*, CVPR 2007. D. Scharstein et al., *High-resolution stereo datasets with subpixel-accurate ground truth*, GCPR 2014.
 * [ETH3D benchmark and licensing](https://www.eth3d.net/) and [record conventions](https://www.eth3d.net/documentation). T. Schöps et al., *A Multi-View Stereo Benchmark with High-Resolution Images and Multi-Camera Videos*, CVPR 2017. ETH3D data are [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The confidence model is fit and tuned on Middlebury only.
+
+## Exercise a recorded pair
+
+The converter uses the same image files as the [post replay](../../tools/rover_lab/README.md) downstream. The optional model can **veto** additional points after the 1 px reciprocal check. The conventional path runs with no model argument. The second pass on ETH3D is a diagnostic on already inspected scenes. Intersecting the block confidence and consistency checks yielded 56.83% coverage, 2.81% bad disparity and 7.08% bad relative depth (over 10%).
+
+```sh
+export PYTHONPATH="$ROOT/experiments:$ROOT/tools/rover_lab:$ROOT/ros2_ws/src/perception"
+.score/bin/python "$ROOT/tools/rover_lab/make_stereo_fixture.py" plane
+.score/bin/python "$ROOT/tools/rover_lab/stereo_replay.py" plane direct
+.score/bin/python "$ROOT/tools/rover_lab/stereo_replay.py" plane filtered --model model
+.score/bin/python "$ROOT/tools/rover_lab/post_replay.py" filtered
+.score/bin/python -m pytest -q "$ROOT/tools/rover_lab/test_stereo_replay.py"
+```
+
+The plane contains a practice marker at 1.68 m. Expect two observations and eight refusals, including a visible wrong ID, incorrect baseline-to-print scale and a latched clock reset. No observations confer arrival status. A synthetic recording retains `origin=synthetic` in `run.json`. Keep it with any exported receipt.
+
+For recorded data use a fresh `run.json` following the generated structure. Set `origin=recorded`, replace every identity and calibration, and omit both board fields if no marker task is intended. Each local `.npz` must contain exactly matching 2D uint8 `left` and `right` grayscale arrays, already rectified to a common focal length and y principal point. `offset_px` is right minus left principal x. `span` is the positive disparity search span before the matcher cap. Never reuse a calibration across a changed sensor mode, binning, resize or crop. Set all exposure and recorder-ready stamps in an independently mapped monotonic domain. Supply the total timing uncertainty in nanoseconds, including synchronization. Refuse skew plus uncertainty over 2 ms or oldest age including uncertainty of 200 ms or more. Clock reversal or a changed epoch latches a rejection through the end. These are provisional screening limits. Rejected measurements retain all-NaN depth. Structural errors abort the conversion without a partial recording.
+
+The replay propagates the earlier exposure for depth, preserves the original left image, and records input and output digests. `ready_ns` becomes the recorder check time, **excluding** offline inference. Separate wall-clock timings in `benchmark.json` cannot establish capture-to-actuation latency. Compare both replays and the device depth against a survey tied to the same original samples. Keep unobservable pixels, rejected pairs, unknown poses and unmeasured delays explicit.

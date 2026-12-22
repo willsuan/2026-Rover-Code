@@ -78,3 +78,18 @@ def inspect(images, mode, net, meta):
     accepted = out.valid & np.isfinite(z) & (p >= meta["thresholds"][mode])
     z[~accepted] = np.nan
     return Estimate(z, p, accepted)
+
+
+def screen(images, mode, model=None):
+    """Shadow estimates only. The classifier can remove reciprocal matches."""
+    out = predict(images, mode)
+    z = images.camera.axial(out.disparity)
+    valid = out.valid & (out.error <= 1.0) & np.isfinite(z)
+    p = np.full(out.valid.shape, np.nan, np.float32)
+    if model is not None:
+        net, meta = model
+        p = probability(net, features(images, out))
+        valid &= p >= meta["thresholds"][mode]
+        p[~out.valid] = np.nan
+    z[~valid] = np.nan
+    return Estimate(z, p, valid)

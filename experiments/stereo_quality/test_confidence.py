@@ -243,3 +243,16 @@ def test_denominators_and_threshold():
     assert calibration(np.array([0.0, 1.0]), np.array([1.0, 0.0]))["brier"] == 1.0
     with pytest.raises(ValueError):
         top(np.array([np.nan]), 1)
+
+
+@pytest.mark.parametrize("mode", POLICIES)
+def test_probability_cannot_reinstate_a_failed_consistency_check(mode):
+    from .policy import screen
+
+    v = pair()
+    original = screen(v, mode)
+    meta = {"thresholds": {mode: 0.85}}
+    accepted = screen(v, mode, (Fake(0.99), meta))
+    np.testing.assert_array_equal(accepted.axial_m, original.axial_m)
+    assert original.accepted.any()
+    assert np.isnan(screen(v, mode, (Fake(0.8), meta)).axial_m).all()

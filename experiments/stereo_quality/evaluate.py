@@ -94,6 +94,7 @@ def score(images, ref, output, predictions, cut, mask):
         raw=describe(np.arange(len(index))),
         consistency=describe(np.flatnonzero(cycle <= 1.0)),
         learned=describe(np.flatnonzero(p >= cut)),
+        intersection=describe(np.flatnonzero((cycle <= 1.0) & (p >= cut))),
         calibration=calibration(p, diff <= 1.0),
     )
 
@@ -150,7 +151,7 @@ def summary(rows):
                 return float(np.mean(v)) if all(q is not None for q in v) else None
 
             reference = {}
-            for name in ("raw", "consistency", "learned"):
+            for name in ("raw", "consistency", "learned", "intersection"):
                 reference[name] = {
                     m: field(lambda r: r[name][m])
                     for m in ("coverage", "bad_px", "bad_10pct", "depth_p95_m")
