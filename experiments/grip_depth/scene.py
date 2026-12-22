@@ -252,6 +252,17 @@ def make(
     return views[0], truth
 
 
+def inside_face(px, py, face):
+    """Continuous projected polygon test at pixel centers, including concavities."""
+    hit = np.zeros(px.shape, dtype=bool)
+    u, v = face[-1]
+    for x, y in face:
+        if y != v:
+            hit ^= ((y > py) != (v > py)) & (px < (u - x) * (py - y) / (v - y) + x)
+        u, v = x, y
+    return hit
+
+
 def sequence(
     seed: int,
     label: str,
@@ -263,12 +274,15 @@ def sequence(
     sample: int = 0,
     count: int = 5,
     barriers=None,
+    precise=None,
 ):
     """Reuse one fixed scene across consecutive sensor-noise realizations."""
     if type(count) is not int or not 1 <= count <= 9:
         raise ValueError("capture count")
     if type(sample) is not int or not 0 <= sample <= 32:
         raise ValueError("capture index")
+    if precise is None:
+        precise = barriers is not None
     rig, r, a, b, c, s, x0, y0 = _layout(seed, style, index, look)
     world_camera, z0 = rig.rotation, rig.depth_at_origin
     rng = np.random.default_rng(seed + 73191)
@@ -313,15 +327,21 @@ def sequence(
                 shade = 0.64 + 0.1 * (j % 2)
             normal = np.cross(p[1] - p[0], p[2] - p[0])
             distance = normal @ p[0]
-            pixel = np.rint(CX + F * p[:, :2] / p[:, 2:]).astype(np.int32)
+            face = CX + F * p[:, :2] / p[:, 2:]
+            pixel = np.rint(face).astype(np.int32)
             x, y, w, h = cv.boundingRect(pixel)
             xs, ys = max(x, 0), max(y, 0)
             xe, ye = min(x + w, N), min(y + h, N)
             if xe <= xs or ye <= ys:
                 continue
             region = np.s_[ys:ye, xs:xe]
-            inside = np.zeros((ye - ys, xe - xs), np.uint8)
-            cv.fillPoly(inside, [(pixel - [xs, ys]).astype(np.int32)], 1)
+            if precise:
+                # Rounding the outline before intersecting the ray with a
+                # nearly edge-on face can create returns above the solid.
+                inside = inside_face(xx[region], yy[region], face)
+            else:
+                inside = np.zeros((ye - ys, xe - xs), np.uint8)
+                cv.fillPoly(inside, [(pixel - [xs, ys]).astype(np.int32)], 1)
             denom = normal[0] * u[region] + normal[1] * v[region] + normal[2]
             z = np.divide(
                 distance,

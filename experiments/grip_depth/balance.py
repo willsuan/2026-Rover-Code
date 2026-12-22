@@ -21,7 +21,7 @@ from .scene import calibration, make, DISTORTIONS, KNOWN, UNSEEN
 def offset_reading(view, rig, reading, shift, *, candidate=None):
     """Reacquire a visible cross section. Never command an extrapolated point."""
     p = propose(view) if candidate is None else candidate
-    if p.pixel is None or not 0.010 <= shift <= 0.032:
+    if p.pixel is None or not 0.010 <= abs(shift) <= 0.032:
         return None
     point = np.array(p.point_m) + shift * np.array(p.direction)
     pix = tuple(int(round(79.5 + view.focal * x / point[2])) for x in point[:2])
@@ -38,7 +38,7 @@ def offset_reading(view, rig, reading, shift, *, candidate=None):
     axis = np.array([math.cos(reading.angle), math.sin(reading.angle)])
     along = axis @ d
     across = axis[0] * d[1] - axis[1] * d[0]
-    if not 0.010 <= along <= 0.034 or abs(across) > 0.004:
+    if not 0.010 <= math.copysign(1.0, shift) * along <= 0.034 or abs(across) > 0.004:
         return None
     return replace(reading, pixel=c.pixel, point=xyz)
 

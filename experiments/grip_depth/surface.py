@@ -101,14 +101,17 @@ class Surface:
         self.model = cv.dnn.readNetFromONNX(np.frombuffer(raw, np.uint8))
         self.model.setPreferableTarget(cv.dnn.DNN_TARGET_CPU)
 
-    def score(self, patch):
+    def field(self, patch):
         if patch.shape != (6, N, N) or patch.dtype != np.uint8:
             raise ValueError("invalid patch")
         self.model.setInput(patch[None].astype(np.float32) / 127.5 - 1.0)
         mask = self.model.forward()
         if mask.shape != (1, 1, N, N) or not np.isfinite(mask).all():
             raise ValueError("invalid surface score")
-        return float(mask[0, 0, N // 2, N // 2])
+        return mask[0, 0]
+
+    def score(self, patch):
+        return float(self.field(patch)[N // 2, N // 2])
 
     def inspect(self, view, rig, pixel):
         return self.score(crop(view, rig, pixel)) >= self.cutoff

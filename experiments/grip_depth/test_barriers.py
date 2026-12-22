@@ -60,6 +60,27 @@ class Barriers(unittest.TestCase):
                 self.assertTrue(sim["unintended_contact"])
                 self.assertEqual(sim["outcome"], "held")
 
+    def test_silhouette_does_not_extend_walls_above_their_top(self):
+        from unittest.mock import patch
+        from .scene import View, F
+        from .proposal import D
+
+        # Isolate geometry from disparity noise. This grazing side wall
+        # previously extended almost 16 mm above the 32 mm plate.
+        def clean(rgb, depth, *_):
+            return View(rgb, depth)
+
+        with patch("grip_depth.scene._readout", clean):
+            for look in LOOKS:
+                for seed in (572, 900, 38134011, 38414001):
+                    frames, _ = sequence(
+                        seed, "pick", "clear", look=look, barriers=(), count=1
+                    )
+                    p = D * [1 / F, 1 / F, 1] * frames[0].depth[:, :, None]
+                    table = calibration(seed, "clear", look=look).table_point(p)
+                    self.assertLessEqual(table[:, :, 2].max(), 0.037001)
+                    self.assertGreaterEqual(table[:, :, 2].min(), -0.000001)
+
     def test_bounds(self):
         with self.assertRaises(ValueError):
             physical((0.4, 0, 0.2), 0, ((0.01, 0.03, -0.01, 0.01, 0.01),))

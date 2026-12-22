@@ -135,3 +135,17 @@ Image and depth captures share one translated clock epoch in milliseconds. Each 
 The default registration reuses the image transform and cached template spectra to select promising angles. Near ties are rescored with the full spatial matcher. Use `align(raster, cached=False)` as the exhaustive reference. Both paths use only non-wrapping windows. The selector tests the shifted contacts first and only evaluates the lower-ranked unshifted contacts when needed. Check decision agreement again on every new target platform or OpenCV build.
 
 **Adversarial shape control.** An earlier held-shape test admitted the crossbar at seed 31194077 in dim light. The model score exceeded the threshold in spite of a wide transverse bar. The paired selector now also rejects a thick end measured on either registered height patch. At a 66–90 mm offset, four of seven sampled columns must each have a continuous raised section of at least 76 mm to trigger the veto. The fixture's heel is about 48 mm wide. This condition can reject cluttered true picks. It cannot recover missing shape information. The original seed is now a regression case. Use new seeds for evaluation and keep a separate count of every incorrect and missing proposal. These geometric limits are specific to the modeled fixture.
+
+### Solid approach obstructions
+
+`clearance_trial` compares the paired point selector with a two-view depth screen for the gripper. The series includes empty and distant controls, near, rear, tall and two-sided blocks. Block dimensions, side, height and position vary. The renderer uses continuous projected faces at pixel centers and passes the same geometry to a separate MuJoCo evaluator. The selector sees only fused RGB-D and camera calibration. Each view has independent measurement noise. The earlier image-only stress scenes retain the original rasterization and visual clutter for regression testing.
+
+```sh
+python -m grip_depth.clearance_trial "$out/head-net" "$out/surface-net" solid.json \
+  --physics --seed 38110000 --per-cell 4 --workers 2
+python -m grip_depth.clearance_trial "$out/head-net" "$out/surface-net" visual.json \
+  --visual --seed 38410000 --per-cell 32 --workers 2
+python -m unittest grip_depth.test_barriers grip_depth.test_clearance
+```
+
+A visible center pixel can be correct when there is no room for the fingers. The sweep selector checks for occupied cells, low returns along both pad corridors and overhead interference. It can seek a different observed section when the first is obstructed. A clear approach alone does not guarantee a successful delivery. Record contacts on the pads, bridge and free load, including those at the destination. The solid trials omit unmodeled clutter, human presence and robot link collisions. The visual-only runs measure pixel selection without any contact simulation. Never use the two denominators interchangeably.

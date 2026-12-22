@@ -13,6 +13,7 @@ import numpy as np
 
 from .balance import offset_reading
 from .center import recenter
+from . import clearance
 from .contact import locate
 from .guard_trial import Pick
 from .head_data import extract
@@ -80,7 +81,7 @@ def blunt_end(patch):
     )
 
 
-def decide(pair, identifier, surface):
+def decide(pair, identifier, surface, *, swept=False):
     patch = extract(pair)
     if patch is None:
         return Choice(None, "missing_geometry")
@@ -106,23 +107,32 @@ def decide(pair, identifier, surface):
         return Choice(None, "geometry_disagreement", **flags)
     # A valid shifted point always outranks an unshifted one. Resolve both
     # shifted alternatives first, and only pay for the fallback if necessary.
-    for shifted in (True, False):
+    points = clearance.cloud(pair) if swept else None
+    blocked = False
+
+    def contact(patch):
+        return clearance.supported(surface, patch) if swept else surface.score(patch)
+
+    for shift in (0.024, 0.0, 0.032, -0.016, -0.032) if swept else (0.024, 0.0):
         choices = []
         for k, base in enumerate(readings):
             now, other = pair[k], pair[1 - k]
             item = (
-                offset_reading(now.image, now.rig, base, 0.024, candidate=now.candidate)
-                if shifted
+                offset_reading(now.image, now.rig, base, shift, candidate=now.candidate)
+                if shift
                 else base
             )
             if item is None:
                 continue
+            if swept and clearance.check(points, item).outcome != "clear":
+                blocked = True
+                continue
             try:
                 pixel = _other_pixel(item, other)
-                primary = surface.score(crop(now.image, now.rig, item.pixel))
+                primary = contact(crop(now.image, now.rig, item.pixel))
                 if primary < surface.cutoff:
                     continue
-                check = surface.score(crop(other.image, other.rig, pixel))
+                check = contact(crop(other.image, other.rig, pixel))
             except ValueError:
                 continue
             lower = min(primary, check)
@@ -131,4 +141,4 @@ def decide(pair, identifier, surface):
                 choices.append((rank, Pick(base, item, lower)))
         if choices:
             return Choice(max(choices, key=lambda x: x[0])[1], "observed", **flags)
-    return Choice(None, "surface", **flags)
+    return Choice(None, "clearance" if blocked else "surface", **flags)
