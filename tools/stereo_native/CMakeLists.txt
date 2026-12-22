@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.16)
+project(rover_stereo_cpu LANGUAGES CXX)
+
+find_package(Python 3.10 REQUIRED COMPONENTS Interpreter Development.Module)
+find_package(pybind11 CONFIG REQUIRED)
+pybind11_add_module(_stereo_mlp MODULE stereo.cpp)
+target_compile_features(_stereo_mlp PRIVATE cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+  target_compile_options(_stereo_mlp PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()

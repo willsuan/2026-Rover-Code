@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from io import BytesIO
 import json
 import math
@@ -16,6 +18,7 @@ import numpy as np
 
 from post_dataset import dataset
 from stereo_quality.archives import sha
+from stereo_quality.compact import Compact
 from stereo_quality.data import Images, Stereo
 from stereo_quality.policy import POLICIES, network, screen
 
@@ -122,7 +125,15 @@ def decode(payload, camera):
         return Images(camera, data["left"], data["right"])
 
 
-def replay(source: Path, dest: Path, mode="block", folder=None):
+def replay(
+    source: Path,
+    dest: Path,
+    mode="block",
+    folder=None,
+    *,
+    compact=False,
+    parallel=False,
+):
     if dest.exists() or mode not in POLICIES:
         raise ValueError("stereo_output")
     spec, source_hash, items = dataset(source)
@@ -130,6 +141,9 @@ def replay(source: Path, dest: Path, mode="block", folder=None):
     timeline = Timeline(spec)
     model = network(folder) if folder is not None else None
     cv.setNumThreads(1)
+    if compact and model is None:
+        raise ValueError("compact_requires_model")
+    scorer = Compact(model[0]) if compact else None
     meta = {k: spec[k] for k in sorted((IDENTITY | BOARD) & spec.keys())}
     meta.update(
         format="rectified-axial-metres-v1",
@@ -146,6 +160,8 @@ def replay(source: Path, dest: Path, mode="block", folder=None):
         format=spec["format"],
         source_sha256=source_hash,
         mode=mode,
+        compact=compact,
+        parallel=parallel,
         cycle_px=1.0,
         model_sha256=model[1]["model"] if model else None,
         model_metadata_sha256=sha(folder / "confidence.json") if model else None,
@@ -156,7 +172,8 @@ def replay(source: Path, dest: Path, mode="block", folder=None):
     )
     audit = []
     dest.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=dest.parent) as temp:
+    context = ThreadPoolExecutor(max_workers=1) if parallel else nullcontext()
+    with context as worker, tempfile.TemporaryDirectory(dir=dest.parent) as temp:
         root = Path(temp)
         for i, (row, payload, digest) in enumerate(items):
             reason = timeline.check(row)
@@ -164,7 +181,7 @@ def replay(source: Path, dest: Path, mode="block", folder=None):
             duration = None
             if reason is None:
                 start = time.perf_counter_ns()
-                estimate = screen(images, mode, model)
+                estimate = screen(images, mode, model, worker=worker, compact=scorer)
                 duration = time.perf_counter_ns() - start
                 z = estimate.axial_m
                 if not estimate.accepted.any():
@@ -220,5 +237,19 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--mode", choices=POLICIES, default="block")
     parser.add_argument("--model", type=Path)
+    parser.add_argument("--compact", action="store_true")
+    parser.add_argument("--parallel", action="store_true")
     a = parser.parse_args()
-    print(json.dumps(replay(a.source, a.output, a.mode, a.model), allow_nan=False))
+    print(
+        json.dumps(
+            replay(
+                a.source,
+                a.output,
+                a.mode,
+                a.model,
+                compact=a.compact,
+                parallel=a.parallel,
+            ),
+            allow_nan=False,
+        )
+    )

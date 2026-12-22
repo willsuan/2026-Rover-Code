@@ -84,7 +84,7 @@ def disparity(left, right, span, algorithm):
     return raw[:, span:].astype(np.float32) * (1 / 16)
 
 
-def match(images: Images, algorithm="three", *, cap=192, reciprocal=True):
+def match(images: Images, algorithm="three", *, cap=192, reciprocal=True, worker=None):
     camera = images.camera
     if not isinstance(camera, Stereo) or any(
         not isinstance(x, np.ndarray) or x.dtype != np.uint8 or x.shape != camera.shape
@@ -94,14 +94,19 @@ def match(images: Images, algorithm="three", *, cap=192, reciprocal=True):
     if type(cap) is not int or not 16 <= cap <= 256 or cap % 16:
         raise ValueError("disparity_budget")
     span = min(cap, ((camera.span + 15) // 16) * 16)
+
+    def other():
+        reverse = disparity(
+            cv.flip(images.right, 1), cv.flip(images.left, 1), span, algorithm
+        )
+        return cv.flip(reverse, 1)
+
+    remote = worker.submit(other) if reciprocal and worker is not None else None
     d = disparity(images.left, images.right, span, algorithm)
     x = np.arange(camera.width, dtype=np.float32)[None, :] - d
     valid = (x >= 0) & (d >= 0) & (d + camera.offset_px > 0)
     if reciprocal:
-        reverse = disparity(
-            cv.flip(images.right, 1), cv.flip(images.left, 1), span, algorithm
-        )
-        back = cv.flip(reverse, 1)
+        back = remote.result() if remote is not None else other()
         # Nearest-neighbor lookup avoids averaging across two depth layers.
         j = np.clip(np.rint(x).astype(np.int32), 0, camera.width - 1)
         check = np.take_along_axis(back, j, axis=1)

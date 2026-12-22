@@ -67,3 +67,28 @@ The plane contains a practice marker at 1.68 m. Expect two observations and eigh
 For recorded data use a fresh `run.json` following the generated structure. Set `origin=recorded`, replace every identity and calibration, and omit both board fields if no marker task is intended. Each local `.npz` must contain exactly matching 2D uint8 `left` and `right` grayscale arrays, already rectified to a common focal length and y principal point. `offset_px` is right minus left principal x. `span` is the positive disparity search span before the matcher cap. Never reuse a calibration across a changed sensor mode, binning, resize or crop. Set all exposure and recorder-ready stamps in an independently mapped monotonic domain. Supply the total timing uncertainty in nanoseconds, including synchronization. Refuse skew plus uncertainty over 2 ms or oldest age including uncertainty of 200 ms or more. Clock reversal or a changed epoch latches a rejection through the end. These are provisional screening limits. Rejected measurements retain all-NaN depth. Structural errors abort the conversion without a partial recording.
 
 The replay propagates the earlier exposure for depth, preserves the original left image, and records input and output digests. `ready_ns` becomes the recorder check time, **excluding** offline inference. Separate wall-clock timings in `benchmark.json` cannot establish capture-to-actuation latency. Compare both replays and the device depth against a survey tied to the same original samples. Keep unobservable pixels, rejected pairs, unknown poses and unmeasured delays explicit.
+
+## Optional CPU acceleration
+
+The C++17 module [stereo_native](../../tools/stereo_native) consumes the three weight/bias pairs exposed by the loaded OpenCV network. It packs reciprocal candidates into tiles of 64, checks the graph signature, verifies a probe against OpenCV, then rescores values within 0.00002 of the cutoff through the reference. Any missing module or unsupported network requested explicitly is an error. Use the default path to compare another network. `--parallel` also lets the second matching direction overlap the first. These are offline options. Bound host concurrency and remeasure queue delay, calibration and reliability on the target.
+
+```sh
+.score/bin/python -m pip install pybind11==2.13.6
+cmake -S "$ROOT/tools/stereo_native" -B native -DCMAKE_BUILD_TYPE=Release \
+  -DPython_EXECUTABLE="$PWD/.score/bin/python" \
+  -Dpybind11_DIR="$(.score/bin/python -m pybind11 --cmakedir)"
+cmake --build native
+export PYTHONPATH="$PWD/native:$PYTHONPATH"
+.score/bin/python -m pytest -q "$ROOT/experiments/stereo_quality"
+.score/bin/python -m stereo_quality.speed pairs model speed.json
+.score/bin/python "$ROOT/tools/rover_lab/stereo_replay.py" plane fast --model model --compact --parallel
+```
+
+On a shared ARM laptop the benchmark ran each of 42 pairs three times per method in randomized order. A timed call includes normalization, both directions, metric depth, selection and confidence. File decoding, setup, transport and the initial warm-up are separate. OpenCV 4.11 reported 10 threads despite a request for 1. Each trial compared the final validity mask and depth, including missing pixels, to the OpenCV path. The 60,080,475 reciprocal pixel comparisons include repeats. No output depths differed. Maximum score difference was below 0.00000057.
+
+| Matcher | Reference p50 / p95 | Compact p50 / p95 | Compact + parallel p50 / p95 | Parallel calls over 50 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Block | 67.5 / 102.6 ms | 54.2 / 81.9 ms | 36.4 / 54.9 ms | 32/126 |
+| Semi-global | 128.1 / 194.0 ms | 115.0 / 173.4 ms | 67.8 / 102.9 ms | 91/126 |
+
+The 50 ms comparison is a workload screen. Measured latency depends on image size, disparity range, texture, host contention and library build. No guarantee of end-to-end rate follows.

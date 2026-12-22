@@ -37,7 +37,7 @@ def mean(x):
     return cv.blur(x, (7, 7))
 
 
-def features(images: Images, out: Match):
+def planes(images: Images, out: Match):
     if any(
         v.shape != images.camera.shape
         for v in (out.valid, out.disparity, out.error, images.left, images.right)
@@ -102,7 +102,12 @@ def features(images: Images, out: Match):
         mean(lr * valid) / den,
         mean(saturate(abs_err, 40.0) * valid) / den,
     )
-    result = np.stack(channels, axis=2)
+    return channels
+
+
+def features(images: Images, out: Match):
+    h, w = images.camera.shape
+    result = cv.merge(planes(images, out))
     if (
         result.shape != (h, w, len(COLUMNS))
         or result.dtype != np.float32
