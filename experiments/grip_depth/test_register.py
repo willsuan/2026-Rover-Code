@@ -8,6 +8,7 @@ import unittest
 
 import numpy as np
 
+from .active import blunt_end
 from .contact import locate
 from .head_data import capture
 from .proposal import U, V, STEP
@@ -68,6 +69,26 @@ class Registered(unittest.TestCase):
         miss = register(replace(obs.image, depth=depth), obs.rig)
         self.assertIsNone(miss.pixel)
         self.assertEqual(miss.quality, "support_plane")
+
+    def test_previous_crossbar(self):
+        for index in (0, 1):
+            for label in ("pick", "crossbar"):
+                obs, _ = capture(31194077, label, "dim", index, False, registered=True)
+                self.assertIsNotNone(obs.candidate.pixel)
+                self.assertEqual(blunt_end(obs.candidate.patch), label == "crossbar")
+
+    def test_width_requires_contiguous_supported_rows(self):
+        p = np.zeros((4, 96, 80), np.uint8)
+        p[0, 1:22, 56:60] = 200
+        self.assertFalse(blunt_end(p))
+        p[2, 1:22, 56:60] = 200
+        self.assertTrue(blunt_end(p))
+        self.assertTrue(blunt_end(p[:, :, ::-1]))
+        p[2, 10:14] = 0
+        self.assertFalse(blunt_end(p))
+        p[:, :, 56:57] = 0
+        p[2, 1:22, 57:60] = 200
+        self.assertFalse(blunt_end(p))
 
     def test_previous_reversals(self):
         for seed, style in (

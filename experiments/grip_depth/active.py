@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
+
+import cv2 as cv
 import numpy as np
 
 from .balance import offset_reading
@@ -57,6 +59,27 @@ def _other_pixel(reading, other):
     return pix
 
 
+def blunt_end(patch):
+    """Veto an implausibly thick end on this fixture's nominal pick.
+
+    Canonical cells are 4 mm square. On either side, require four of seven
+    adjacent columns at a transverse offset of 66–90 mm to each show a
+    solid section at least 76 mm long. Closing a small gap can only veto a
+    proposal. No changed mask is ever used to confirm a contact.
+    """
+    raised = (patch[0, :38] > 63) & (patch[2, :38] > 110)
+    closed = cv.morphologyEx(
+        raised.astype(np.uint8), cv.MORPH_CLOSE, np.ones((3, 3), np.uint8)
+    )
+    runs = cv.erode(
+        closed, np.ones((19, 1), np.uint8), borderType=cv.BORDER_CONSTANT, borderValue=0
+    )
+    return any(
+        np.count_nonzero(np.any(side[:, 56:63], axis=0)) >= 4
+        for side in (runs, runs[:, ::-1])
+    )
+
+
 def decide(pair, identifier, surface):
     patch = extract(pair)
     if patch is None:
@@ -66,6 +89,8 @@ def decide(pair, identifier, surface):
     flags = dict(identity=value, logit_a=float(logits[1]), logit_b=float(logits[2]))
     if value < identifier.cutoff or min(logits[1:]) <= 0:
         return Choice(None, "identity", **flags)
+    if any(blunt_end(view) for view in patch):
+        return Choice(None, "blunt_end", **flags)
     try:
         readings = [_reading(x) for x in pair]
     except ValueError:
