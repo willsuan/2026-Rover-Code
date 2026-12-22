@@ -70,7 +70,7 @@ class Report:
 
     @property
     def eligible(self):
-        return self.reason == "eligible"
+        return self.generation != 0 and self.reason == "eligible"
 
 
 def held(reason: str) -> Report:
@@ -91,6 +91,9 @@ class VirtualSink:
 
     def __init__(self):
         self._output = held("boot")
+        self._armed = 0
+        self._closes = 0
+        self._first_by = 0
         self._source_expires = 0
         self._issued = -1
         self._generation = 0
@@ -103,34 +106,64 @@ class VirtualSink:
         self._generation = 0
 
     def read(self, now: int) -> Report:
-        if natural(now, 0, MAX_TIME) < self._last:
+        if (
+            self._fault
+            or type(now) is not int
+            or not self._last <= now <= MAX_TIME
+            or now < 0
+        ):
             self.inhibit("device_clock")
             self._fault = True
+            return self._output
         self._last = now
-        if self._output.eligible and now >= self._output.expires:
+        expires = self._output.expires if self._output.eligible else self._first_by
+        if self._generation and now >= expires:
             self.inhibit("device_expired")
         return self._output
 
-    def arm(self, now, generation: int):
+    def arm(self, now, generation: int, *, closes=MAX_TIME, first_by=None):
         self.read(now)
         if (
             self._fault
             or self._generation
-            or natural(generation, 1, 2**32 - 1) <= self._highest
+            or type(generation) is not int
+            or not self._highest < generation <= 2**32 - 1
+            or type(closes) is not int
+            or not now < closes <= MAX_TIME
         ):
             raise ValueError("device_generation")
+        limit = min(now + 150, closes)
+        if first_by is None:
+            first_by = limit
+        if type(first_by) is not int or not now < first_by <= limit:
+            raise ValueError("device_generation")
+        self._armed, self._closes, self._first_by = now, closes, first_by
         self._generation = self._highest = generation
         self._output = held("await_input")
 
     def apply(self, now: int, write: _Write) -> Report:
         self.read(now)
-        if not isinstance(write, _Write):
+        if self._fault:
+            return self._output
+        if type(write) is not _Write or type(write.report) is not Report:
             self.inhibit("device_rejected")
             return self._output
         report = write.report
         previous = self._output
         if not (
-            report.eligible
+            all(
+                type(field) is int
+                for field in (
+                    report.generation,
+                    report.sequence,
+                    report.mm_s,
+                    report.mrad_s,
+                    report.expires,
+                    write.source_expires,
+                    write.issued,
+                )
+            )
+            and report.eligible
             and self._generation
             and report.generation == self._generation
             and 0 < report.sequence <= 2**32 - 1
@@ -142,7 +175,9 @@ class VirtualSink:
                     and (report.mm_s, report.mrad_s) == (previous.mm_s, previous.mrad_s)
                 )
             )
-            and self._issued < write.issued <= now
+            and self._armed <= write.issued <= now
+            and self._issued < write.issued
+            and write.source_expires <= min(self._closes, write.issued + 150)
             and now < report.expires <= min(write.issued + 40, write.source_expires)
             and abs(report.mm_s) <= 1200
             and abs(report.mrad_s) <= 1800
@@ -246,7 +281,12 @@ class Gate:
                 ceiling=self.profile.intent_ms,
             )
             if frame.kind == Kind.ACK:
-                self.sink.arm(now, frame.generation)
+                self.sink.arm(
+                    now,
+                    frame.generation,
+                    closes=self.contract.closes,
+                    first_by=deadline,
+                )
                 self._ack = now
                 self._deadline = deadline
                 self.reason = "await_input"

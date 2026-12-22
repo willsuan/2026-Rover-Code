@@ -44,7 +44,15 @@ ctest --test-dir /tmp/rover-lease --output-on-failure
 /tmp/rover-lease/lease_check --bench
 ```
 
-CTest exercises native boundaries and 25,000 Python/native comparisons. The microbenchmark includes encoding, checksum, decoding and the window calculation. The C++ header covers only these operations. Peer negotiation, task logic and device expiry are tested separately in the Python package.
+CTest exercises native boundaries and 25,000 Python/native comparisons. The microbenchmark includes encoding, checksum, decoding and the window calculation. The codec header covers only these operations. The Python package owns the upstream grant, task and coverage policy.
+
+## Endpoint model
+
+[device.hpp](include/device.hpp) models a second, independent expiry check. The token is an internal, already authorized policy result on a common timebase. Only a new local generation can arm the endpoint. Its first input must arrive before the acknowledgment expires. Issue, source and output times stay bounded by the arming instant, local grant, original intent and 40 ms refresh limit. Repeated decisions for one source sequence must keep the original deadline and both requests. An expired or rejected decision consumes the generation. Observation and application both check expiry before considering a refresh.
+
+The optional 32-bit millisecond counter adapter extends rollover relative to a qualified local origin. Sampling must be more frequent than half a wrap. A reverse or ambiguous increment latches an invalid time. Whole missed wraps, clock rate errors, reset persistence and simultaneous callers are outside the model. Readback is computed on access. An actual board would need independent servicing and physical instrumentation of stop and load behavior.
+
+CTest includes the endpoint boundaries and 5,000 deterministic sequences of writes, reads, re-grants, clock faults and inhibitions. The Python and C++ implementations compare every readback, including state, demand, deadline and grant. This is a host reference for co-review with the embedded team. It does not contain an interrupt routine, actuator driver, transport binding or electrical cutoff.
 
 ## Optional legacy trace
 

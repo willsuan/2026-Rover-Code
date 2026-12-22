@@ -232,3 +232,58 @@ def test_freshness_property():
         else:
             with pytest.raises(ValueError):
                 G.deadline(f, now, 1, after=1020)
+
+
+def test_device_requires_timely_first_write_and_local_ceiling():
+    for invalid in [
+        _Write(Report(1, 2, 180, 0, 43, "eligible"), 95, 3),  # pre-arm
+        _Write(Report(1, 2, 180, 0, 44, "eligible"), 110, 4),  # crosses grant
+        _Write(Report(1, 2, 180.5, 0, 44, "eligible"), 100, 4),
+        _Write(Report(1, True, 180, 0, 44, "eligible"), 100, 4),
+        _Write(Report(1, 2, 180, 0, 44, "eligible"), 100, True),
+        _Write(None, 100, 4),
+    ]:
+        sink = VirtualSink()
+        sink.arm(4, 1, closes=100, first_by=30)
+        assert not sink.apply(5, invalid).eligible
+    sink = VirtualSink()
+    sink.arm(1, 1)
+    assert not sink.apply(
+        5, _Write(Report(1, 2, 180, 0, 42, "eligible"), 154, 3)
+    ).eligible
+    sink.arm(6, 2, closes=300, first_by=55)
+    assert sink.read(54).reason == "await_input"
+    assert sink.read(55).reason == "device_expired"
+    assert not sink.apply(
+        55, _Write(Report(2, 2, 200, 0, 80, "eligible"), 100, 55)
+    ).eligible
+    with pytest.raises(ValueError):
+        sink.arm(56, 2)
+    sink.arm(57, 3, closes=60)
+    assert sink.apply(57, _Write(Report(3, 2, 200, 0, 60, "eligible"), 60, 57)).eligible
+    assert not sink.read(60).eligible
+
+
+@pytest.mark.parametrize("invalid", [None, True, -1, 2**62, 1.5])
+def test_device_unqualified_clock_latches(invalid):
+    sink = VirtualSink()
+    sink.arm(0, 1)
+    assert sink.apply(2, _Write(Report(1, 3, 200, 0, 30, "eligible"), 90, 2)).eligible
+    assert sink.read(invalid).reason == "device_clock"
+    assert not sink.read(3).eligible
+    with pytest.raises(ValueError):
+        sink.arm(4, 2)
+
+
+def test_delayed_decision_cannot_outlive_initial_ack():
+    gate = grant()
+    assert gate.receive(1020, command(Kind.ACK, 1, 1010, ttl_ms=24)) == "await_input"
+    assert gate.receive(1031, command(t=1028)) == "pending"
+    assert (
+        gate.decide(1032, "task", coverage(1029), permit=True).reason
+        == "device_expired"
+    )
+    assert gate.contract is None
+    sink = VirtualSink()
+    sink.inhibit("eligible")
+    assert not sink.read(1).eligible
