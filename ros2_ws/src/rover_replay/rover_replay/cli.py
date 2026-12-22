@@ -62,9 +62,44 @@ def main(argv=None):
     prism.add_argument("--seed", type=int, default=95331)
     prism.add_argument("--scenes", type=int, default=100)
     prism.add_argument("--output", type=Path)
+    route = cmd.add_parser("route", help="run a disconnected closed-loop approach")
+    route.add_argument("--seed", type=int, default=211)
+    route.add_argument("--fault", default="none")
+    route.add_argument("--owner", default="local-review")
+    route.add_argument("--output", type=Path)
+    route.add_argument(
+        "--record", action="store_true", help="include lossless sensor inputs"
+    )
+    replay = cmd.add_parser(
+        "play", help="replay recorded sensors and check every decision"
+    )
+    replay.add_argument("tape", type=Path)
+    replay.add_argument("--journal", type=Path)
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
+        if args.action == "route":
+            from .route_trial import run_route
+            from .tape import Tape, export_route
+
+            if args.record and not args.output:
+                parser.error("--record requires --output")
+            tape = Tape() if args.record else None
+            result = run_route(
+                args.seed, args.fault, profile=profile, owner=args.owner, capture=tape
+            )
+            if args.output:
+                export_route(args.output, result, tape)
+            print(canonical(result.summary).decode())
+            return 0
+        if args.action == "play":
+            from .tape import play
+
+            data = play(args.tape.read_bytes(), profile)
+            if args.journal:
+                seal(args.journal, data)
+            print(canonical(dict(replayed=True, journal_sha256=digest(data))).decode())
+            return 0
         if args.action == "prism":
             from .prism_trial import prism_trial
 

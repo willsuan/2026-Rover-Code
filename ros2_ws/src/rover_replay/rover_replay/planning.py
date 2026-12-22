@@ -55,6 +55,12 @@ class Terrain:
             or not 0 < grade_limit_deg < 90
         ):
             raise ValueError("invalid terrain")
+        self.elevation = raw.copy()
+        self.exclusions = blocked.copy()
+        self.elevation.flags.writeable = False
+        self.exclusions.flags.writeable = False
+        self.inflation_m = inflation_m
+        self.grade_limit_deg = grade_limit_deg
         self.resolution = resolution
         self.origin = tuple(origin)
         self.slope = np.degrees(np.arctan(np.hypot(*np.gradient(raw, resolution))))

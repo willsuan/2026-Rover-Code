@@ -267,6 +267,7 @@ class Gate:
         *,
         permit: bool,
         link: bool = True,
+        prerequisite_until: int | None = None,
     ) -> Report:
         self._advance(now)
         if not self.contract:
@@ -279,6 +280,10 @@ class Gate:
             return self.revoke("missing_coverage")
         try:
             valid = coverage.check(now, self.epoch, self.profile, self._command)
+            if prerequisite_until is not None:
+                valid = min(valid, natural(prerequisite_until))
+                if now >= valid:
+                    raise ValueError("prerequisite_expired")
         except ValueError as exc:
             return self.revoke(str(exc))
         frame = self._command

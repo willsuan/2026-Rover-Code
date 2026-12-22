@@ -149,7 +149,18 @@ def observe_prism(
                 thin.append(poly)
                 continue
             estimate = _estimate(depth_m, camera, edge_m, corners, side)
-            normal, rms = _normal(depth_m, camera, corners, estimate.optical_m)
+            try:
+                normal, rms = _normal(depth_m, camera, corners, estimate.optical_m)
+            except Rejected as exc:
+                lengths = np.linalg.norm(corners - np.roll(corners, 1, axis=0), axis=1)
+                # At grazing incidence a decoded second face can be wide in
+                # pixels yet too oblique to support a reliable plane normal.
+                if str(exc) != "plane_orientation" or min(lengths) > 0.30 * max(
+                    lengths
+                ):
+                    raise
+                thin.append(poly)
+                continue
             normals.append(normal)
             centers.append(
                 np.asarray(estimate.optical_m) + normal * (face_m / (2 * math.sqrt(3)))

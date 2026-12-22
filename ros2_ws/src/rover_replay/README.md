@@ -71,3 +71,22 @@ The default automatically uses the compiled module when available. Pass `backend
 The single-board baseline returns a **face** center. Its offset from the prism axis reflects the geometry as well as estimation error. The new [prism observer](../perception/perception/post_prism.py) checks the square, depth plane, inward normal and consistency of decoded faces. A second thin face must match the other face's predicted geometry and depth. It adds no independent position estimate. Different posts, conflicting roles, and unsupported range or depth are rejected. The level-camera assumption excludes general pitch and roll. The renderer shares the same pinhole and idealized shape assumptions. Subpixel synthetic results do not establish field accuracy.
 
 `PostLock` transforms observations through continuous odometry at capture. Three consistent frames in the live time window are required. The oldest observation limits eligibility. Negative evidence clears the lock. The terminal approach uses a nearest-body-point band and an uncertainty margin, with correlated terms supported in the projection Jacobian. Any deployment would need measured covariance, surveyed footprints, motion bounds and independent arrival evidence.
+
+## Run an approach and replay the sensors
+
+```sh
+python -m rover_replay route --seed 211 --output example --record
+python -m rover_replay play example/sensors.jsonl --journal playback.jsonl
+cmp example/journal.jsonl playback.jsonl
+python -m rover_replay route --seed 211 --fault radio
+```
+
+The scenario includes a prior elevation model, obstacles, noisy initial pose, wheel dynamics, a traction patch, antenna offset, delayed GPS, a virtual 360° range scan, a level camera and a three-face post. A static hint with decimetre-scale error supplies an offset staging goal. Local vision takes over following staging. This is a **short approach**, with easier position hints than a search problem. Terrain shapes costs. There is no 3D rollover physics in this loop. The 180-ray coverage assumption does not describe the actual rover's sensor suite.
+
+The controller processes observations at 50 Hz of virtual time. Camera capture and proposal generation alternate 40 and 60 ms intervals for an average 20 Hz. The synthetic image processing delay is one tick. All these times are simulation settings. The measured wall time of processing can be different. The same permission, timestamp, coverage and virtual channel checks apply on each tick. A triggered hold consumes eligibility. Any unresolved stationarity remains visible. There is no autonomous recommissioning after link recovery.
+
+A reported arrival needs three observations, an uncertainty-bounded closest point, ten consecutive low-rate feedback samples after hold, and three distinct range checks after hold. The independent scorer measures actual virtual body clearance with a segment-distance reference, checks motion at the instant of the report and monitors the following 400 ms. It checks contacts at integration ticks. A simulated verification does not authorize motion or establish a physical stopping distance.
+
+See `FAULTS` in [route_trial.py](rover_replay/route_trial.py) for injectors. An isolated position jump may be rejected while navigation continues. The rest are stop or refusal cases. A persistent invalid gyro leaves rest unconfirmed. Keep all attempted seeds and report when the requested injection was never reached.
+
+The optional recording is separate from the evaluation trace. It contains the initial estimate, prior map, task, raw virtual sensors and fault schedule. [Playback](rover_replay/tape.py) requires no simulator or truth state. It runs the controller and virtual chassis from the tape and requires an identical decision journal. Use a matching Python, NumPy and OpenCV build for byte comparisons. A changed observer may intentionally diverge. A receipt indexes the outputs after all files are written.
