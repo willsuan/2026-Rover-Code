@@ -64,3 +64,21 @@ These are hypothetical calibrated poses. Verify visibility, feasible camera plac
 ## Grip balance
 
 `python -m grip_depth.balance "$out/edge" balance.json --seed 1985270 --per-style 72` compares the original selected section with an observed section 24 mm closer to the inferred head. It keeps the first grasp when the candidate is unavailable, unsupported or laterally inconsistent. A separate release offset accounts for the change of grasp point. The independent placement zone stays fixed. The model uses no information about the real center of mass. Count out-of-strip decisions even if the simplified physical proxy completes the transfer.
+
+## Independent visibility guard
+
+A six-channel, 32×32 encoder-decoder scores whether a proposed pixel is on a visible upper grip surface. It receives RGB, local contrast, height above the calibrated table and valid support. The training renderer can add a separate obstruction near the handle, including surfaces close to the nominal grip height. The label is a dense visibility mask and never enters the input tensor. Scene numbers are disjoint across splits. Half the examples use the additional obstruction. Report results for each group separately.
+
+```sh
+for split in fit tune test
+do
+  python -m grip_depth.surface "$split" "$out/surface-$split.npz" --workers 3
+done
+python -m grip_depth.surface_model train "$out" "$out/surface-net"
+python -m grip_depth.surface_model test "$out" "$out/surface-net"
+# Include the rover_replay package in PYTHONPATH for the following steps.
+python -m grip_depth.guard_trial "$out/edge" "$out/surface-net" "$out/ordinary.json" --physics --workers 4
+python -m grip_depth.guard_trial "$out/edge" "$out/surface-net" "$out/cover.json" --cover --seed 9385300 --workers 4
+```
+
+The training command accepts `--device cuda` for a suitable isolated environment. The tuning rule rejects at least 95% of known invalid recentered pixels on the tuning split. This is a finite sample criterion. Evaluate ONNX decisions separately from the PyTorch reference and keep the threshold with its model. The final trials compare the observed headward selection with and without the veto. If it rejects a shifted point, the original point must pass its own check before selection. Another view is considered only when no valid choice remains. Presence of a visible pixel cannot rule out obstacles elsewhere along the approach. Extra obstructions affect image visibility only, so the cover challenge is intended for vision testing. A meaningful transfer needs both a labeled valid point and a verified physical result in the fixture.

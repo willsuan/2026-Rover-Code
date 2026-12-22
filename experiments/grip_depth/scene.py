@@ -188,7 +188,9 @@ def calibration(seed, style, index=0):
     return _layout(seed, style, index)[0]
 
 
-def make(seed: int, label: str, style: str, index: int = 0) -> tuple[View, Truth]:
+def make(
+    seed: int, label: str, style: str, index: int = 0, *, cover=False
+) -> tuple[View, Truth]:
     rig, r, a, b, c, s, x0, y0 = _layout(seed, style, index)
     world_camera, z0 = rig.rotation, rig.depth_at_origin
     rng = np.random.default_rng(seed + 73191)
@@ -283,6 +285,15 @@ def make(seed: int, label: str, style: str, index: int = 0) -> tuple[View, Truth
     if style != "clear" and rng.random() < 0.24:
         along = rng.uniform(-0.125, 0.14)
         draw(box(0.028, along - 0.011, along + 0.011), 0.066, base * 0.76, 0)
+    if cover:
+        # Extra simulated obstructions are opt-in, independent of the original
+        # rendering stream. Some are almost flush with the nominal grip.
+        alt = np.random.default_rng(seed + 90911021)
+        where = alt.uniform(-0.115, -0.022)
+        length = alt.uniform(0.004, 0.021)
+        color = alt.uniform(35.0, 210.0, 3)
+        elev = alt.uniform(0.033, 0.061)
+        draw(box(0.032, where - length, where + length), elev, color, 0)
     # Define a central, visible *upper* grip strip. Side walls do not qualify.
     world = np.stack((u * depth, v * depth, depth - z0), axis=-1) @ world_camera
     tool = (world - [x0, y0, 0.0]) @ rot
