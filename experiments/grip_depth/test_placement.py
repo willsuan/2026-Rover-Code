@@ -3,7 +3,9 @@
 import unittest
 import numpy as np
 
-from .placement import search
+from .placement import search, adjustment
+from dataclasses import replace
+import math
 from .guard_trial import Pick
 from .multiview import Reading
 
@@ -24,6 +26,21 @@ class LandingTest(unittest.TestCase):
         for x, y in ((0.197, 0.068), (0.0, 0.040), (-0.060, 0.0)):
             points = np.tile([-0.010 + x, -0.209 + y, 0.027], (8, 1))
             self.assertFalse(search(points, self.pick, self.dest).allowed)
+
+    def test_orientation_can_release_blocked_head(self):
+        points = np.tile([-0.010 + 0.197, -0.209 + 0.068, 0.027], (8, 1))
+        fixed = search(points, self.pick, self.dest)
+        turned = search(points, self.pick, self.dest, rotate=True)
+        self.assertFalse(fixed.allowed)
+        self.assertTrue(turned.allowed)
+        self.assertTrue(0 < abs(turned.turn_rad) <= 1)
+        self.assertGreater(turned.tested, fixed.tested)
+
+    def test_landing_rotates_contact_offset_with_held_object(self):
+        p = replace(
+            self.pick, chosen=replace(self.pick.chosen, point=(0.524, 0.083, 0.276))
+        )
+        np.testing.assert_allclose(adjustment(p, math.pi / 2), [0.0, 0.024], atol=1e-9)
 
     def test_small_shift_in_bounds(self):
         points = np.tile([-0.010, -0.209 + 0.065, 0.027], (8, 1))

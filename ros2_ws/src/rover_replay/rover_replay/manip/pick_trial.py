@@ -113,6 +113,7 @@ def transfer(
     stand=0.083,
     placement_offset=(0.0, 0.0),
     blocks=(),
+    turn=0.0,
 ):
     """The planner receives only the estimate, its axis and a fixed destination.
 
@@ -127,7 +128,7 @@ def transfer(
         target[1] + placement_offset[1],
         target[2],
     )
-    path = pickup_path(arm, estimate, release, direction, stand=stand)
+    path = pickup_path(arm, estimate, release, direction, stand=stand, turn=turn)
     sim = Gripper(
         source,
         axis,
@@ -307,6 +308,11 @@ def transfer(
         velocity_compensation=speed,
         roll_feedback=stabilize,
         final_error_m=math.dist(sim.load.xpos[:2], target[:2]),
+        turn_rad=turn,
+        heading_error_rad=math.remainder(
+            math.atan2(float(sim.load.xmat[3]), float(sim.load.xmat[0])) - axis - turn,
+            math.tau,
+        ),
         placement_target=release,
         destination=target,
         source=source,

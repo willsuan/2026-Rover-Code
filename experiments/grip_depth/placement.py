@@ -19,6 +19,7 @@ class Landing:
     offset_m: tuple[float, float]
     obstacles: int
     tested: int
+    turn_rad: float = 0.0
 
 
 def background(points, pick):
@@ -45,14 +46,34 @@ def background(points, pick):
     return free[n[inverse.reshape(-1)] >= 3]
 
 
-def search(points, pick, destination):
+def search(points, pick, destination, *, rotate=False):
     obs = background(points, pick)
     if not len(obs):
         return Landing(True, (0.0, 0.0), 0, 1)
-    c, s = math.cos(pick.chosen.angle), math.sin(pick.chosen.angle)
+    count = 0
+    turns = (
+        (0.0, 0.25, -0.25, 0.50, -0.50, 0.75, -0.75, 1.0, -1.0) if rotate else (0.0,)
+    )
+    for turn in turns:
+        trial = orientation(obs, pick, destination, turn, count)
+        if trial.allowed:
+            return trial
+        count = trial.tested
+    return Landing(False, (0.0, 0.0), len(obs), count)
+
+
+def adjustment(pick, turn):
+    x = pick.chosen.point[0] - pick.anchor.point[0]
+    y = pick.chosen.point[1] - pick.anchor.point[1]
+    c, s = math.cos(turn), math.sin(turn)
+    return x * c - y * s, x * s + y * c
+
+
+def orientation(obs, pick, destination, turn, count):
+    c, s = math.cos(pick.chosen.angle + turn), math.sin(pick.chosen.angle + turn)
     x, y = obs[:, 0] - destination[0], obs[:, 1] - destination[1]
     a, b = c * x + s * y, c * y - s * x
-    dx, dy = np.subtract(pick.chosen.point[:2], pick.anchor.point[:2])
+    dx, dy = adjustment(pick, turn)
     # The jaw center can be offset from the handle center.
     along = c * dx + s * dy
     across = c * dy - s * dx
@@ -61,9 +82,15 @@ def search(points, pick, destination):
         for r in (0.012, 0.020)
         for t in np.arange(16) * math.pi / 8
     ]
-    count = 0
     for u, v in candidates:
         if math.hypot(dx + u, dy + v) > 0.039:
+            continue
+        wrist = (
+            math.atan2(destination[1] + dy + v, destination[0] + dx + u)
+            - math.remainder(pick.chosen.angle, math.pi)
+            - turn
+        )
+        if abs(wrist) > math.pi - 0.04:
             continue
         count += 1
         w = a - (c * u + s * v)
@@ -75,9 +102,9 @@ def search(points, pick, destination):
         head = (np.abs(w - 0.197) <= 0.054) & (np.abs(h + 0.012) <= 0.114)
         gripper = (np.abs(w - along) <= 0.043) & (np.abs(h - across) <= 0.067)
         if not np.any(handle | stem | head | gripper):
-            return Landing(True, (u, v), len(obs), count)
+            return Landing(True, (u, v), len(obs), count, turn)
     return Landing(False, (0.0, 0.0), len(obs), count)
 
 
-def plan(pair, pick, destination):
-    return search(cloud(pair), pick, destination)
+def plan(pair, pick, destination, *, rotate=False):
+    return search(cloud(pair), pick, destination, rotate=rotate)

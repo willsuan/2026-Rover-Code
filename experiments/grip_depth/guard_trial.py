@@ -73,16 +73,16 @@ def first_usable(seed, style, label, cover):
     return (raw, guarded), truth
 
 
-def simulate(seed, style, truth, pick, *, blocks=(), adjust=(0.0, 0.0)):
+def simulate(seed, style, truth, pick, *, blocks=(), adjust=(0.0, 0.0), turn=0.0):
     """Score a frozen choice with the same sampled mechanics for each method."""
     r = pick.chosen
     rng = np.random.default_rng(1763 + seed)
     kg = float(rng.uniform(0.145, 0.222))
     mu = float(rng.uniform(0.58, 1.0))
     source, axis = locate(calibration(seed, style), truth.center, truth.axis)
-    off = tuple(
-        a - b + d for a, b, d in zip(r.point[:2], pick.anchor.point[:2], adjust)
-    )
+    from .placement import adjustment
+
+    off = tuple(a + d for a, d in zip(adjustment(pick, turn), adjust))
     try:
         result = transfer(
             seed,
@@ -99,6 +99,7 @@ def simulate(seed, style, truth, pick, *, blocks=(), adjust=(0.0, 0.0)):
             stand=0.108,
             placement_offset=off,
             blocks=blocks,
+            turn=turn,
         )
     except ValueError as e:
         if str(e) not in ("outside_fixture", "bench_bounds", "blocked_fixture"):

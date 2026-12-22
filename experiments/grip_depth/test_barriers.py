@@ -81,6 +81,28 @@ class Barriers(unittest.TestCase):
                     self.assertLessEqual(table[:, :, 2].max(), 0.037001)
                     self.assertGreaterEqual(table[:, :, 2].min(), -0.000001)
 
+    def test_joint_sweep_rotates_the_free_handle(self):
+        try:
+            import mujoco
+
+            self.assertIsNotNone(mujoco)
+        except ImportError:
+            self.skipTest("physics optional")
+        _, key = make(572, "pick", "clear")
+        center, yaw = locate(calibration(572, "clear"), key.center, key.axis)
+        base = Reading(0, center, yaw, 1.0, (80, 80))
+        dx, dy = 0.024 * math.cos(yaw), 0.024 * math.sin(yaw)
+        pick = Pick(
+            base, replace(base, point=(center[0] + dx, center[1] + dy, center[2])), 2.0
+        )
+        for turn in (-0.5, 0.5):
+            r = simulate(572, "clear", key, pick, turn=turn)
+            self.assertEqual(r["outcome"], "verified")
+            self.assertLess(abs(r["heading_error_rad"]), 0.040)
+            self.assertLess(r["final_error_m"], 0.010)
+        with self.assertRaises(ValueError):
+            simulate(572, "clear", key, pick, turn=1.5)
+
     def test_bounds(self):
         with self.assertRaises(ValueError):
             physical((0.4, 0, 0.2), 0, ((0.01, 0.03, -0.01, 0.01, 0.01),))

@@ -34,7 +34,7 @@ def init(head, surface):
 
 
 def trial(job):
-    seed, style, case, physics, landing = job
+    seed, style, case, physics, landing, rotate = job
     drop = None
     solid = case in CASES
     cover = case == "covered"
@@ -52,7 +52,7 @@ def trial(job):
         start = time.perf_counter_ns()
         outcomes[name] = decide(pair, observer, model, swept=name == "sweep")
         if landing and name == "sweep" and outcomes[name].pick:
-            drop = plan(pair, outcomes[name].pick, DESTINATION)
+            drop = plan(pair, outcomes[name].pick, DESTINATION, rotate=rotate)
         times[name] = (time.perf_counter_ns() - start) / 1e6
     # This adapter requires a reference at the original camera pose.
     # Only the independent scorer may consume it.
@@ -69,12 +69,14 @@ def trial(job):
         if not p:
             continue
         adjustment = (0.0, 0.0)
+        turn = 0.0
         if name == "sweep" and drop:
             row["landing"] = asdict(drop)
             if not drop.allowed:
                 row.update(reason="landing", accepted=False)
                 continue
             adjustment = drop.offset_m
+            turn = drop.turn_rad
         reading = p.chosen
         dx, dy = np.subtract(reading.point[:2], p.anchor.point[:2])
         row.update(
@@ -86,16 +88,18 @@ def trial(job):
             sweep=asdict(check(points, reading)),
         )
         if physics:
-            key = (p, adjustment)
+            key = (p, adjustment, turn)
             if key not in contact:
                 contact[key] = simulate(
-                    seed, style, t, p, blocks=blocks, adjust=adjustment
+                    seed, style, t, p, blocks=blocks, adjust=adjustment, turn=turn
                 )
             sim = contact[key]
             row["physical"] = {
                 k: sim.get(k)
                 for k in (
                     "outcome",
+                    "turn_rad",
+                    "heading_error_rad",
                     "reason",
                     "obstacle_hit",
                     "unintended_contact",
@@ -174,11 +178,18 @@ def describe(rows):
     )
 
 
-def jobs(seed, reps, solid, physics, landing=False):
+def jobs(seed, reps, solid, physics, landing=False, rotate=False):
     for k, case in enumerate(CASES if solid else ("ordinary", "covered")):
         for j, style in enumerate(DISTORTIONS):
             for i in range(reps):
-                yield seed + k * 10000 + j * 1000 + i, style, case, physics, landing
+                yield (
+                    seed + k * 10000 + j * 1000 + i,
+                    style,
+                    case,
+                    physics,
+                    landing,
+                    rotate,
+                )
 
 
 def main():
@@ -196,7 +207,10 @@ def main():
     )
     p.add_argument("--physics", action="store_true")
     p.add_argument("--landing", action="store_true")
+    p.add_argument("--turn", action="store_true")
     a = p.parse_args()
+    if a.turn and not a.landing:
+        p.error("turn requires landing")
     if (
         not (0 < a.seed <= 2**31 and 1 <= a.per_cell <= 200 and 1 <= a.workers <= 16)
         or a.visual
@@ -209,7 +223,7 @@ def main():
     ) as pool:
         for row in pool.map(
             trial,
-            jobs(a.seed, a.per_cell, not a.visual, a.physics, a.landing),
+            jobs(a.seed, a.per_cell, not a.visual, a.physics, a.landing, a.turn),
             chunksize=2,
         ):
             rows.append(row)
@@ -221,6 +235,7 @@ def main():
         physics=a.physics,
         visual_only=a.visual,
         landing=a.landing,
+        rotate=a.turn,
         seed=a.seed,
         head_sha256=digest((a.head / "head.json").read_bytes()),
         surface_sha256=digest((a.surface / "surface.json").read_bytes()),

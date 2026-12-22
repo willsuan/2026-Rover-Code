@@ -173,8 +173,10 @@ def fixture_xml(item, angle, mass, width, friction, dt, *, tool=False, blocks=()
     return ET.tostring(root, encoding="unicode")
 
 
-def pickup_path(arm, source, destination, angle, *, stand=0.083):
+def pickup_path(arm, source, destination, angle, *, stand=0.083, turn=0.0):
     """Analytic standoff, lift, carry, place and vertical withdrawal."""
+    if not abs(turn) <= math.pi / 3:
+        raise ValueError("wrist_turn")
     start = (0.0, 0.8, -1.6, -0.8, 0.0)
     workspace = Workspace()
     q = start
@@ -188,7 +190,7 @@ def pickup_path(arm, source, destination, angle, *, stand=0.083):
         (destination, stand),
     ):
         x, y, z = center
-        roll = math.atan2(y, x) - angle
+        roll = math.atan2(y, x) - angle - (turn if len(path) >= 3 else 0.0)
         target = Target((x, y, z + dz), (0.0, 0.0, -1.0), 0.0, roll)
         options = arm.solutions(target, q)
         if not options:
