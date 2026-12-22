@@ -167,6 +167,15 @@ def main(argv=None):
         "--native", action="store_true", help="check installed ROS message codec"
     )
     instrument.add_argument("--output", type=Path)
+    handling = cmd.add_parser(
+        "inspect-pickup",
+        help="verify a fixed-base transfer against the custody log and post-hold samples",
+    )
+    handling.add_argument("capture", type=Path)
+    handling.add_argument(
+        "--native", action="store_true", help="check installed ROS action codec"
+    )
+    handling.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
@@ -179,6 +188,25 @@ def main(argv=None):
             if args.output:
                 seal(args.output, canonical(result) + b"\n")
             print(canonical(result).decode())
+            return 0
+        if args.action == "inspect-pickup":
+            from .manip_exchange import inspect
+            from .records import parse
+
+            if (
+                args.capture.is_symlink()
+                or not args.capture.is_file()
+                or args.capture.stat().st_size > 32_000_000
+            ):
+                raise ValueError("capture file")
+            result = inspect(parse(args.capture.read_bytes()), profile, cdr=args.native)
+            if args.output:
+                seal(args.output, canonical(result) + b"\n")
+            print(
+                canonical(
+                    {k: v for k, v in result.items() if k not in ("journal", "action")}
+                ).decode()
+            )
             return 0
         if args.action == "nav-check":
             from .nav_exercise import rehearse

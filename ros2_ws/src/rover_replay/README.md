@@ -274,3 +274,25 @@ A synthetic WGS84 ellipsoid control point checks axis order and a revisioned loc
 `python -m rover_replay inspect-site ARCHIVE virtual-789 station-1 --native --output reading.json` cross-checks the ambient and GNSS records against the archived originals. Omit `--native` outside a workspace with built ROS interfaces. This option serializes and deserializes the installed `SiteReading` type in memory.
 
 Only a complete visit emits a valid scalar. An incomplete visit returns its flags and a null reading. The probe reading uses the original epoch and capture time. The recorded uncertainty is a standard uncertainty in degrees Celsius. Its frame is empty because the scalar is not spatially registered. Each raw key is the SHA-256 of the archived file. GNSS and its stated accuracy remain separate source evidence, never a calibration of the ambient reading. No message is sent.
+
+### Inspect a fixed-base transfer
+
+`pickup` with `--output` also records the calibration survey, original load observations, contact trace, custody ledger, any plant abort and a separate 300 ms holding period. Run these in order, using a physics environment for the first line and optionally a sourced ROS workspace for the second.
+
+```sh
+python -m rover_replay pickup --seed 362 --output transfer.json
+python -m rover_replay inspect-pickup transfer.json --native --output inspection.json
+```
+
+Omit `--native` for the same evidence checks without ROS. The inspection replays the observed load transitions, checks positions and sensor values, projects the stationary arm transfer onto an isolated executive, and tests the native `Manipulate` request, feedback and result codecs when present. This is a reconstruction after the run. There is no connected server or execution request.
+
+Travel here means moving the free item with the arm on a fixed fixture. A moving base invalidates the transcript. A blocked initial sighting has no goal. A lost grip keeps the resources reserved. Settling alone cannot release an uncertain load. A verified transfer needs support, open jaws, a clear tip and placement within 45 mm, plus the last six 20 ms samples of the post-hold window within these illustrative norm limits.
+
+| Observable | Bound |
+| --- | ---: |
+| Arm joint rates | 0.005 rad/s |
+| Jaw rates | 0.001 m/s |
+| Item speed | 0.003 m/s |
+| Item angular speed | 0.03 rad/s |
+
+The virtual servo holds its last reference with gravity compensation. The limits are fixture hypotheses. The independently evaluated post-hold samples use the same simulated plant. They cannot demonstrate a physical stop, certify a tolerance or establish safe behavior after loss of power.

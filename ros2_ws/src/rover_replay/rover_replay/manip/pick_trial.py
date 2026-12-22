@@ -117,7 +117,8 @@ def transfer(
 
     Item pose and actual dimensions enter the physics and evaluation only.
     """
-    arm = calibrate(fixture(seed + 970)).arm
+    survey = fixture(seed + 970)
+    arm = calibrate(survey).arm
     if len(placement_offset) != 2 or not math.hypot(*placement_offset) <= 0.04:
         raise ValueError("placement_offset")
     release = (
@@ -145,6 +146,8 @@ def transfer(
     peak_carry = 0.0
     min_clearance = math.inf
 
+    stop_event = None
+
     class Terminal(Exception):
         pass
 
@@ -155,7 +158,8 @@ def transfer(
         x = sample(order, action, sim.ms, sequence)
         if x.miss_m is not None:
             x = replace(x, miss_m=math.dist(sim.load.xpos[:2], target[:2]))
-        x = replace(x, **sensed)
+        # Travel in this fixed arm fixture never moves a chassis.
+        x = replace(x, stationary_base=True, **sensed)
         if fault == "stale" and action == "retain":
             x = replace(x, stamp=replace(x.stamp, ms=sim.ms - 80))
             injected = True
@@ -248,6 +252,7 @@ def transfer(
     except Terminal:
         pass
     except ValueError as exc:
+        stop_event = dict(ms=sim.ms, reason=str(exc))
         run.stop(str(exc))
     if not run.terminal:
         run.stop("truncated")
@@ -261,8 +266,11 @@ def transfer(
     ):
         raise ValueError("missing_witness")
 
-    return dict(
+    summary = dict(
         scope="synthetic-arm-and-free-load",
+        base="fixed",
+        stop_event=stop_event,
+        calibration_sha256=digest(survey),
         seed=seed,
         fault=fault,
         dt=dt,
@@ -295,3 +303,43 @@ def transfer(
         ledger_sha256=digest(canonical(receipt)),
         **(dict(inputs=tape, ledger=receipt, trace=trace) if detail else {}),
     )
+    if detail:
+        samples = settle(sim, target)
+        summary.update(
+            hold=samples,
+            hold_sha256=digest(canonical(samples)),
+            survey_csv=survey.decode("ascii"),
+        )
+    return summary
+
+
+def settle(sim, target):
+    """Observe the same plant for 300 ms with the final reference frozen.
+
+    Do not drive toward a different configuration after a fault. Preserve
+    the simulated gravity compensation and the last requested jaw gap.
+    An incomplete series is evidence of a failed hold.
+    """
+    samples = []
+    fixed = np.r_[sim.data.ctrl[:5] - sim.offset, sim.data.ctrl[5]]
+    for _ in range(15):
+        try:
+            for _ in range(round(0.020 / sim.dt)):
+                sim.step(fixed)
+        except ValueError:
+            break
+        x = sim.sense()
+        samples.append(
+            dict(
+                ms=sim.ms,
+                arm_rad_s=sim.data.qvel[:5].tolist(),
+                jaw_m_s=sim.data.qvel[5:7].tolist(),
+                item_m_s=sim.data.qvel[7:10].tolist(),
+                item_rad_s=sim.data.qvel[10:13].tolist(),
+                center_m=sim.load.xpos.tolist(),
+                miss_m=math.dist(sim.load.xpos[:2], target[:2]),
+                unintended_contact=sim.non_target_contact,
+                **x,
+            )
+        )
+    return samples
