@@ -86,3 +86,32 @@ python tools/rover_lab/post_replay.py "$NEW_FOLDER"
 ```
 
 Set BAG_DIR to the existing ROS 2 bag, PROFILE to the filled JSON and NEW_FOLDER to a fresh path outside the bag and checkout. The default 120-pair cap bounds disk usage for short clips. At 1280 × 720 allow about 553 MB for 120 uncompressed gray and float-depth pairs. Review `extraction.json` for unmatched messages and queue overflow. A limit flag means that counts refer to the consumed prefix and final queues may be incomplete. The importer commits the output folder only after a complete valid extraction. Keep all data private. No recording can produce a fixture match through this path.
+
+## Observe a local ROS 2 replay
+
+Use a separate Humble workspace without device mounts or a field network. The only new publisher is a typed observation under the test namespace. No service or action runs. Build `rover_interfaces` before `perception` using the dependencies in each package manifest. This path uses the environment's own OpenCV and NumPy. Do not pip-install the laptop wheels over ROS bindings.
+
+```sh
+cd ros2_ws
+colcon build --packages-up-to perception
+. install/setup.sh
+cd ..
+export ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=72
+python3 tools/rover_lab/check_post_delivery.py --count 300
+```
+
+The check creates synthetic camera, registered depth and CameraInfo publishers on localhost. It measures one prepared 1280 × 720 group at a time, from stamping and publication through receipt of a typed result. It deliberately sends an expired group, a wrong ID and finally a repeated timestamp. The last one must hold the run, which produces an expected error log. Eight positive warm-ups are excluded from the timing sample.
+
+For a separate subscriber-only session on isolated inputs, run
+
+```sh
+ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=72 ros2 run perception stationary_post_observer \
+  --ros-args -r __ns:=/isolated_post \
+  -p profile_path:="$PWD/tools/rover_lab/post_replay_profile.json"
+```
+
+The supplied profile names **synthetic** inputs only. To qualify a different recording, explicitly supply a new run, epoch, frame, calibration, device, topic map, approved role and measured marker edge. The profile camera must match rectified CameraInfo. Use a common clock including replay time, a validated depth range and a conservative calibrated isotropic position standard deviation covering that range. The example 20 mm sigma is artificial. If systematic errors or anisotropy matter, replace that model and verify coverage independently.
+
+The pairer keeps at most six received samples per input. Duplicate stamps, epoch resets, frame mismatch and mode changes require restarting with a new identity. Reject future or expired measurements at use. If a topic stops, there is no new result. The consumer must expire the old observation. The header is image capture time. TTL is shortened when depth is older than the image, and the consumer must also subtract clock uncertainty. The optical point is never an arrival claim. Ignore rotation and the generic detector score for this position-only geometry check. INVALID has no usable location.
+
+The observer handles only one marker in a calibrated station. A multi-marker scene, unknown 3D transforms, unbounded timing, motion, calibration drift and real obstacle clearance require separate validation.

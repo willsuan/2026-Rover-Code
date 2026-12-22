@@ -1,0 +1,30 @@
+{
+  "run": "isolated-practice-run",
+  "serial": "synthetic-camera",
+  "epoch": 1,
+  "frame": "left_optical",
+  "calibration": "synthetic-rectification-v1",
+  "role": "practice_post",
+  "marker_id": 1,
+  "edge_m": 0.15,
+  "rectified_registered": true,
+  "same_clock": true,
+  "clock_bound_ns": 1000000,
+  "depth_units": "axial_m",
+  "xyz_sigma_m": 0.02,
+  "min_z_m": 1,
+  "max_z_m": 3,
+  "camera": {
+    "width": 1280,
+    "height": 720,
+    "fx": 560,
+    "fy": 560,
+    "cx": 639.5,
+    "cy": 359.5
+  },
+  "topics": {
+    "image": "/test_post/image",
+    "depth": "/test_post/depth",
+    "info": "/test_post/info"
+  }
+}

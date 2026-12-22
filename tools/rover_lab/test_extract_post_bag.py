@@ -10,7 +10,8 @@ import numpy as np
 from rosbags.rosbag2 import Writer
 from rosbags.typesys import Stores, get_typestore
 
-from extract_post_bag import TYPES, _camera, _depth, _gray, _triples, extract
+from extract_post_bag import _triples, extract
+from perception.post_frames import TYPES, axial_depth, gray_image, rectified_camera
 from make_post_fixture import config, render
 from post_replay import MS, replay
 
@@ -115,30 +116,30 @@ class BagTests(unittest.TestCase):
         expected = np.array([[0., 0.018, 3.0], [0.7, 0.01, 2.5]], np.float32)
         for big in (True, False):
             raw = image(100, np.rint(expected * 1000).astype(np.uint16), '16UC1', big, 7)
-            np.testing.assert_allclose(_depth(raw, 'axial_mm'), expected)
+            np.testing.assert_allclose(axial_depth(raw, 'axial_mm'), expected)
             with self.assertRaises(ValueError):
-                _depth(raw, 'axial_m')
+                axial_depth(raw, 'axial_m')
             encoded = image(100, expected, '32FC1', big, 1)
-            np.testing.assert_array_equal(_depth(encoded, 'axial_m'), expected)
+            np.testing.assert_array_equal(axial_depth(encoded, 'axial_m'), expected)
         encoded.step = 1
         with self.assertRaises(ValueError):
-            _depth(encoded, 'axial_m')
+            axial_depth(encoded, 'axial_m')
 
     def test_channel_order(self):
         data = np.array([[[255, 0, 0], [0, 255, 0]]], np.uint8)
-        self.assertEqual(_gray(image(10, data, 'rgb8', padding=4)).tolist(), [[76, 150]])
-        self.assertEqual(_gray(image(10, data, 'bgr8', padding=4)).tolist(), [[29, 150]])
+        self.assertEqual(gray_image(image(10, data, 'rgb8', padding=4)).tolist(), [[76, 150]])
+        self.assertEqual(gray_image(image(10, data, 'bgr8', padding=4)).tolist(), [[29, 150]])
 
     def test_projection_change_and_binning(self):
         for attribute in ('binning_x', 'binning_y'):
             raw = info(100)
             setattr(raw, attribute, 2)
             with self.assertRaises(ValueError):
-                _camera(raw)
+                rectified_camera(raw)
         raw = info(100)
         raw.p[3] = 2
         with self.assertRaises(ValueError):
-            _camera(raw)
+            rectified_camera(raw)
 
     def test_bound_queue_and_refuse_time_reversal(self):
         source = [('info', t, info(t)) for t in range(1, 12)]
