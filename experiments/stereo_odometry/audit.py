@@ -175,7 +175,10 @@ def run(source, number, *, methods, budget, matcher=match):
         source=devon.SITE,
         files={k: devon.HASHES[k] for k in files},
         budget=budget,
-        matcher=matcher.__module__ + "." + matcher.__name__,
+        matcher=matcher.__module__
+        + "."
+        + getattr(matcher, "__name__", type(matcher).__name__),
+        counts=getattr(matcher, "counts", None),
         opencv=cv.__version__,
         numpy=np.__version__,
         python=platform.python_version(),
@@ -192,9 +195,15 @@ if __name__ == "__main__":
     p.add_argument("output", type=Path)
     p.add_argument("--budget", type=int, default=600)
     p.add_argument("--bias-test", action="store_true")
+    p.add_argument("--tracking", choices=["flow", "features", "hybrid"], default="flow")
     a = p.parse_args()
+    engine = match
+    if a.tracking != "flow":
+        from .descriptors import Recovery
+
+        engine = Recovery(selective=a.tracking == "hybrid")
     arms = ["pnp", "stereo"] + (["bias_test"] if a.bias_test else [])
-    data = run(a.source, a.sequence, methods=arms, budget=a.budget)
+    data = run(a.source, a.sequence, methods=arms, budget=a.budget, matcher=engine)
     with a.output.open("x") as f:
         json.dump(data, f, sort_keys=True, allow_nan=False, separators=(",", ":"))
         f.write("\n")

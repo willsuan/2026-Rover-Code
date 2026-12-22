@@ -94,3 +94,25 @@ def test_refinement_under_measurement_noise():
             assert np.linalg.norm(cv.Rodrigues(diff[:3, :3])[0]) < 0.004
         results.append(deltas)
     assert np.percentile(results, 95) < 0.007
+
+
+@pytest.mark.parametrize("selective", [False, True])
+def test_descriptor_recovery_with_symmetric_input(selective):
+    from .descriptors import Recovery
+
+    a = cv.GaussianBlur(
+        np.random.default_rng(3197).integers(0, 256, CAM.shape, np.uint8), (5, 5), 1.0
+    )
+
+    def pair(x):
+        return Images(CAM, np.roll(a, -x, axis=1), np.roll(a, -x - 23, axis=1))
+
+    engine = Recovery(selective=selective)
+    sequence = [pair(x) for x in (0, 18, 32)]
+    for j, shift in enumerate((18, 14)):
+        tracks = engine(sequence[j], sequence[j + 1])
+        result = solve(CAM, tracks, "stereo")
+        assert abs(result.previous_from_current[0, 3] - 0.12 * shift / 23) < 0.001
+    assert sum(engine.counts.values()) == 2
+    blank = Images(CAM, np.zeros_like(a), np.zeros_like(a))
+    assert not len(engine(sequence[-1], blank))
