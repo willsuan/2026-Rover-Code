@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import asdict, replace
 import math
 
 import numpy as np
@@ -112,6 +112,7 @@ def transfer(
     stabilize=False,
     stand=0.083,
     placement_offset=(0.0, 0.0),
+    blocks=(),
 ):
     """The planner receives only the estimate, its axis and a fixed destination.
 
@@ -128,7 +129,15 @@ def transfer(
     )
     path = pickup_path(arm, estimate, release, direction, stand=stand)
     sim = Gripper(
-        source, axis, path[0], mass=kg, width=gap, friction=mu, dt=dt, tool=tool
+        source,
+        axis,
+        path[0],
+        mass=kg,
+        width=gap,
+        friction=mu,
+        dt=dt,
+        tool=tool,
+        blocks=blocks,
     )
     lateral = -(estimate[0] - source[0]) * math.sin(axis) + (
         estimate[1] - source[1]
@@ -286,6 +295,8 @@ def transfer(
         yaw_error_rad=yaw,
         departed=departed,
         unintended_contact=sim.non_target_contact,
+        obstacle_hit=sim.obstacle_hit,
+        fixed_blocks=[asdict(b) for b in blocks],
         carry_clearance_m=min_clearance if math.isfinite(min_clearance) else None,
         carry_drift_m=peak_carry,
         peak_height_m=sim.highest,

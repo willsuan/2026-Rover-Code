@@ -73,7 +73,8 @@ def _replay(record):
         require(
             not transfer.terminal
             and stop["ms"] == end
-            and stop["reason"] in ("tracking", "pad_hit_table", "pad_hit_other_part"),
+            and stop["reason"]
+            in ("tracking", "pad_hit_table", "pad_hit_other_part", "obstacle_contact"),
             "plant stop",
         )
         transfer.stop(stop["reason"])

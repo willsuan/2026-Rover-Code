@@ -73,7 +73,7 @@ def first_usable(seed, style, label, cover):
     return (raw, guarded), truth
 
 
-def simulate(seed, style, truth, pick):
+def simulate(seed, style, truth, pick, *, blocks=()):
     """Score a frozen choice with the same sampled mechanics for each method."""
     r = pick.chosen
     rng = np.random.default_rng(1763 + seed)
@@ -96,6 +96,7 @@ def simulate(seed, style, truth, pick):
             stabilize=True,
             stand=0.108,
             placement_offset=off,
+            blocks=blocks,
         )
     except ValueError as e:
         if str(e) not in ("outside_fixture", "bench_bounds", "blocked_fixture"):

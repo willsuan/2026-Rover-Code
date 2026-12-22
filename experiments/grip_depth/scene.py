@@ -262,6 +262,7 @@ def sequence(
     look: Look | None = None,
     sample: int = 0,
     count: int = 5,
+    barriers=None,
 ):
     """Reuse one fixed scene across consecutive sensor-noise realizations."""
     if type(count) is not int or not 1 <= count <= 9:
@@ -341,7 +342,7 @@ def sequence(
             )
 
     # Clutter is sampled independently of the label and visibility.
-    for _ in range(3 if style == "clear" else 10):
+    for _ in range((3 if style == "clear" else 10) if barriers is None else 0):
         cx, cy = rng.uniform(-0.31, 0.31, 2)
         radius = rng.uniform(0.008, 0.033)
         angles = np.arange(6) * (math.pi / 3)
@@ -358,7 +359,17 @@ def sequence(
         draw(box(width * 1.07, -0.175, -0.157), 0.034, 0.7 * grip_color, 1)
         for head, height in heads(label, seed):
             draw(head, height, steel, 1)
-    if style != "clear" and rng.random() < 0.24:
+    if barriers is not None:
+        if cover:
+            raise ValueError("separate solid and image-only obstruction studies")
+        for along, side, length, breadth, height in barriers:
+            # Tool Y points along the shaft, local X points to the right.
+            y = along - 0.069
+            low, high = side - breadth / 2, side + breadth / 2
+            ends = (y - length / 2, y + length / 2)
+            poly = ((low, ends[0]), (high, ends[0]), (high, ends[1]), (low, ends[1]))
+            draw(poly, height, base * rng.uniform(0.35, 1.25), 0)
+    if barriers is None and style != "clear" and rng.random() < 0.24:
         along = rng.uniform(-0.125, 0.14)
         draw(box(0.028, along - 0.011, along + 0.011), 0.066, base * 0.76, 0)
     if cover:

@@ -7,7 +7,7 @@ or direct position update keeps the object between the jaws.
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 import math
 from xml.etree import ElementTree as ET
 
@@ -27,7 +27,30 @@ def _numbers(values):
     return " ".join(map(str, values))
 
 
-def fixture_xml(item, angle, mass, width, friction, dt, *, tool=False):
+@dataclass(frozen=True, slots=True)
+class Block:
+    """A fixed rectangular obstacle on the support. All extents are full metres."""
+
+    x: float
+    y: float
+    yaw: float
+    length: float
+    width: float
+    height: float
+
+    def __post_init__(self):
+        if not (
+            0.18 <= self.x <= 0.85
+            and -0.41 <= self.y <= 0.41
+            and math.isfinite(self.yaw)
+            and 0.005 <= self.length <= 0.12
+            and 0.005 <= self.width <= 0.12
+            and 0.005 <= self.height <= 0.100
+        ):
+            raise ValueError("obstacle dimensions")
+
+
+def fixture_xml(item, angle, mass, width, friction, dt, *, tool=False, blocks=()):
     arm = replace(hidden_model(), zero=(0.0,) * 4)
     root = ET.fromstring(xml(arm, 0.0, dt))
     root.set("model", "virtual-transfer")
@@ -43,6 +66,9 @@ def fixture_xml(item, angle, mass, width, friction, dt, *, tool=False):
         type="box",
         pos=f"{arm.tool - 0.038} 0 0",
         size=".006 .050 .023",
+        name="bridge",
+        contype="8",
+        conaffinity="16",
         mass=".060",
     )
     for sign, name in ((1, "left"), (-1, "right")):
@@ -87,6 +113,25 @@ def fixture_xml(item, angle, mass, width, friction, dt, *, tool=False):
         friction=".55 .001 .0001",
         solref=".004 1",
     )
+    if (
+        not isinstance(blocks, tuple)
+        or len(blocks) > 12
+        or any(not isinstance(b, Block) for b in blocks)
+    ):
+        raise ValueError("fixed obstacles")
+    for i, b in enumerate(blocks):
+        ET.SubElement(
+            world,
+            "geom",
+            name=f"barrier_{i}",
+            type="box",
+            pos=_numbers((b.x, b.y, TABLE + b.height / 2)),
+            size=_numbers((b.length / 2, b.width / 2, b.height / 2)),
+            euler=f"0 0 {b.yaw}",
+            contype="16",
+            conaffinity="11",
+            solref=".004 1",
+        )
     block = ET.SubElement(
         world, "body", name="item", pos=_numbers(item), euler=f"0 0 {angle}"
     )
@@ -170,13 +215,16 @@ class Gripper:
         friction=0.8,
         dt=0.002,
         tool=False,
+        blocks=(),
     ):
         import mujoco as mj
 
         self.mj = mj
         self.dt = dt
         self.model = mj.MjModel.from_xml_string(
-            fixture_xml(item, angle, mass, width, friction, dt, tool=tool)
+            fixture_xml(
+                item, angle, mass, width, friction, dt, tool=tool, blocks=blocks
+            )
         )
         self.data = mj.MjData(self.model)
         self.offset = np.array((*hidden_model().zero, 0.0))
@@ -184,6 +232,11 @@ class Gripper:
         self.data.ctrl[:5] = self.data.qpos[:5]
         mj.mj_forward(self.model, self.data)
         self.pads = [self.model.geom(s + "_pad").id for s in ("left", "right")]
+        self.obstacles = {
+            self.model.geom(f"barrier_{i}").id for i in range(len(blocks))
+        }
+        self.bridge = self.model.geom("bridge").id
+        self.obstacle_hit = None
         self.item = self.model.geom("handle").id
         self.table = self.model.geom("table").id
         self.tip = self.data.site("tip")
@@ -230,6 +283,16 @@ class Gripper:
             self.peak_roll_torque, float(abs(d.actuator_force[4]))
         )
         self.peak_error = max(self.peak_error, err)
+        if self.obstacles:
+            for contact in d.contact:
+                a, b = contact.geom1, contact.geom2
+                if a in self.obstacles or b in self.obstacles:
+                    body = b if a in self.obstacles else a
+                    self.non_target_contact = True
+                    self.obstacle_hit = dict(
+                        ms=self.ms, part=self.model.geom(body).name
+                    )
+                    raise ValueError("obstacle_contact")
         if not np.isfinite(d.qpos).all() or not math.isfinite(err) or err > 0.012:
             raise ValueError("tracking")
         for contact in d.contact:

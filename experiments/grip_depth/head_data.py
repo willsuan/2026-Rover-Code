@@ -50,11 +50,18 @@ def observe(frames, now, epoch, rig, calibration_id, index, *, registered=False)
     return Snapshot(image, rig, propose(image), index)
 
 
-def capture(seed, label, style, index, cover, *, registered=False):
+def capture(seed, label, style, index, cover, *, registered=False, barriers=None):
     """Renderer-only adapter. Keep the answer key on the evaluator's side."""
     look = LOOKS[index]
     frames, truth = sequence(
-        seed, label, style, look=look, sample=1 + index * 8, count=5, cover=cover
+        seed,
+        label,
+        style,
+        look=look,
+        sample=1 + index * 8,
+        count=5,
+        cover=cover,
+        barriers=barriers,
     )
     key = f"static-{index}"
     exposures = tuple(
