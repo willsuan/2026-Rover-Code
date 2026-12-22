@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from base64 import b64encode, b64decode
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 import math
 from pathlib import Path
 import zlib
@@ -15,6 +15,9 @@ from .camera import RGBD
 from .chassis import Chassis
 from .clock import Stamp
 from .geometry import Pose
+from .guard import Report
+from .post_lock import LocalPost
+from .wire import Frame
 from .localization import Fix, Motion
 from .navigation import Graph, fixture_graph
 from .planning import Terrain
@@ -163,7 +166,48 @@ def _decode(row):
     )
 
 
+@dataclass(frozen=True, slots=True)
+class ImageResult:
+    sequence: int
+    calibration: str
+    capture: Stamp
+    paired: Stamp
+    post: LocalPost | None
+    reason: str
+
+
+@dataclass(frozen=True, slots=True)
+class Snapshot:
+    ms: int
+    task_id: str
+    generation: int
+    phase: str
+    outcome: str
+    resources: tuple[str, ...]
+    suspended: bool
+    intent: Frame | None
+    report: Report
+    coverage: Stamp | None
+    applied_mps: tuple[float, float]
+    motion: Motion | None
+    sighting: ImageResult | None
+    pose_ms: int
+    local: Pose
+    global_pose: Pose
+
+
 def play(raw: bytes, profile: Profile) -> bytes:
+    return _replay(raw, profile, None)
+
+
+def inspect_tape(raw: bytes, profile: Profile) -> tuple[bytes, tuple[Snapshot, ...]]:
+    """No external callbacks or partial results before strict journal equality."""
+    snapshots = []
+    journal = _replay(raw, profile, snapshots)
+    return journal, tuple(snapshots)
+
+
+def _replay(raw: bytes, profile: Profile, snapshots: list[Snapshot] | None) -> bytes:
     if not raw.endswith(b"\n") or len(raw) > 256_000_000:
         raise ValueError("invalid tape")
     lines = raw.splitlines(keepends=True)
@@ -200,11 +244,50 @@ def play(raw: bytes, profile: Profile) -> bytes:
         slope_weight=h["slope_weight"],
     )
     chassis = Chassis(policy)
+    used_scan = None
     for tick, line in enumerate(lines[1:-1]):
         row = parse(line)
         if natural(row["ms"]) != tick * profile.period_ms:
             raise ValueError("clock gap or reorder")
-        chassis.update(row["ms"], _decode(row), row["suspended"], row["injection"])
+        data = _decode(row)
+        ms, suspended = row["ms"], row["suspended"]
+        report, left, right = chassis.update(ms, data, suspended, row["injection"])
+        if snapshots is not None:
+            sighting = None
+            if not suspended and policy.sighting is not None:
+                v = data.image
+                sighting = ImageResult(
+                    v.seq, v.calibration, v.stamp, v.depth_stamp, *policy.sighting
+                )
+            # A suspended tick can only report the previous sink state. A newer
+            # scan arriving during that gap did not qualify that decision.
+            if not suspended:
+                used_scan = data.scan.stamp if report.eligible else None
+            resources = tuple(
+                sorted(
+                    k for k, v in policy.executive.locks.items() if v == policy.task_id
+                )
+            )
+            snapshots.append(
+                Snapshot(
+                    ms,
+                    policy.task_id,
+                    policy.generation,
+                    policy.phase,
+                    policy.outcome.value if policy.outcome else "",
+                    resources,
+                    suspended,
+                    policy.last_intent,
+                    report,
+                    used_scan if report.eligible else None,
+                    (left, right),
+                    data.motion,
+                    sighting,
+                    policy.odom.ms,
+                    policy.odom.local,
+                    policy.odom.global_pose,
+                )
+            )
     result = j.data()
     if digest(result) != footer["journal_sha256"]:
         raise ValueError("decision journal diverged")

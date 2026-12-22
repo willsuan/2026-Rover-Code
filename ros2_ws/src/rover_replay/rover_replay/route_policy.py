@@ -18,7 +18,7 @@ from .guard import Gate, Report, held
 from .localization import Fix, Motion, Localizer
 from .navigation import Graph, Navigator, Proposal
 from .planning import Terrain
-from .post_lock import PostLock, approach, in_band
+from .post_lock import LocalPost, PostLock, approach, in_band
 from .ranging import Scan, coverage, range_witness
 from .records import Journal, Profile, finite
 from .wire import Contract, Frame, Kind, Source
@@ -79,6 +79,9 @@ class RoutePolicy:
         self._seq = 1
         self._send_by = 40
         self._previous = (0, 0)
+        # Read-only inspection of the original proposal and the per-image result.
+        self.last_intent: Frame | None = None
+        self.sighting: tuple[LocalPost | None, str] | None = None
         self.outcome = None
         self.target_gap = None
         self.rejected_fixes = 0
@@ -158,6 +161,7 @@ class RoutePolicy:
                 Source.NAV,
                 *request,
             )
+            self.last_intent = cmd
             self.gate.receive(ms, cmd.encode())
             self._previous = request
             self._send_by = ms + (60 if self._seq % 2 == 0 else 40)
@@ -212,6 +216,7 @@ class RoutePolicy:
             return proposal
         if data.image is not None:
             post = self.lock.observe(ms, data.image, self.odom, speed, turn)
+            self.sighting = post, self.lock.reason
             if post is not None:
                 self._last_image_seq = post.seq
             self.journal.emit(
@@ -247,6 +252,7 @@ class RoutePolicy:
         return proposal
 
     def step(self, ms: int, data: Inputs) -> Report:
+        self.sighting = None
         if self.outcome is not None:
             return held("terminal")
         if ms <= self._last_ms or ms < 0:

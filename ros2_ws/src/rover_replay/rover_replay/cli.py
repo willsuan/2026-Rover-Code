@@ -134,9 +134,45 @@ def main(argv=None):
     link.add_argument(
         "--output", type=Path, help="save detailed observations and evaluation"
     )
+    exchange = cmd.add_parser(
+        "exchange", help="write and read back an offline ROS 2 audit bag"
+    )
+    exchange.add_argument("tape", type=Path)
+    exchange.add_argument(
+        "--interfaces",
+        type=Path,
+        help="directory containing the reviewed rover_interfaces .msg files",
+    )
+    exchange.add_argument("--storage", choices=("sqlite3", "mcap"), default="sqlite3")
+    exchange.add_argument("--output", required=True, type=Path)
+    readback = cmd.add_parser(
+        "check-exchange",
+        help="verify a SQLite bag with installed ROS message types, without a graph",
+    )
+    readback.add_argument("folder", type=Path)
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
+        if args.action == "check-exchange":
+            from .native_exchange import native_check
+
+            print(canonical(native_check(args.folder, profile)).decode())
+            return 0
+        if args.action == "exchange":
+            from .exchange import export
+
+            print(
+                canonical(
+                    export(
+                        args.tape,
+                        args.output,
+                        profile,
+                        interfaces=args.interfaces,
+                        storage=args.storage,
+                    )
+                ).decode()
+            )
+            return 0
         if args.action == "keyboard":
             from .manip.key_trial import run as type_code
 

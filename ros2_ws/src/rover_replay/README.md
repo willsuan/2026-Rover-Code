@@ -224,3 +224,26 @@ These are post-run readers. They cannot operate a device or qualify a physical t
 Use a single measured, non-overlapping power inlet for the resource trace. Record nonnegative input current in amperes, voltage in volts, available and total memory in MiB, per-core and GPU percentages, temperature in °C, a throttle flag and cumulative run counters starting from zero. Net charging, multiple supplies, uncovered power paths and thermal histories require separate analysis. The reader integrates linearly interpolated wattage and finds the highest average for each complete duration, including interior extrema. CPU and GPU percentiles are weighted by elapsed time. The illustrative margins are 75% utilization at p95, at least 20% free memory, demand at most 80% of each supplied rating and capacity of 1.25 times measured energy. Unknown gaps and windows shorter than the observed sampling gap are flagged.
 
 A halt trace covers one trigger and release with no new grant. Identify each observed supply in `rails`. The reader measures eligibility, actual output indications, rail state, load support, independent arc length, base speed, tip speed and sustained rest separately. It reports from the last pre-trigger observation and adds uncertainty for both clocks. The reported distance is observed cumulative path through the final sample. Sensor lag, unresolved motion between samples and incomplete instrumentation can invalidate a bound. Synthetic reference thresholds are never operating limits.
+
+## Review a run as typed ROS 2 records
+
+Use the standalone [lab dependencies](../../../tools/rover_lab/requirements.txt) in the environment that created the tape. The exporter requires an identical journal. A changed numerical library can change an estimate even if the commands match. Keep the original tape and record a new run under the other build when studying drift.
+
+```sh
+python -m rover_replay route --seed 211 --record --output example
+python -m rover_replay exchange example/sensors.jsonl --output review-sqlite
+python -m rover_replay exchange example/sensors.jsonl --output review-mcap --storage mcap
+```
+
+Open `review-mcap/review/review.mcap` with an offline viewer or inspect either bag as data. In a separate sourced ROS 2 environment containing the compiled interfaces and this package, run the independent native decoder. It needs no standalone bag wheels.
+
+```sh
+ros2 run rover_replay rover_replay check-exchange review-sqlite
+```
+
+The files contain untrusted proposals and synthetic feedback for review only. All channels live under `/offline/review/`. No ROS context or transport is started. The SQLite verifier uses the installed message types to decode each record and round-trips the generated action goal, feedback and optional result. Read only trusted, locally produced recordings. The receipt detects accidental changes. It cannot authenticate a source.
+
+- `intent` contains the original proposal when a new drive frame was generated. `decision` samples the virtual sink on every step, including suspended ticks. A disabled decision has no selected source and uses `UINT32_MAX` for unknown ages. An eligible request may be zero.
+- `feedback` separates the gated request, the left and right mock bus reports and six simulated encoder rates plus a gyro. Units travel with each quantity. The two uncertainty values on measurements describe injected white noise only. The gyro also has a fixed bias. Exact model requests and reports use zero. A mock bus report never confirms physical feedback.
+- `local` and `global` contain estimates only on filter updates. `observation` records acquisition time, pairing error and a conservative planar position variance in odometry. Axes without a usable variance carry 1e6. Only x and y are used. No calibrated detection probability exists, so the unused score is zero. Invalid views stay visible.
+- `mission` and `evidence` bind claims to events in `journal.jsonl`. `task.json` describes the virtual action. Missing rest evidence leaves the action open with no result. The checker reconciles timing, ownership, measurements, state and evidence. These are checks on internally consistent synthetic logs. Hardware arrival, DDS behavior and ROS action server behavior remain untested.
