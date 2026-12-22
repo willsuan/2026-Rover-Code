@@ -15,7 +15,7 @@ from rover_replay.records import canonical, seal
 
 def case(params):
     cv.setNumThreads(1)
-    return run(*params[:2], fault=params[2], dt=params[3])
+    return run(*params[:2], fault=params[2], dt=params[3], dense=params[4])
 
 
 def main():
@@ -24,6 +24,9 @@ def main():
     p.add_argument("--count", type=int, default=40)
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument(
+        "--dense", action="store_true", help="stop at each original approach waypoint"
+    )
     args = p.parse_args()
     if not 1 <= args.count <= 10000 or not 1 <= args.workers <= 12 or args.seed < 0:
         p.error("invalid trial settings")
@@ -44,7 +47,7 @@ def main():
         ]
     )
     with futures.ProcessPoolExecutor(max_workers=args.workers) as pool:
-        rows = list(pool.map(case, jobs))
+        rows = list(pool.map(case, [(*job, args.dense) for job in jobs]))
     nominal = rows[: args.count]
     good = [r for r in nominal if r["outcome"] == "verified"]
     bad_contacts = [
@@ -71,6 +74,7 @@ def main():
         scope="synthetic-panel-only",
         seed=args.seed,
         attempts=len(nominal),
+        dense=args.dense,
         verified=len(good),
         switches=sum(len(r["contacts"]) for r in good),
         failures=Counter(r["reason"] for r in nominal if r["reason"]),

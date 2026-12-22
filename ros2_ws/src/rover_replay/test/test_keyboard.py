@@ -175,3 +175,35 @@ def test_physical_switch_observations(fault):
     else:
         assert r["outcome"] == "aborted" and not r["confirmed"]
         assert len(r["contacts"]) == int(fault in ("stuck", "display"))
+
+
+def test_tip_chord_bound():
+    from rover_replay.manip.arm import Model
+    from rover_replay.manip.key_trial import bow_bound
+
+    arm = Model()
+    rng = np.random.default_rng(701)
+    for _ in range(100):
+        a = rng.uniform([-0.5, 0.4, -1.8, -0.1, -0.5], [0.5, 1.1, -1.1, 0.7, 0.5])
+        b = a + rng.normal(0, 0.06, 5)
+        x = np.array(arm.forward(tuple(map(float, a))).tip)
+        y = np.array(arm.forward(tuple(map(float, b))).tip)
+        for t in np.linspace(0.0, 1.0, 9):
+            q = tuple(map(float, a + (b - a) * t))
+            assert (
+                math.dist(arm.forward(q).tip, x + (y - x) * t)
+                <= bow_bound(arm, a, b) + 1e-13
+            )
+
+
+def test_dense_reference_and_stale_feedback():
+    pytest.importorskip("mujoco")
+    from rover_replay.manip.key_trial import run
+
+    dense = run("CUU", dense=True)
+    fast = run("CUU")
+    assert fast["confirmed"] == dense["confirmed"] == "CUU"
+    assert fast["elapsed_ms"] < 0.8 * dense["elapsed_ms"]
+    assert fast["strokes"][0]["segments"] < dense["strokes"][0]["segments"]
+    stopped = run("CUU", fault="stale")
+    assert stopped["outcome"] == "aborted" and not stopped["contacts"]

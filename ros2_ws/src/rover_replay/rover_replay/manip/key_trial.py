@@ -19,7 +19,7 @@ from .calibration import calibrate, fixture, hidden_model
 from .keyboard import KEYS, Panel, register
 from .panel_scene import panel, render_pair
 from .physics import xml
-from .reach import Box, Interlock, Workspace, monitor, plan
+from .reach import Box, Interlock, Reach, Workspace, monitor, plan
 from .typing_task import Stroke, Typing
 
 FAULTS = (
@@ -32,6 +32,7 @@ FAULTS = (
     "stuck",
     "display",
     "uncalibrated",
+    "stale",
 )
 INITIAL = (0.0, 1.0, -1.45, 0.45, 0.0)
 
@@ -141,7 +142,47 @@ class Fixture:
                 raise ValueError("switch_travel")
 
 
-def run(code: str, seed: int = 311, *, fault="none", dt=0.002, trace=False):
+def bow_bound(arm, a, b):
+    """Upper bound on Euclidean tip deviation from its straight chord.
+
+    Each link vector is a yaw rotation of a planar pitch rotation. Along a
+    linear joint interpolation its second derivative norm is at most link
+    length times (abs(delta yaw) + abs(delta accumulated pitch)) squared.
+    Use the linear interpolation remainder on [0,1] for the sum. A quintic
+    time change visits the same points.
+    """
+    yaw = abs(b[0] - a[0])
+    pitch = 0.0
+    curvature = 0.0
+    for i, length in enumerate((arm.upper, arm.lower, arm.tool), 1):
+        pitch += b[i] - a[i]
+        curvature += length * (yaw + abs(pitch)) ** 2
+    return curvature / 8
+
+
+def shorten(arm, workspace, path):
+    """Coalesce interior transit steps only when the changed path is clear."""
+    if path.contact_index < 5:
+        return path
+    pre = path.points[1]
+    # Keep a camera checkpoint about 8 mm from the panel. Retain the full
+    # pre-contact standoff and retreat exactly along the validated path.
+    near = path.points[path.contact_index - 2]
+    for a, b in ((pre, near), (near, path.contact)):
+        if bow_bound(arm, a, b) > 0.00065 or not workspace.sweep(arm, a, b):
+            return path
+    points = (path.points[0], pre, near, path.contact, near, pre)
+    return Reach(
+        path.generation,
+        points,
+        3,
+        sum(arm.minimum_duration(a, b) for a, b in zip(points, points[1:])),
+    )
+
+
+def run(
+    code: str, seed: int = 311, *, fault="none", dt=0.002, trace=False, dense=False
+):
     if fault not in FAULTS or dt not in (0.001, 0.002):
         raise ValueError("fixture_setting")
     natural(seed)
@@ -213,6 +254,8 @@ def run(code: str, seed: int = 311, *, fault="none", dt=0.002, trace=False):
                 1,
                 "probe",
             )
+            if not dense:
+                path = shorten(arm, workspace, path)
             sim.hits = []
             sim.max_travel = 0.0
             for j, (a, b) in enumerate(zip(path.points, path.points[1:]), 1):
@@ -226,6 +269,8 @@ def run(code: str, seed: int = 311, *, fault="none", dt=0.002, trace=False):
                 measured = sim.read(
                     "tracking" if fault == "tracking" and j == 1 else "none"
                 )
+                if fault == "stale" and j == 1:
+                    measured = replace(measured, stamp=Stamp(1, sim.ms - 100))
                 monitor(
                     arm,
                     workspace,
@@ -260,6 +305,7 @@ def run(code: str, seed: int = 311, *, fault="none", dt=0.002, trace=False):
                     start_ms=begin,
                     end_ms=sim.ms,
                     expected=letter,
+                    segments=len(path.points) - 1,
                     pressed=stroke.pressed,
                     released=released,
                     display=stroke.display,
@@ -277,6 +323,7 @@ def run(code: str, seed: int = 311, *, fault="none", dt=0.002, trace=False):
         dt=dt,
         code=code,
         fault=fault,
+        dense=dense,
         outcome=task.phase,
         reason=task.reason,
         confirmed=task.result,
