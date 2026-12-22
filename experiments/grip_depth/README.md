@@ -1,0 +1,36 @@
+# Metric grip proposal experiment
+
+An offline test of whether a short-range depth crop can help distinguish a practice pick from tools with similar handles. The runtime inspector needs only NumPy and OpenCV. Do not connect this experiment to motion or treat a passing score as an instruction to grasp.
+
+## Reproduce in an isolated environment
+
+From the repository root, use Python 3.11 and install [the experiment dependencies](requirements.txt). The ONNX export uses the Torch 2.8 legacy exporter with explicit opset 17. Use a new output directory for each run.
+
+```sh
+export PYTHONPATH="$PWD/experiments"
+out="$(mktemp -d)"
+python -m unittest grip_depth.test_study
+python -m grip_depth.dataset fit "$out/fit.npz" --workers 3
+python -m grip_depth.dataset tune "$out/tune.npz" --workers 3
+python -m grip_depth.model "$out/fit.npz" "$out/models"
+python -m grip_depth.score freeze "$out/tune.npz" "$out/models" "$out/cutoffs.json"
+python -m grip_depth.dataset test "$out/test.npz" --workers 3
+python -m grip_depth.score evaluate "$out/test.npz" "$out/models" "$out/cutoffs.json" --output "$out/test"
+python -m grip_depth.edge "$out/models" "$out/cutoffs.json" "$out/test.npz" "$out/edge"
+```
+
+`--device cuda` on the model step selects GPU training if PyTorch supports it. Record hardware, numerical versions, seeds and all model hashes. Floating-point training results can differ across machines. Never combine weights and cutoffs from different runs.
+
+## Measurement design
+
+- Each key renders a positive and a negative using the same viewpoint, surface, illumination and noise. The image is a 160 by 160 stereo crop. Projected solids, visibility, occlusions, disparity noise and missing depth produce the virtual observations. The approach assumes a flat support plane and a rectified crop with equal focal lengths and principal point (79.5, 79.5).
+- The estimator receives only RGB, axial depth in metres and focal length. It fits the support plane, finds a raised component, estimates a shaft and scores a geometric template. It proposes a visible point and an unoriented shaft axis. Its location is a surface observation. It cannot establish a jaw opening, underside clearance or load stability.
+- All decision rules see the same candidate. A small network shares features for head identity and grip validity. Training uses paired ranking and a branch focused on the center of the grip. Three seeds provide a disagreement score. The joint score combines that result with the nominal projected head match.
+- Select a threshold for each score on the 1,440 tuning pairs. The strict screen allows zero false tools and zero wrong points there. A second screen permits one of each. Never retune on test results. Report correct points within the visible central upper strip, accepted off-strip points, accepted negatives and abstentions. A complete pair requires both a correct point and rejection of its matched negative. Resample complete pairs within appearance groups for descriptive intervals.
+- The 2,700 evaluation pairs include three new heads, two unseen views and a centered wedge resembling the target. The same simplified renderer supplies all splits. Results measure synthetic discrimination only. Earlier RGB-only studies used different inputs, labels and geometries, so these scores do not establish an improvement on those studies or the actual hammer.
+
+## Offline inspection
+
+`python -m grip_depth.shadow "$out/edge" crop.npz` accepts a NumPy archive produced locally without pickled objects. Include `rgb` as RGB uint8 H×W×3, `depth` as float32 axial metres with NaN for missing pixels, scalar `focal` in pixels, `calibration` as a nonempty string, `pair_skew_ms` as an integer magnitude from 0–10 and string fields `mode=rectified_axial_m` and `frame=optical`. Supply an already registered centered crop. Neither skew nor registration can be inferred from these arrays. Audit the original timestamps and intrinsics before interpreting a score.
+
+A real comparison needs a measured inventory, distinct training and held-out sites, missing and reflective surfaces, nonplanar ground, unknown tools, physical grasp margins, verification by custody sensors and timing on the selected host. Count every abstention and failed proposal. A synthetic cutoff is never deployment approval.
