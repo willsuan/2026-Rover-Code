@@ -7,7 +7,7 @@ import cv2 as cv
 import numpy as np
 
 from rover_replay.records import canonical, seal
-from load_replay import JOBS, review, NS
+from load_replay import JOBS, phase, review, NS
 
 
 def check_ring(folder):
@@ -30,9 +30,22 @@ def check_ring(folder):
     return len(expected)
 
 
+def origins(meta, jobs):
+    if ("schedule" in meta) != ("phase_ms" in meta):
+        raise ValueError("incomplete_schedule")
+    schedule = meta.get("schedule", "aligned")
+    expected = {j.name: phase(j, schedule) for j in jobs}
+    # Historical aligned runs lacked these two fields.
+    supplied = meta.get("phase_ms", expected)
+    if supplied != expected or any(type(t) is not int for t in supplied.values()):
+        raise ValueError("phase_mismatch")
+    return expected
+
+
 def check(folder, *, ring=False):
     meta = json.loads((folder / "summary.json").read_bytes())
     jobs = JOBS if "grip" in meta["jobs"] else JOBS[:-1]
+    offset = origins(meta, jobs)
     summary = review(folder, meta["seconds"], jobs)
     if summary != meta["jobs"]:
         raise ValueError("report_mismatch")
@@ -57,7 +70,7 @@ def check(folder, *, ring=False):
                     job=job.name,
                     slot=int(slot[index]),
                     event="late",
-                    due_ms=int(slot[index]) * job.period_ms,
+                    due_ms=offset[job.name] + int(slot[index]) * job.period_ms,
                     dispatch_ms=float(start[index] - slot[index] * period) / NS,
                     work_ms=float(end[index] - start[index]) / NS,
                 )
@@ -68,12 +81,13 @@ def check(folder, *, ring=False):
                     job=job.name,
                     slot=int(index),
                     event="skipped",
-                    due_ms=int(index) * job.period_ms,
+                    due_ms=offset[job.name] + int(index) * job.period_ms,
                 )
             )
     return dict(
         scope="cpu-fixture-only",
         seconds=meta["seconds"],
+        phase_ms=offset,
         totals=totals,
         fully_accounted=totals["scheduled"] == totals["completed"] + totals["skipped"],
         timing_clean=not events,

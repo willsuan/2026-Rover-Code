@@ -39,6 +39,16 @@ JOBS = (
     Job("grip", 250),
 )
 NS = 1000000
+# Offsets are smaller than their periods. They do not change slot counts.
+SPREAD = {"lease": 0, "post": 3, "record": 7, "plan": 17, "grip": 5}
+
+
+def phase(job, schedule):
+    if schedule == "aligned":
+        return 0
+    if schedule != "spread":
+        raise ValueError("unknown schedule")
+    return SPREAD[job.name]
 
 
 def ticks(job, seconds):
@@ -239,6 +249,12 @@ def sleep_interval(remaining, mode):
     """Leave room for coalescing without busy-spinning or changing OS priority."""
     if mode == "direct":
         return remaining
+    if mode == "paced":
+        if remaining > 0.035:
+            return remaining - 0.018
+        if remaining > 0.0007:
+            return min(0.004, remaining * 0.53)
+        return min(0.00023, remaining)
     if mode == "control":
         if remaining > 0.035:
             return remaining - 0.018
@@ -268,7 +284,7 @@ def worker(job, args, barrier, begin, started):
         barrier.wait(timeout=90)
         if not started.wait(10):
             raise TimeoutError("synchronization")
-        t0 = begin.value
+        t0 = begin.value + phase(job, args.schedule) * NS
         period = job.period_ms * NS
         slot = count = 0
         process_clock = (
@@ -361,7 +377,10 @@ def main():
     p.add_argument("--seconds", type=int, default=30)
     p.add_argument("--mode", choices=("process", "thread"), default="process")
     p.add_argument("--backend", choices=("python", "native", "auto"), default="auto")
-    p.add_argument("--wait", choices=("direct", "staged", "control"), default="staged")
+    p.add_argument(
+        "--wait", choices=("direct", "staged", "control", "paced"), default="staged"
+    )
+    p.add_argument("--schedule", choices=("aligned", "spread"), default="aligned")
     p.add_argument("--models", type=Path)
     p.add_argument("--guard", type=Path)
     p.add_argument("--output", type=Path, required=True)
@@ -370,6 +389,7 @@ def main():
         p.error("duration out of range or weights incomplete")
     args.output.mkdir(parents=True, exist_ok=False)
     jobs = JOBS if args.models else JOBS[:-1]
+    worker_code = digest(Path(__file__).read_bytes())
     ctx = mp.get_context("spawn")
     if args.mode == "process":
         factory = ctx.Process
@@ -397,6 +417,8 @@ def main():
             w.join(timeout=args.seconds + 30)
     if any(w.is_alive() or getattr(w, "exitcode", 0) != 0 for w in workers):
         raise RuntimeError("worker failure")
+    if digest(Path(__file__).read_bytes()) != worker_code:
+        raise RuntimeError("worker changed during run")
     summary = review(args.output, args.seconds, jobs)
     recap = dict(
         scope="paced-cpu-fixture",
@@ -415,7 +437,9 @@ def main():
         pixel_guard=digest((args.guard / "surface.json").read_bytes())
         if args.guard
         else None,
-        worker_code=digest(Path(__file__).read_bytes()),
+        worker_code=worker_code,
+        schedule=args.schedule,
+        phase_ms={j.name: phase(j, args.schedule) for j in jobs},
         timing="monotonic_ns",
         gpu=None,
         power=None,

@@ -85,6 +85,9 @@ def analyze(folder):
     for name, row in meta["jobs"].items():
         trace = np.load(folder / (name + ".npy"), allow_pickle=False)
         jobs[name] = analyze_trace(trace, row["period_ms"], row["scheduled"])
+        jobs[name]["phase_ms"] = checks["phase_ms"][name]
+        for event in jobs[name]["misses"]:
+            event["common_release_ms"] = jobs[name]["phase_ms"] + event["release_ms"]
         if len(jobs[name]["misses"]) != row["skipped"] + row["late"]:
             raise ValueError("accounting")
     return dict(

@@ -3,7 +3,8 @@
 import numpy as np
 import pytest
 
-from load_replay import Job, NS, stats, sleep_interval
+from check_load import origins
+from load_replay import JOBS, Job, NS, stats, sleep_interval
 
 
 def test_count_skipped_slots_separately_from_late_results():
@@ -33,4 +34,20 @@ def test_reject_incoherent_trace(bad):
 def test_staged_wait_is_bounded():
     for remaining in np.geomspace(1.0e-7, 2.0, 80):
         assert sleep_interval(remaining, "direct") == remaining
-        assert 0 < sleep_interval(remaining, "staged") <= remaining
+        for mode in ("staged", "control", "paced"):
+            assert 0 < sleep_interval(remaining, mode) <= remaining
+
+
+def test_schedule_phase_and_legacy_alignment():
+    assert set(origins({}, JOBS).values()) == {0}
+    expected = {"lease": 0, "post": 3, "record": 7, "plan": 17, "grip": 5}
+    assert origins({"schedule": "spread", "phase_ms": expected}, JOBS) == expected
+    for invalid in (
+        dict(schedule="spread"),
+        dict(phase_ms=expected),
+        dict(schedule="aligned", phase_ms=expected),
+        dict(schedule="x", phase_ms=expected),
+        dict(schedule="spread", phase_ms=dict(expected, lease=False)),
+    ):
+        with pytest.raises(ValueError):
+            origins(invalid, JOBS)
