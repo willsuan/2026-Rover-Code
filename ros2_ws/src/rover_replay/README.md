@@ -167,3 +167,14 @@ python tools/rover_lab/suit_bench.py --output surrogates.json
 Each run binds one designated surrogate and an episode before starting. Camera and audio availability, freshness, identity, link, range uncertainty and clearance remain explicit inputs. The approach stops near a supplied point. Follow accepts a fixture device event or three distinct, recent images of the same two-marker practice card. Stay, Fetch, Come and Give require fresh device events in that order. Speech and gesture inputs are logged without triggering behavior. A report of identity, an event label and a printed card do not authenticate a person.
 
 A six-wheel response model follows a marked surrogate on a single horizontal axis. After Stay the surrogate moves away while the base holds. A conservative interval must stay beyond 20 m before Fetch and Come. Scripted load measurements feed the custody ledger through lift, return and witnessed release. The base waits inside the model's 1.8–3 m arrival band. The nominal sign scene tests short-range recognition only. Remote events are supplied digitally. It tests no actual person, suit hardware, daylight indicator, radio range, obstacle map or safe operating distance. The trace's separate ground truth is for scoring.
+
+## Assisted service evidence
+
+```sh
+python -m rover_replay service --control drawer-close --output drawer.json
+python -m rover_replay service --control button --fault indicator
+```
+
+The dry profile revokes the preceding generation before a tool and calibration change. Distinct fixture sources report rest, mounting, reference, calibration, stream and displayed mode. The synthetic clock rejects a changeover reaching ten minutes. A completed changeover is consumed by one exercise. A real changeover still needs independent timing.
+
+Fixture cases cover drawer opening and seating, a latch, a panel, a returning button, a toggle, a dial, a quarter-turn control and a connector. An assisted observation must stay within the specified profile, freshness, travel, contact, clearance and alignment limits. Each exercise waits for detachment and stable, independent indicator evidence. The drawer checks a separate occupancy state, including the seated case before closing. The force, torque and dwell limits are invented for these regression tests. Neither real latches, service hardware, actual insertion forces, people, nor lock operations are modeled.

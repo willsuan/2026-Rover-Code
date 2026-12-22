@@ -113,6 +113,15 @@ def main(argv=None):
     suit.add_argument(
         "--output", type=Path, help="save detailed observations and evaluation"
     )
+    service = cmd.add_parser(
+        "service", help="check a disconnected assisted control sequence"
+    )
+    service.add_argument("--seed", type=int, default=334)
+    service.add_argument("--fault", default="none")
+    service.add_argument("--control", default="button")
+    service.add_argument(
+        "--output", type=Path, help="save detailed observations and evaluation"
+    )
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
@@ -164,6 +173,24 @@ def main(argv=None):
 
             result = suit_trial(
                 args.seed, args.fault, detail=bool(args.output), channel=args.channel
+            )
+            if args.output:
+                seal(args.output, canonical(result) + b"\n")
+            print(
+                canonical(
+                    {
+                        k: v
+                        for k, v in result.items()
+                        if k not in ("inputs", "ledger", "trace")
+                    }
+                ).decode()
+            )
+            return 0
+        if args.action == "service":
+            from .service_trial import trial as service_trial
+
+            result = service_trial(
+                args.seed, args.fault, detail=bool(args.output), control=args.control
             )
             if args.output:
                 seal(args.output, canonical(result) + b"\n")
