@@ -93,6 +93,9 @@ def evaluate(job):
                 estimate,
                 direction,
                 DESTINATION,
+                speed=profile in ("velocity", "feedback", "higher"),
+                stabilize=profile in ("feedback", "higher"),
+                stand=0.108 if profile == "higher" else 0.083,
             )
         except ValueError as exc:
             if str(exc) not in (
@@ -123,6 +126,9 @@ def summarize(rows, profiles):
             reasons=Counter(a["reason"] for a in attempts if a["reason"]),
             median_s=float(np.median([a["elapsed_ms"] for a in good])) / 1000
             if good
+            else None,
+            roll_peak_p95_nm=float(np.percentile([a["peak_roll_nm"] for a in good], 95))
+            if good and "peak_roll_nm" in good[0]
             else None,
             max_track_rad=max((a["tracking_rad"] for a in good), default=None),
             min_carry_m=min((a["carry_clearance_m"] for a in good), default=None),
@@ -175,10 +181,18 @@ def main():
     p.add_argument("--seed", type=int, default=73480)
     p.add_argument("--per-style", type=int, default=16)
     p.add_argument("--workers", type=int, default=2)
+    p.add_argument(
+        "--profiles",
+        nargs="+",
+        choices=("original", "centered", "velocity", "feedback", "higher"),
+        default=("original", "centered", "velocity", "feedback", "higher"),
+    )
     args = p.parse_args()
     if args.seed < 0 or not 1 <= args.workers <= 12 or not 1 <= args.per_style <= 1000:
         p.error("invalid sweep settings")
-    profiles = ("original", "centered")
+    profiles = tuple(args.profiles)
+    if len(set(profiles)) != len(profiles):
+        p.error("duplicate profiles")
     jobs = []
     rng = np.random.default_rng(args.seed)
     for j, style in enumerate(DISTORTIONS):

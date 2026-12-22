@@ -194,6 +194,10 @@ class Gripper:
         ]
         self.half = self.model.geom_size[self.parts].copy()
         self.peak_error = 0.0
+        self.peak_roll_torque = 0.0
+        self.vel_gain = np.array(
+            [10.1 / 180.0, 13.1 / 240.0, 7.1 / 180.0, 1.9 / 48.0, 0.7 / 12.0]
+        )
         self.f = np.zeros(6)
         self.grasp = None
         self.step_count = 0
@@ -205,14 +209,26 @@ class Gripper:
     def ms(self):
         return round(self.step_count * self.dt * 1000)
 
-    def step(self, request):
+    def step(self, request, velocity=None, stabilize=False):
         d = self.data
-        d.ctrl[:5] = request[:5] + self.offset
+        reference = request[:5] + self.offset
+        d.ctrl[:5] = reference
+        if velocity is not None:
+            # Known damping and position gain of this virtual position servo.
+            d.ctrl[:5] += self.vel_gain * velocity
+        if stabilize:
+            # Bounded extra roll correction. Always score against the unchanged
+            # position reference, including during closure and detachment.
+            e = reference[4] - d.qpos[4]
+            d.ctrl[4] += max(-0.015, min(0.015, 1.5 * e))
         d.ctrl[5:] = request[5]
         d.qfrc_applied[:5] = d.qfrc_bias[:5]
         self.mj.mj_step(self.model, d)
         self.step_count += 1
-        err = float(np.max(abs(d.qpos[:5] - d.ctrl[:5])))
+        err = float(np.max(abs(d.qpos[:5] - reference)))
+        self.peak_roll_torque = max(
+            self.peak_roll_torque, float(abs(d.actuator_force[4]))
+        )
         self.peak_error = max(self.peak_error, err)
         if not np.isfinite(d.qpos).all() or not math.isfinite(err) or err > 0.012:
             raise ValueError("tracking")

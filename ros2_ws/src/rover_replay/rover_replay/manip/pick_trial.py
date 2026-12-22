@@ -108,13 +108,16 @@ def transfer(
     dt=0.002,
     fault="none",
     tool=True,
+    speed=False,
+    stabilize=False,
+    stand=0.083,
 ):
     """The planner receives only the estimate, its axis and a fixed destination.
 
     Item pose and actual dimensions enter the physics and evaluation only.
     """
     arm = calibrate(fixture(seed + 970)).arm
-    path = pickup_path(arm, estimate, target, direction)
+    path = pickup_path(arm, estimate, target, direction, stand=stand)
     sim = Gripper(
         source, axis, path[0], mass=kg, width=gap, friction=mu, dt=dt, tool=tool
     )
@@ -187,13 +190,17 @@ def transfer(
         end = path[index]
         seconds = max(
             duration,
-            1.45 * arm.minimum_duration(q, end),
-            1.875 * float(abs(np.array(end) - q).max()) / 0.123,
+            (1.23 if speed else 1.45) * arm.minimum_duration(q, end),
+            1.875 * float(abs(np.array(end) - q).max()) / (0.47 if speed else 0.123),
         )
         steps = sim.motion(q, end, current, jaw, seconds)
         interval = round(0.020 / dt)
+        if speed:
+            t = (np.arange(len(steps)) + 0.5) / len(steps)
+            derivative = 30 * t * t * (1 - t) ** 2
+            velocities = derivative[:, None] * (np.array(end) - q) / (dt * len(steps))
         for i, request in enumerate(steps, 1):
-            sim.step(request)
+            sim.step(request, velocities[i - 1] if speed else None, stabilize)
             if i == len(steps):
                 if final or action:
                     observe(final or action)
@@ -268,6 +275,10 @@ def transfer(
         peak_height_m=sim.highest,
         elapsed_ms=sim.ms,
         tracking_rad=sim.peak_error,
+        peak_roll_nm=sim.peak_roll_torque,
+        stand_m=stand,
+        velocity_compensation=speed,
+        roll_feedback=stabilize,
         final_error_m=math.dist(sim.load.xpos[:2], target[:2]),
         destination=target,
         source=source,

@@ -50,3 +50,29 @@ def test_timestep_sensitivity():
 def test_fixture_bounds(invalid):
     with pytest.raises(ValueError):
         trial(1, **invalid)
+
+
+@pytest.mark.parametrize("dt", [0.002, 0.001])
+def test_free_head_clearance_and_reference_tracking(dt):
+    pytest.importorskip("mujoco")
+    from rover_replay.manip.pick_trial import transfer
+
+    args = (
+        14,
+        (0.47, 0.06, 0.276),
+        0.01,
+        0.032,
+        0.17,
+        0.84,
+        (0.47, 0.06, 0.276),
+        0.01,
+        (0.5, -0.12, 0.276),
+    )
+    baseline = transfer(*args, dt=dt)
+    improved = transfer(*args, dt=dt, speed=True, stabilize=True, stand=0.108)
+    assert baseline["outcome"] == "held" and baseline["reason"] == "unconfirmed_load"
+    assert baseline["carry_clearance_m"] < 0.04
+    assert improved["outcome"] == "verified"
+    assert improved["carry_clearance_m"] > 0.04
+    assert 0 < improved["peak_roll_nm"]
+    assert improved["tracking_rad"] <= 0.012
