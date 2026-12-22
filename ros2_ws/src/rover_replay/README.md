@@ -72,6 +72,8 @@ The single-board baseline returns a **face** center. Its offset from the prism a
 
 The camera can propose better corners after a failed decode or an inconsistent fit. Extra full-frame threshold windows run only on selected failures. For inputs up to 320,000 pixels the search includes a 2× image. Map each proposal back to native pixel centers. Match all previously decoded locations one-to-one and reject conflicting IDs, additional inconsistent faces and weak geometry. Always evaluate PnP, edges and depth on the original calibrated data. A retry on the same frame contributes no new temporal evidence. The full observer takes longer in these cases. Time it under actual load before setting rates.
 
+In poor illumination the outer panel can be confused with the black border. The v2 prism observer checks brightness transitions across fitted dark edges and compares decoded locations in a gain-adjusted copy. It accepts a smaller contour only when it stays inside the same candidate, matches the ID, center and directions, shows contrast on each side, and passes the original geometric tests. Any newly decoded location must also support the same prism. This search cannot establish that a scene contains no hidden or undecodable distractor.
+
 `PostLock` transforms observations through continuous odometry at capture. Three consistent frames in the live time window are required. The oldest observation limits eligibility. Negative evidence clears the lock. The terminal approach uses a nearest-body-point band and an uncertainty margin, with correlated terms supported in the projection Jacobian. Any deployment would need measured covariance, surveyed footprints, motion bounds and independent arrival evidence.
 
 ## Run an approach and replay the sensors

@@ -99,9 +99,113 @@ def _thin_face(poly, center, normal, camera, depth, edge_m, face_m):
     raise Rejected("different_posts")
 
 
+def _border_samples(gray, corners):
+    """Sample outside, on and inside the four black edges in marker coordinates."""
+    unit = np.array([[0, 0], [1, 0], [1, 1], [0, 1]], np.float32)
+    h = cv.getPerspectiveTransform(unit, corners)
+    along = np.linspace(0.15, 0.85, 12, dtype=np.float32)
+    normal = np.array([-0.075, 0.0, 0.075], np.float32)
+    u, v = np.meshgrid(along, normal)
+    lines = np.stack(((u, v), (1-v, u), (1-u, 1-v), (v, 1-u)), axis=0)
+    uv = lines.transpose(0, 2, 3, 1).reshape(12, 12, 2)
+    pixels = cv.perspectiveTransform(uv, h)
+    if (
+        np.min(pixels) < 0
+        or np.max(pixels[..., 0]) >= gray.shape[1] - 1
+        or np.max(pixels[..., 1]) >= gray.shape[0] - 1
+    ):
+        raise Rejected("border_outside")
+    samples = cv.remap(gray, pixels, None, cv.INTER_LINEAR).astype(float)
+    return samples[0::3], samples[1::3], samples[2::3]
+
+
+def _check_transition(gray, corners):
+    """Reject a fitted edge that lands on a flat patch instead of a contrast step."""
+    outer, edge, inner = _border_samples(gray, corners)
+    white = np.median(outer, axis=1)
+    black = np.median(inner, axis=1)
+    if np.any(white - black < 15):
+        raise Rejected("border_disagreement")
+    if np.any(np.sum((outer - edge >= 3) & (edge - inner >= 3), axis=1) < 7):
+        raise Rejected("border_disagreement")
+    fraction = (np.median(edge, axis=1) - black) / (white - black)
+    if np.any((fraction < 0.12) | (fraction > 0.88)):
+        raise Rejected("border_disagreement")
+
+
+def _check_locations(gray, polygons, marker_id):
+    """Require every decoded location in a brighter exposure to be represented."""
+    if np.count_nonzero(gray <= 7) < 64:
+        return
+    try:
+        lifted, ids = _candidates(cv.convertScaleAbs(gray, alpha=3.5))
+    except Rejected as exc:
+        if str(exc) == "no_marker":
+            return
+        raise
+    if len(ids) != len(lifted) or any(int(k) != marker_id for k in ids):
+        raise Rejected("wrong_marker")
+    existing = np.array([p.reshape(4, 2).mean(axis=0) for p in polygons])
+    used = set()
+    added = []
+    for poly in lifted:
+        delta = existing - poly.reshape(4, 2).mean(axis=0)
+        near = np.flatnonzero(np.linalg.norm(delta, axis=1) < 3.0)
+        if not len(near):
+            if len(added) + len(polygons) >= 2:
+                raise Rejected("multiple_markers")
+            added.append(poly)
+        elif len(near) != 1 or int(near[0]) in used:
+            raise Rejected("ambiguous_match")
+        else:
+            used.add(int(near[0]))
+    return added
+
+
+def _inner_border(gray, primary, marker_id):
+    """Check a possible nested border under low illumination, without estimating scale."""
+    x, y, w, h = cv.boundingRect(primary)
+    if min(w, h) < 22 or np.quantile(gray[y:y+h, x:x+w], 0.85) >= 100:
+        return None
+    try:
+        lifted, ids = _candidates(cv.convertScaleAbs(gray, alpha=3.5))
+    except Rejected as exc:
+        if str(exc) != "no_marker":
+            raise
+        return None
+    if any(int(i) != marker_id for i in ids):
+        raise Rejected("wrong_marker")
+    if len(lifted) != 1 or len(ids) != 1:
+        raise Rejected("multiple_markers")
+    before = primary.reshape(4, 2)
+    corners = lifted[0].reshape(4, 2)
+    if np.linalg.norm(before.mean(axis=0) - corners.mean(axis=0)) >= 3.0:
+        raise Rejected("ambiguous_match")
+    old = np.roll(before, -1, axis=0) - before
+    new = np.roll(corners, -1, axis=0) - corners
+    length = np.linalg.norm(new, axis=1)
+    if np.min(length) < 12 or any(
+        cv.pointPolygonTest(primary, tuple(map(float, pt)), False) <= 0
+        for pt in corners
+    ):
+        return None
+    ratio = length / np.linalg.norm(old, axis=1)
+    if np.min(ratio) < 0.70 or np.max(ratio) > 0.94:
+        return None
+    if np.any(np.sum(old * new, axis=1) < 0.95 * length**2 / ratio):
+        raise Rejected("ambiguous_match")
+
+    # Compare both sides of every proposed border on the unmodified image.
+    outer, _, inner = _border_samples(gray, corners)
+    contrast = outer - inner
+    if np.any(np.sum(contrast >= 16, axis=1) < 10) or np.median(outer) >= 100:
+        return None
+    return lifted[0]
+
+
 def observe_prism(
     gray, depth_m, camera: Camera, marker_id: int, edge_m: float, face_m: float,
-    *, rescan=True,
+    *, rescan=True, border=True,
 ) -> Center:
     """Return one axis position only when decoded faces support a single post."""
     if (
@@ -119,7 +223,20 @@ def observe_prism(
         raise Rejected("depth_format")
 
     def fit(polygons, ids):
-        return _fit(gray, depth_m, camera, marker_id, edge_m, face_m, polygons, ids)
+        extra = rescan and border
+        value = _fit(
+            gray, depth_m, camera, marker_id, edge_m, face_m, polygons, ids, check=extra
+        )
+        if extra:
+            more = _check_locations(gray, polygons, marker_id)
+            if more:
+                # Keep the original contour and demand an independently
+                # consistent adjacent face for every new decoded location.
+                return _fit(
+                    gray, depth_m, camera, marker_id, edge_m, face_m,
+                    list(polygons) + more, [marker_id, marker_id], check=True
+                )
+        return value
 
     try:
         try:
@@ -137,6 +254,13 @@ def observe_prism(
             try:
                 return fit(polygons, ids)
             except Rejected as exc:
+                if (
+                    rescan and border and len(polygons) == 1
+                    and str(exc) in ("range_disagreement", "reprojection", "border_disagreement")
+                ):
+                    inside = _inner_border(gray, polygons[0], marker_id)
+                    if inside is not None:
+                        return fit([inside], [marker_id])
                 if str(exc) not in ("undersampled", "different_posts"):
                     if str(exc) != "range_disagreement" or not rescan:
                         raise
@@ -214,7 +338,7 @@ def _complement(gray, primary, marker_id, *, resample=False):
     return result
 
 
-def _fit(gray, depth_m, camera, marker_id, edge_m, face_m, polygons, ids):
+def _fit(gray, depth_m, camera, marker_id, edge_m, face_m, polygons, ids, *, check=False):
     if len(ids) != len(polygons) or len(ids) not in (1, 2):
         raise Rejected("multiple_markers")
     if any(int(i) != marker_id for i in ids):
@@ -241,6 +365,8 @@ def _fit(gray, depth_m, camera, marker_id, edge_m, face_m, polygons, ids):
                 raise
             thin.append(poly)
             continue
+        if check and peak < 100:
+            _check_transition(gray, corners)
         estimate = _estimate(depth_m, camera, edge_m, corners, side)
         try:
             normal, rms = _normal(depth_m, camera, corners, estimate.optical_m)

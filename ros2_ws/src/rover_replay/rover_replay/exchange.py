@@ -161,7 +161,7 @@ class Messages:
             sequence=image.sequence,
             observation_id=f"{self.run.run_id}/camera/{image.sequence}",
             calibration_id=image.calibration,
-            model_id="post-prism-v1",
+            model_id="post-prism-v2",
             role="post",
             track_id=task if post else "",
             ttl=self.ttl(self.profile.observation_ms),

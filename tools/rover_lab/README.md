@@ -210,3 +210,11 @@ python tools/rover_lab/compare_routes.py routes.json --seed 621410 --count 400 -
 ```
 
 The reference uses the original native threshold search. The candidate rescans selected failed frames. A process-local test wrapper switches this option for the comparison and measures observer calls. The environment seed, fault and simulated sensor behavior stay fixed for each pair. The reported interval resamples complete nominal pairs. Frame timings include contention and run outside the virtual clock, so also check deadlines on the intended computer with real recordings.
+
+### Check low-light failures at matching exposure
+
+```sh
+python tools/rover_lab/contrast_trials.py low-light.json --seed 812310 --scenes 500 --workers 2
+```
+
+Every setup has two valid targets and eight controls across separate renders. The latter include a same-ID pair with one side bright and one dim, conflicting IDs, incorrect panel scale, missing targets and axial errors of both signs. Compare the observer with and without the border and secondary-location tests. Any accepted control or axis error over 10 cm counts as wrong. The degraded positive adds blur, a smooth illumination gradient, noisy depth and random missing samples. Keep both numerator and denominator. Accuracy on accepted views alone misses the cost of holds. These are synthetic inputs from a shared ideal camera model.
