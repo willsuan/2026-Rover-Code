@@ -101,7 +101,7 @@ def test_reader_verifies_claims_and_bytes(tmp_path):
         else:
             p = _manifest(out, rec.manifest)
             data = json.loads(p.read_bytes())
-            data["complete"] = False
+            data["complete"] = not data["complete"]
             p.write_bytes(canonical(data))
         with pytest.raises(ValueError):
             read(out, "virtual-92", "station-1")

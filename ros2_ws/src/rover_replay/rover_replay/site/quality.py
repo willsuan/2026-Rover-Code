@@ -5,6 +5,9 @@ import math
 import cv2 as cv
 import numpy as np
 
+from perception.post_observation import Rejected
+from perception.scale_card import card_width
+
 from ..records import finite, natural, identifier
 
 AZIMUTHS = {"north": 0.0, "east": 90.0, "south": 180.0, "west": 270.0}
@@ -68,21 +71,11 @@ def photo(data, role, info, heading, reference):
         flags.append("low_detail")
     if clipped > 0.12 or not 32.0 <= float(gray.mean()) <= 223.0:
         flags.append("exposure")
-    d = cv.aruco.getPredefinedDictionary(cv.aruco.DICT_4X4_50)
-    if hasattr(cv.aruco, "ArucoDetector"):
-        corners, ids, _ = cv.aruco.ArucoDetector(d).detectMarkers(gray)
-    else:
-        corners, ids, _ = cv.aruco.detectMarkers(gray, d)
-    apparent = None
-    if ids is None or ids.size != 1 or int(ids.flatten()[0]) != info["marker_id"]:
-        flags.append("missing_scale")
-    else:
-        quad = corners[0].reshape(4, 2)
-        sides = np.linalg.norm(np.roll(quad, -1, axis=0) - quad, axis=1)
-        if min(sides) < 22 or max(sides) > 1.16 * min(sides):
-            flags.append("scale_geometry")
-        else:
-            apparent = info["edge_m"] / float(np.mean(sides))
+    try:
+        apparent = info["edge_m"] / card_width(gray, info["marker_id"])
+    except Rejected as exc:
+        apparent = None
+        flags.append(str(exc))
     return image, dict(
         laplacian=score, clipped=clipped, card_m_per_px=apparent, flags=flags
     )
