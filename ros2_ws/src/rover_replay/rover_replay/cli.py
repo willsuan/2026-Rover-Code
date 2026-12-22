@@ -124,6 +124,9 @@ def main(argv=None):
     )
     from .site.cli import configure, run as site
 
+    from .bench.cli import configure as configure_bench, run as bench
+
+    configure_bench(cmd)
     configure(cmd)
     link = cmd.add_parser("link", help="compare offline serial budgets and expiry")
     link.add_argument("--seed", type=int, default=813)
@@ -213,6 +216,8 @@ def main(argv=None):
                 ).decode()
             )
             return 0
+        if args.action == "bench":
+            return bench(args)
         if args.action == "site":
             return site(args)
         if args.action == "link":

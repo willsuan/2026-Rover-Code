@@ -210,3 +210,17 @@ The profile names stand for synthetic serial rates only. The handoff separately 
 Each exercise shares one nonpreemptive 8N1 byte budget between 44-byte v3 intent and a separate illustrative 23-byte status load. A latest-only policy reserves the next command slot and dispatches fragments only in the remaining time. Four bytes of header are charged per diagnostic fragment. A queued 720-byte picture every 150 ms intentionally overloads the profiles. FIFO can delay commands, while the reserved queue can discard every oversized picture. The limited profiles instead request 384, 64 and 0 bytes. These are abstract records, with no implication that the payload is a usable image. A missing status or picture is a visible failure for any skill relying on it.
 
 The aligned variant uses the known 20 ms virtual decision phase and a conservative one-way delay bound. A real clock map, propagation ceiling, confirmation and measured jitter must replace these assumptions. The gate never renews an expired grant. The downstream sink expires independently during a simulated host stall. The benchmark keeps timing failures, rejected packets and the unaligned comparison. See `tools/lease_v3` for the separate v2 worktree exercise.
+
+## Resource and stop traces
+
+```sh
+python -m rover_replay bench load --fixture load-sample --output load-result.json
+python -m rover_replay bench halt --fixture halt-sample --output halt-result.json
+python -m rover_replay bench halt --csv halt-sample/measurement.csv --config halt-sample/profile.json
+```
+
+These are post-run readers. They cannot operate a device or qualify a physical test. The generated files illustrate the exact columns and profiles for a single case. Every result has `approval=false`. A flagged result returns status 2. Missing limits remain a finding. External trace owners must document clock alignment, the covered sources, observation uncertainty, instrument independence and reviewed limits. A profile reference is not proof of review.
+
+Use a single measured, non-overlapping power inlet for the resource trace. Record nonnegative input current in amperes, voltage in volts, available and total memory in MiB, per-core and GPU percentages, temperature in °C, a throttle flag and cumulative run counters starting from zero. Net charging, multiple supplies, uncovered power paths and thermal histories require separate analysis. The reader integrates linearly interpolated wattage and finds the highest average for each complete duration, including interior extrema. CPU and GPU percentiles are weighted by elapsed time. The illustrative margins are 75% utilization at p95, at least 20% free memory, demand at most 80% of each supplied rating and capacity of 1.25 times measured energy. Unknown gaps and windows shorter than the observed sampling gap are flagged.
+
+A halt trace covers one trigger and release with no new grant. Identify each observed supply in `rails`. The reader measures eligibility, actual output indications, rail state, load support, independent arc length, base speed, tip speed and sustained rest separately. It reports from the last pre-trigger observation and adds uncertainty for both clocks. The reported distance is observed cumulative path through the final sample. Sensor lag, unresolved motion between samples and incomplete instrumentation can invalidate a bound. Synthetic reference thresholds are never operating limits.
