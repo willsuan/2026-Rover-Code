@@ -66,6 +66,9 @@ def main(argv=None):
     route.add_argument("--seed", type=int, default=211)
     route.add_argument("--fault", default="none")
     route.add_argument("--owner", default="local-review")
+    route.add_argument(
+        "--supervision", default="off", help="disconnected C2 and local health fixture"
+    )
     route.add_argument("--detour-weight", type=float, default=10.0)
     route.add_argument("--output", type=Path)
     route.add_argument(
@@ -445,6 +448,7 @@ def main(argv=None):
                 layout=args.layout,
                 mapping=args.mapping,
                 detour_weight=args.detour_weight,
+                supervision=args.supervision,
             )
             if args.output:
                 export_route(args.output, result, tape)

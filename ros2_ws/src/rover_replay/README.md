@@ -346,3 +346,21 @@ This example assumes a **virtual 360° scan**, 180 rays, ideal known mounting, w
 * `Patch.tighten` intersects the estimated forward bound with existing fresh coverage. Observed steps can also reduce swept clearance. Neither source lends the other a newer time. The intersection cannot invent rear coverage, satisfy a stale source or replace the original gate. A frame with no acceptable reference provides no estimate.
 * From a repo-root shell with `ros2_ws/src/perception` and `ros2_ws/src/rover_replay` on `PYTHONPATH`, run `python tools/rover_lab/ground_bench.py /tmp/ground.json --seed 710588 --count 300`. It evaluates an independent ray/face renderer, inverse-depth noise, pose offsets, dropout and spikes. The evaluation time uses a synthetic clock. Wall timings exclude rendering and ray setup.
 * In 3,300 generated cases at 384×240, the fixed level-ground assumption supported 1.4 m in 369/1,200 passable views. Fitting a local plane supported 1,199/1,200. An initial variant overestimated the distance before a step or missing region 508/1,500 times, by as much as 69 mm. Accounting for partial cells reduced that count to 0. The observer withheld support in all 600 blank or excessive-grade trials. In 158 of the 1,500 edge cases a valid reference could not be fit. A refusal is useful here, but it does not locate the edge. The simulated depth generator does not exercise real stereo matching, dust, glass, tall vegetation, suspension deflection, or actual stopping.
+
+## Behind the hill
+
+The [2027 rules](https://drive.google.com/file/d/1rsKkkrWkLyB8JmJG5VgD8T7EQ4WewH5A/view) place one target behind a hill. Obstructed line of sight and total radio loss are different conditions. The following scenes simulate complete loss of the C2 channel at a location. They say nothing about RF propagation at the site.
+
+```sh
+python -m rover_replay route --seed 211 --layout double --mapping --supervision required
+python -m rover_replay route --seed 211 --layout double --mapping --supervision bounded --record --output hill
+python -m rover_replay play hill/sensors.jsonl
+python -m rover_replay route --mapping --supervision writer
+python tools/rover_lab/shadow_routes.py shadow.json --seed 730355 --scenes 30 --faults 10 --workers 3
+```
+
+`off` preserves the existing exercise. A selected writer link failure (`--fault radio`) always revokes the command. The additional `required` and `bounded` exercises carry a separate C2 status. Both keep that local writer link mandatory. Only `bounded` permits an outage in the nominal approach. The sensor tape stores the segment before the first tick. Run, epoch, local generation, task, target and source must match. Loss at startup fails. Reconnection cannot select a different writer, refresh the segment, change the task or unstop the vehicle. No routine here transfers control to a remote peer.
+
+After loss the example motor request is bounded by the original grant, a 25 s limit from the previous positive observation, a local health stamp under 80 ms, progress, localization, map, range and device deadlines. The spatial margin includes a circular body, three times horizontal position uncertainty and an illustrative braking allowance. The 0.8 m/s speed bound, 0.8 m/s² braking term, thermal flag and 15 s energy reserve are simulation hypotheses. A valid record still requires the onboard stop-path input, healthy localization, aircraft parked and fresh obstacle coverage. The red and flashing-green fields in evaluation are proposed indicator states only. There is no teleoperation, blue-mode control, physical LED or C2 acknowledgment.
+
+`flapping` tests intermittent reception. `early` and `edge` test loss outside the segment and inside its stopping margin. `time` bounds the segment to 600 ms despite a reconnect. Other cases inject an absent first contact, inadequate power, overheating, frozen health, failed local stop path, explicit stop or cancel, failed writer, incomplete coverage, missing fixes and stalled wheel response. The result includes commanded ticks while unreachable and a separate truth-based check of the envelope. Zero faults observed would still require independent review of the segment, the ability to stop, actual reserve and footprint margins and the response to absent communications before use.

@@ -7,7 +7,7 @@ No world, ground truth poses, contact labels or scoring callbacks are inputs.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict
 
 from .camera import RGBD, Rig
 from .clock import Stamp
@@ -22,6 +22,7 @@ from .post_lock import LocalPost, PostLock, approach, in_band
 from .ranging import Scan, coverage, range_witness
 from .records import Journal, Profile, finite
 from .wire import Contract, Frame, Kind, Source
+from .supervision import Segment, Status, Supervision
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,6 +43,7 @@ class Inputs:
     link: bool = True
     cancel: bool = False
     external_stop: bool = False
+    status: Status | None = None
 
 
 class RoutePolicy:
@@ -57,6 +59,7 @@ class RoutePolicy:
         slope_weight: float = 1.0,
         mapping: bool = False,
         detour_weight: float = 10.0,
+        segment: Segment | None = None,
     ):
         run = journal.run
         self.journal = journal
@@ -128,6 +131,13 @@ class RoutePolicy:
             0,
             spec.deadline_ms,
         )
+        self.supervision = None
+        self._c2 = None
+        if segment is not None:
+            self.supervision = Supervision(
+                run.run_id, self.epoch, self.task_id, spec.hint, self._contract, segment
+            )
+            self.journal.emit(0, "supervision", "brief", asdict(segment))
         self.gate.authorize(0, self._contract, self.task_id)
 
     def _transition(self, ms, phase):
@@ -308,7 +318,7 @@ class RoutePolicy:
                 return self._abort(ms, "global_stop")
             if data.cancel:
                 return self._abort(ms, "cancel")
-            if not data.link:
+            if data.link is not True:
                 return self._abort(ms, "link_loss")
             data.graph.check("local-enu-v1")
             if ms >= self.spec.deadline_ms:
@@ -329,6 +339,25 @@ class RoutePolicy:
             turn = data.motion.gyro_radps
             if not finite(turn):
                 return self._abort(ms, "gyro")
+            limit = None
+            if self.supervision is not None:
+                cov = self.odom.covariance
+                sigma = math.sqrt(cov[0, 0] + cov[1, 1])
+                limit = self.supervision.observe(
+                    ms, data.status, self.odom.global_pose, sigma, self.body
+                )
+                if self._c2 is not data.status.c2:
+                    self._c2 = data.status.c2
+                    self.journal.emit(
+                        ms,
+                        "supervision",
+                        "reachability",
+                        dict(c2=self._c2, first_loss_ms=self.supervision.entered),
+                    )
+                if self.supervision.entered is not None and abs(speed) > 0.80:
+                    return self._abort(ms, "segment_speed")
+            elif data.status is not None:
+                return self._abort(ms, "unexpected_status")
             scan = coverage(data.scan, self.body, speed, turn)
             if data.scan.stamp.age(ms, self.epoch) >= self.profile.coverage_ms:
                 return self._abort(ms, "coverage_age")
@@ -356,6 +385,8 @@ class RoutePolicy:
                     return self._finish(ms, True)
                 return held("settle")
             deadline = self.lock.expires if self.phase == "approach" else None
+            if limit is not None:
+                deadline = min(limit, deadline) if deadline is not None else limit
             return self._send(ms, proposal, scan, data.link, deadline)
         except ValueError as exc:
             # Stable short reasons in the journal, without arbitrary exception text.

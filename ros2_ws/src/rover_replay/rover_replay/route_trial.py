@@ -282,6 +282,7 @@ def run_route(
     mapping=False,
     layout="none",
     detour_weight=10.0,
+    supervision="off",
 ) -> Result:
     if fault not in FAULTS:
         raise ValueError("unknown fault")
@@ -290,7 +291,13 @@ def run_route(
     extra = hidden_obstacles(s, layout)
     if extra:
         s = replace(s, obstacles=s.obstacles + extra)
-    run = Run(f"route-{seed}-{fault}", 1, seed, owner, profile.sha256)
+    suffix = f"-{supervision}" if supervision != "off" else ""
+    run = Run(f"route-{seed}-{fault}{suffix}", 1, seed, owner, profile.sha256)
+    shadow = None
+    if supervision != "off":
+        from .shadow_trial import ShadowTrial
+
+        shadow = ShadowTrial(run, s.task, supervision)
     j = Journal(run)
     sensors = Sensors(s, fault)
     policy = RoutePolicy(
@@ -303,6 +310,7 @@ def run_route(
         slope_weight=slope_weight,
         mapping=mapping,
         detour_weight=detour_weight,
+        segment=shadow.segment if shadow else None,
     )
     plant = Plant(
         s.start,
@@ -320,6 +328,7 @@ def run_route(
             slope_weight,
             mapping=mapping,
             detour_weight=detour_weight,
+            segment=shadow.segment if shadow else None,
         )
     trace = []
     driven = 0.0
@@ -336,6 +345,8 @@ def run_route(
     for ms in range(0, s.task.deadline_ms + 3001, profile.period_ms):
         before = policy.phase
         data = sensors.read(ms, plant, before)
+        if shadow:
+            data = shadow.measure(ms, plant.pose, data)
         # The fixture uses actual simulated motion to perturb a free payload.
         # Only its interlock reaches the controller. The tape records the
         # resulting stop input, never the simulator's pose or accelerations.
@@ -354,6 +365,8 @@ def run_route(
         report, left, right = chassis.update(ms, data, suspended, injection)
         last_reason = report.reason
         requested = abs(left) + abs(right) > 0.0
+        if shadow:
+            shadow.score(ms, plant.pose, requested, policy.body)
         if requested:
             ever_moving = True
             if hold_time is not None:
@@ -409,6 +422,15 @@ def run_route(
                 camera=policy.lock.reason,
                 held=hold_time is not None,
             )
+            if shadow:
+                step.update(
+                    c2=data.status.c2,
+                    writer=data.link,
+                    remaining_s=data.status.reserve_s,
+                    lamp="flashing_green"
+                    if policy.outcome == Phase.VERIFIED
+                    else "red",
+                )
             trace.append(step)
         if policy.phase == "aborting" and abort_ms is None:
             abort_ms = ms
@@ -436,7 +458,13 @@ def run_route(
         plant.step(
             left,
             right,
-            enabled=report.eligible and not chassis.bus.fault,
+            enabled=report.eligible
+            and not chassis.bus.fault
+            and not (
+                shadow is not None
+                and shadow.mode == "stall"
+                and shadow.trip is not None
+            ),
             grip=(grip, grip),
         )
         driven += math.hypot(plant.pose.x - prior.x, plant.pose.y - prior.y)
@@ -489,6 +517,9 @@ def run_route(
             map=policy.scan_map.summary(ms) if mapping else None,
         )
         details = dict(unsurveyed=extra, revisions=policy.revisions)
+    if shadow:
+        summary["supervision"] = shadow.summary()
+        details["segment"] = asdict(shadow.segment)
     return Result(
         summary,
         raw,

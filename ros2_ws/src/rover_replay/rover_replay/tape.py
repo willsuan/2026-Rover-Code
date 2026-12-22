@@ -24,6 +24,7 @@ from .planning import Terrain
 from .ranging import Scan
 from .records import Journal, Profile, Run, canonical, digest, natural, parse, seal
 from .route_policy import Inputs, RoutePolicy, TaskSpec
+from .supervision import Segment, Status
 
 
 def _pack(x, dtype):
@@ -60,6 +61,7 @@ class Tape:
         *,
         mapping=False,
         detour_weight=10.0,
+        segment=None,
     ):
         if self.lines:
             raise ValueError("single run per tape")
@@ -79,6 +81,11 @@ class Tape:
         )
         if mapping:
             head["detour_weight"] = detour_weight
+        self.monitored = segment is not None
+        if self.monitored:
+            head.update(
+                schema="rover-tape-v3-segment", mapping=mapping, segment=asdict(segment)
+            )
         self.lines = [canonical(head)]
 
     def record(self, ms, data, suspended, injection):
@@ -97,6 +104,10 @@ class Tape:
                 stamp=asdict(data.scan.stamp), rays=_pack(data.scan.metres, "<f8")
             ),
         )
+        if self.monitored:
+            row["status"] = asdict(data.status) if data.status is not None else None
+        elif data.status is not None:
+            raise ValueError("unexpected supervision")
         if data.motion:
             m = asdict(data.motion)
             if not math.isfinite(m["gyro_radps"]):
@@ -173,8 +184,11 @@ def _decode(row):
     scan = Scan(Stamp(**s["stamp"]), _unpack(s["rays"], "<f8", (180,)))
     if any(type(row[k]) is not bool for k in ("link", "cancel", "stop", "suspended")):
         raise ValueError("invalid event flags")
+    status = row.get("status")
+    if status is not None:
+        status = Status(**{**status, "stamp": Stamp(**status["stamp"])})
     return Inputs(
-        motion, fix, scan, image, graph, row["link"], row["cancel"], row["stop"]
+        motion, fix, scan, image, graph, row["link"], row["cancel"], row["stop"], status
     )
 
 
@@ -233,7 +247,8 @@ def _replay(raw: bytes, profile: Profile, snapshots: list[Snapshot] | None) -> b
     h = parse(lines[0])
     run = Run(**h["run"])
     if (
-        h["schema"] not in ("rover-tape-v1", "rover-tape-v2-map")
+        h["schema"]
+        not in ("rover-tape-v1", "rover-tape-v2-map", "rover-tape-v3-segment")
         or run.profile_sha256 != profile.sha256
     ):
         raise ValueError("unknown tape schema or profile")
@@ -249,6 +264,17 @@ def _replay(raw: bytes, profile: Profile, snapshots: list[Snapshot] | None) -> b
         grade_limit_deg=h["limit"],
     )
     j = Journal(run)
+    monitored = h["schema"] == "rover-tape-v3-segment"
+    mapping = h["schema"] == "rover-tape-v2-map"
+    segment = None
+    if monitored:
+        mapping = h["mapping"]
+        part = h["segment"]
+        segment = Segment(
+            **{**part, "target": tuple(part["target"]), "bounds": tuple(part["bounds"])}
+        )
+    elif "segment" in h or "mapping" in h:
+        raise ValueError("unknown supervision")
     policy = RoutePolicy(
         profile,
         j,
@@ -257,7 +283,8 @@ def _replay(raw: bytes, profile: Profile, snapshots: list[Snapshot] | None) -> b
         Pose(**h["initial"]),
         TaskSpec(**h["task"]),
         slope_weight=h["slope_weight"],
-        mapping=h["schema"] == "rover-tape-v2-map",
+        mapping=mapping,
+        segment=segment,
         detour_weight=h.get("detour_weight", 0.0),
     )
     chassis = Chassis(policy)
@@ -266,6 +293,8 @@ def _replay(raw: bytes, profile: Profile, snapshots: list[Snapshot] | None) -> b
         row = parse(line)
         if natural(row["ms"]) != tick * profile.period_ms:
             raise ValueError("clock gap or reorder")
+        if ("status" in row) != monitored:
+            raise ValueError("missing or unexpected status")
         data = _decode(row)
         ms, suspended = row["ms"], row["suspended"]
         report, left, right = chassis.update(ms, data, suspended, row["injection"])
