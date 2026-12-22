@@ -1,0 +1,50 @@
+# Which stereo matches can we trust?
+
+This is an offline alternative to compare with recorded, registered device depth. It learns **which estimates to reject**. Every metric depth still comes from calibrated rectified geometry. Only positive calibrated denominators are eligible. It cannot observe a blind spot, restore scale, estimate motion, or authorize navigation.
+
+## Recreate the evidence
+
+Use Python 3.11 outside ROS, an empty working directory outside the checkout and `bsdtar` with 7z support. Download only the four archives named in [archives.py](archives.py) from the [Middlebury training releases](https://vision.middlebury.edu/stereo/submit3/) and [ETH3D low-resolution two-view training releases](https://www.eth3d.net/datasets). Set `ROOT` to this checkout and `DATA` to the archive directory. Each output must be new.
+
+```sh
+export PYTHONPATH="$ROOT/experiments"
+python3.11 -m venv .score
+.score/bin/python -m pip install -r "$ROOT/tools/rover_lab/requirements.txt" pytest
+.score/bin/python -m pytest -q "$ROOT/experiments/stereo_quality"
+.score/bin/python -m stereo_quality.archives "$DATA" pairs
+.score/bin/python -m stereo_quality.baselines pairs conventional.json
+
+python3.11 -m venv .train
+.train/bin/python -m pip install -r "$ROOT/experiments/grip_depth/requirements.txt"
+.train/bin/python -m stereo_quality.train pairs model
+for split in tune held transfer
+do
+  .score/bin/python -m stereo_quality.evaluate pairs model "$split" "$split.json"
+done
+```
+
+The importer verifies the archives, extracts only the training files and binds them to a manifest. It ignores withheld challenge tests. Retain the complete manifest alongside both model files and the metrics. Use trusted local models only. Archive hashes bind content, without attesting to device identity. No recordings, trained files or third-party pictures belong in source control.
+
+## Design and falsification
+
+* All participants use rectified grayscale, the native pixel grid, horizontal search, a maximum 192 candidate disparities and the same left/right matching convention. Only the suggested range in `calib.txt` can lower that cap. The right view is reversed for the consistency check. Block matching uses adaptive histogram equalization. Three-path semi-global matching uses local contrast at 7 pixels. [Development comparison](baselines.py) covers 2 matchers × 6 normalizations on 11 pairs. In the dim PianoL case, the fraction of visible labels delivered correctly with a 1 px consistency check rose from 42.6% to 59.0% for the semi-global matcher. Selection also considered error among accepted pixels.
+* Training uses eight Middlebury quarter-resolution pairs. A 16/8 hidden-unit network predicts the chance of disparity error at most 1 px from [18 cues](features.py). Sample 24,000 matches per pair per matcher. Fit a binary loss for 24 epochs. Keep the lowest tuning loss on three separate pairs. Set one static cutoff per matcher using the 30th percentile of its tuning probabilities. The local 384,000-sample fit selected epoch 23. Export ONNX opset 17. The maximum probability difference vs PyTorch was 5.1e-7 and the threshold decisions agreed on the 144,000 tuning samples.
+* Exposure and lighting variants stay together. Four held Middlebury pairs span three arrangements. Transfer uses all 27 ETH3D training pairs grouped into seven areas, with **no further fitting**. Evaluation compares absolute disparity to the published float samples, read bottom-up with sign-selected byte order, without intensity normalization. For horizontal disparity `d = u_left - u_right`, axial metres are `f_px × baseline_m / (d + cx_right - cx_left)`. Reciprocal lookup uses `d` alone. The denominator excludes absent truth, negative disparity and nonpositive calibrated disparity. A separate view uses the non-occluded mask.
+* For ranking, keep 70% of valid predictions at labeled pixels within **each pair**, averaging percentages across pairs. This use of labels fixes a comparison denominator and is unavailable at inference. Report 50% and 90% as sensitivity checks. Cycle ranking uses intensity residual to break ties. The second reference combines cycle, correlation, invalid fraction, disparity scatter and local detail error. The fixed-threshold experiment separately reports fraction of all labels covered, errors among those accepted, axial depth error and calibration. It never forces a minimum survival count.
+* Bootstrap the mean of paired reductions by area, with 10,000 draws. Three or seven groups offer limited support for extrapolation. Neighboring pixels, exposures and baselines are correlated. These are custom sparse-match comparisons on public research data. Neither an official leaderboard result nor a measurement of the team's camera follows from these tests.
+
+### Bad disparity over 1 px at matched 70% retention
+
+| Unseen set | Matcher | Cycle | Geometry | Learned | Areas improved vs geometry |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Middlebury Q | Block | 18.29% | 15.91% | 14.00% | 3/3 |
+| Middlebury Q | Semi-global | 16.66% | 12.99% | 11.83% | 2/3 |
+| ETH3D | Block | 6.03% | 4.98% | 3.99% | 7/7 |
+| ETH3D | Semi-global | 12.90% | 11.19% | 9.98% | 7/7 |
+
+On ETH3D the area-weighted block improvement was 0.84 percentage points with a descriptive 95% interval from 0.42 to 1.21. At its fixed cutoff, block matching covered 59.0% of labels. Of retained points 3.39% missed by over 1 px and **7.85% missed by over 10% in axial depth**. One pixel can carry a large metric error far from the camera. A high score is inadequate evidence of clear space. Check range, independent geometry, pose and coverage. Compare recorded device depth under glare, rocks, holes, motion and occlusion with an independent distance or terrain survey. Include the intervals when both systems decline.
+
+## Sources
+
+* [Middlebury data and citations](https://vision.middlebury.edu/stereo/data/) and [calibration notes](https://vision.middlebury.edu/stereo/data/scenes2014/). D. Scharstein and R. Szeliski, *High-accuracy stereo depth maps using structured light*, CVPR 2003. D. Scharstein and C. Pal, *Learning conditional random fields for stereo*, CVPR 2007. D. Scharstein et al., *High-resolution stereo datasets with subpixel-accurate ground truth*, GCPR 2014.
+* [ETH3D benchmark and licensing](https://www.eth3d.net/) and [record conventions](https://www.eth3d.net/documentation). T. Schöps et al., *A Multi-View Stereo Benchmark with High-Resolution Images and Multi-Camera Videos*, CVPR 2017. ETH3D data are [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The confidence model is fit and tuned on Middlebury only.
