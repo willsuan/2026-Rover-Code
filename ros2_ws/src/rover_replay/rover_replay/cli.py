@@ -51,9 +51,23 @@ def main(argv=None):
         "fusion", help="compare delayed-fix strategies on the same observations"
     )
     loc.add_argument("--seed", type=int, default=721)
+    terrain = cmd.add_parser(
+        "terrain", help="compare costs on three study elevation crops"
+    )
+    terrain.add_argument("source", type=Path)
+    terrain.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
+        if args.action == "terrain":
+            from .terrain_trial import terrain_trial
+
+            result = terrain_trial(args.source)
+            if args.output:
+                seal(args.output, canonical(result) + b"\\n")
+            del result["routes"]
+            print(canonical(result).decode())
+            return 0
         if args.action == "fusion":
             from .fusion_trial import fusion_trial
 

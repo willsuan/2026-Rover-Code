@@ -42,3 +42,24 @@ The virtual plant starts from the `sim-dev` 9cb190e4 Gazebo model's 0.14 m radiu
 The EKF state is planar position, yaw, gyro bias and forward scale. It retains a 600 ms window, rejects fixes aged 400 ms or older and requires capture stamps aligned to motion ticks in increasing order. It gates position and heading separately, applies a Joseph covariance update and repropagates to the current tick. The continuous local frame never receives a pose reset. It only uses new calibration estimates on later increments. Interpolation is confined to the buffered local frame. Missing, reversed or implausible motion invalidates this estimator instance.
 
 The WGS84 conversion requires ellipsoidal height, a versioned origin and an independent control away from the origin. It is a local ENU fixture within 5 km. This is a candidate for testing a FromLL adapter. Real datum, antenna offsets, time alignment, covariances, IMU orientation, validation controls and controller lifecycle remain separate integration requirements.
+
+## Terrain and navigation
+
+`Terrain` takes a north-increasing row order, east-increasing columns and metre units. Unknown, over-grade, blocked and off-grid regions are excluded before weighting. Free space shrinks by a circumscribed footprint margin and cell uncertainty. Diagonal edges crossing blocked corners are forbidden. The tracker uses a bounded local look-ahead and rejects a changed lifecycle, datum, transformation owner, loss of coverage or failed localization. A staged goal only indicates position and orientation in the estimate. Its result cannot produce verified post arrival.
+
+`python -m rover_replay terrain /path/to/study/terrain --output paths.json` uses the three 257 × 257 one-metre elevation crops in the separate build kit. Checksums are verified against the supplied source manifest. The trial flips north-first rasters and compares 36 endpoint pairs. The 18° exclusion and 10° slope cost are experimental. The new inflation is circular with subcell margins, so the distances can differ from the earlier square mask. A regional DEM cannot resolve wheel-scale hazards or substitute for fresh local observations.
+
+### Optional native search
+
+From the repository root, install pybind11 in the same Python environment, then build out of tree.
+
+```sh
+cmake -S tools/terrain_native -B /tmp/rover-search -DCMAKE_BUILD_TYPE=Release \
+  -DPython_EXECUTABLE="$(command -v python)" -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
+cmake --build /tmp/rover-search
+export PYTHONPATH="/tmp/rover-search:$PYTHONPATH"
+python -m pytest -q ros2_ws/src/rover_replay/test/test_navigation.py
+python tools/terrain_native/compare.py /path/to/study/terrain
+```
+
+The default automatically uses the compiled module when available. Pass `backend="python"` or `backend="native"` to `Terrain.solve` to force the comparison. The C++ version copies the cost raster before releasing the interpreter lock. The timing script alternates order and requires exact equality of paths, costs and node counts. Its resampling interval describes timing variation in those repeated paired solves only.
