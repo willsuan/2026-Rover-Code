@@ -66,3 +66,12 @@ The third command is a secondary analysis added after seeing the gaps. It keeps 
 | Images + tilt and recorded sun | 2.06 m | 1.93 m |
 
 Tilt improved vertical drift while slightly worsening the horizontal result. Solar aiding is a dataset diagnostic with a different instrument suite. The terrain, weather, calibration and sequences are correlated. None establishes a self-contained arrival solution. Keep local motion, absolute fixes, target observations and independent rest evidence separate.
+
+### Recheck the saved comparisons
+
+```sh
+python -m stereo_odometry.review "$RESULTS/devon-hybrid.json" "$RESULTS/devon-hybrid-aid.json"
+python -m stereo_odometry.review "$RESULTS/traverse-hybrid.json" "$RESULTS/traverse-hybrid-section.json" --source "$ARCHIVES"
+```
+
+With the optional source directory, the original log archive is hashed and its surveyed positions, start attitude and exposure timestamps must match. The review alone needs no images. It recomputes coverage, window and endpoint metrics, verifies that the secondary section preserves the original vision stream and requires all three gaps on the complete recording. Timing is excluded from the motion digest and assessed separately in reported totals. A receipt cannot establish that raw images or tilt/sun measurements were processed correctly. Rerun the estimators on the pinned archives for that check.
