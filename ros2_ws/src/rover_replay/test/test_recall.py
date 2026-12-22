@@ -166,3 +166,41 @@ def test_path_score_matches_full_recurrence_and_preserves_order():
     assert distance(p, p[:2] + p[1:]) == 0.0
     with pytest.raises(ValueError):
         distance([], p)
+
+
+def test_wait_for_rest_at_a_hairpin():
+    path = Route.make(
+        [
+            (0.0, 0.0),
+            (0.25, 0.0),
+            (0.50, 0.0),
+            (0.75, 0.0),
+            (0.5, 0.04),
+            (0.25, 0.08),
+            (0.0, 0.12),
+        ]
+    )
+    f = Follower(path, 0)
+    assert f.turns == pytest.approx((0.75,))
+    for i in range(1, 5):
+        f.update(i * 20, Pose(0.15 * i, 0.0, 0.0), 0.02)
+    near = Pose(0.73, 0.0, 0.0)
+    for i in range(5, 10):
+        result = f.update(i * 20, near, 0.02, speed=0.12, turn=0.0)
+        assert result.state == "turn_hold" and result.speed == result.yaw_rate == 0.0
+    assert f.passed == 0
+    for i in range(10, 15):
+        f.update(i * 20, near, 0.02, speed=0.0, turn=0.01)
+    assert f.passed == 1
+    assert f.update(300, near, 0.02, speed=0.0, turn=0.01).state == "turning"
+
+
+@pytest.mark.parametrize("seed,ms", [(731178, 20900), (731190, 25000)])
+def test_replan_fold_does_not_skip_turn(seed, ms):
+    r = run_recall(seed, layout="double", at_ms=ms)
+    assert (
+        r.summary["returned"]
+        and r.summary["truth_pass"]
+        and r.summary["turns_completed"] > 0
+    )
+    assert b'"kind":"turn_rest"' in r.journal

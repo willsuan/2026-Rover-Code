@@ -322,6 +322,7 @@ def run_recall(
         confirm_ms=sent,
         grant_ms=policy.released_ms,
         grant_at_rest=at_rest,
+        turns_completed=policy.follower.passed if returning else 0,
         greedy_progress_m=station,
         first_return_ms=first_return,
         hold_ms=last_hold,

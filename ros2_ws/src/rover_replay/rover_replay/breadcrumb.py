@@ -107,6 +107,37 @@ class Breadcrumbs:
         return Route.make(reversed(self._points)).prefix(metres)
 
 
+def turnarounds(route: Route) -> tuple[float, ...]:
+    """Split hairpins at the strongest local change of tangent.
+
+    Use a wider chord to pick up a turn split across neighboring samples.
+    Very short end segments can reflect the last localization correction.
+    """
+
+    def cosine(a, b, c):
+        u, v = (b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1])
+        norm = math.hypot(*u) * math.hypot(*v)
+        return (u[0] * v[0] + u[1] * v[1]) / norm if norm > 1e-6 else 1.0
+
+    candidates = []
+    for i, s in enumerate(route.distance[1:-1], 1):
+        if s < 0.07 or route.length - s < 0.07:
+            continue
+        a, b, c = route.points[i - 1 : i + 2]
+        narrow = cosine(a, b, c)
+        wide = cosine(
+            route.at(max(0.0, s - 0.24)), b, route.at(min(route.length, s + 0.24))
+        )
+        if narrow < 0.1 or wide < -0.15:
+            value = narrow + 0.25 * wide
+            if candidates and s - candidates[-1][0] < 0.30:
+                if value < candidates[-1][1]:
+                    candidates[-1] = (s, value)
+            else:
+                candidates.append((s, value))
+    return tuple(s for s, _ in candidates)
+
+
 class Follower:
     """In-place turn and forward motion. No reverse blind driving or shortcuts."""
 
@@ -118,14 +149,24 @@ class Follower:
         self.arc = 0.0
         self.max_deviation = 0.0
 
-    def update(self, ms: int, pose: Pose, sigma_m: float) -> Proposal:
+        self.turns = turnarounds(route)
+        self.passed = 0
+        self._holding = False
+        self._rest = 0
+
+    def update(
+        self, ms: int, pose: Pose, sigma_m: float, *, speed=None, turn=None
+    ) -> Proposal:
         if not 0 < natural(ms) - self._last <= 60 or ms - self._progress_ms >= 7600:
             raise ValueError("return_stalled")
         self._last = ms
         here = (pose.x, pose.y)
         path = self.route
+        folding = self.passed < len(self.turns)
+        start = self.turns[self.passed - 1] if self.passed else 0.0
+        stop = self.turns[self.passed] if folding else path.length
         gap, s = path.project(
-            here, max(0.0, self.arc - 0.16), min(path.length, self.arc + 0.22)
+            here, max(start, self.arc - 0.16), min(stop, self.arc + 0.22)
         )
         self.max_deviation = max(self.max_deviation, gap)
         if not finite(sigma_m) or not 0 <= sigma_m <= 0.065 or gap + 3 * sigma_m > 0.33:
@@ -133,11 +174,23 @@ class Follower:
         self.arc = max(s, self.arc)
         if self.arc - self._best >= 0.08:
             self._progress_ms, self._best = ms, self.arc
-        remaining = path.length - self.arc
-        to_end = math.dist(here, path.points[-1])
-        if remaining <= 0.16 and to_end <= 0.12:
+        remaining = stop - self.arc
+        to_end = math.dist(here, path.at(stop))
+        if folding and (self._holding or remaining <= 0.09 and to_end <= 0.065):
+            if to_end > 0.125 or not finite(speed, turn):
+                raise ValueError("turn_feedback")
+            self._holding = True
+            self._rest = self._rest + 1 if abs(speed) < 0.02 and abs(turn) < 0.04 else 0
+            if self._rest >= 5:
+                self.passed += 1
+                self._holding = False
+                self._rest = 0
+                self.arc = self._best = stop
+                self._progress_ms = ms
+            return Proposal(0.0, 0.0, "turn_hold")
+        if not folding and remaining <= 0.16 and to_end <= 0.12:
             return Proposal(0.0, 0.0, "settle")
-        lookahead = min(path.length, self.arc + 0.48)
+        lookahead = min(stop, self.arc + 0.48)
         target = path.at(lookahead)
         forward, left = pose.local(*target)
         angle = math.atan2(left, forward)
@@ -151,7 +204,7 @@ class Follower:
         for t in (0.20, 0.45):
             ahead = pose.integrate(v, w, t)
             error, _ = path.project(
-                (ahead.x, ahead.y), max(0.0, self.arc - 0.16), lookahead
+                (ahead.x, ahead.y), max(start, self.arc - 0.16), lookahead
             )
             if error + 3 * sigma_m > 0.33:
                 raise ValueError("return_prediction")

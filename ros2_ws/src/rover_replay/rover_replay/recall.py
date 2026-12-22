@@ -206,7 +206,17 @@ class RecallPolicy(RoutePolicy):
             return None
         cov = self.odom.covariance
         sigma = math.sqrt(cov[0, 0] + cov[1, 1])
-        proposal = self.follower.update(ms, self.odom.global_pose, sigma)
+        before = self.follower.passed
+        proposal = self.follower.update(
+            ms, self.odom.global_pose, sigma, speed=speed, turn=turn
+        )
+        if self.follower.passed > before:
+            self.journal.emit(
+                ms,
+                "recall",
+                "turn_rest",
+                dict(index=self.follower.passed, arc=self.follower.arc),
+            )
         if proposal.state == "settle":
             self._transition(ms, "settle")
             self.executive.verify(ms, self.task_id)
