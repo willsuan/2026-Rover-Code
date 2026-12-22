@@ -166,3 +166,25 @@ def test_hold_deadline_and_global_stop():
         e.start(205, "c", "post", 10, origin="fixture")
     with pytest.raises(ValueError):
         e.tick(204)
+
+
+@pytest.mark.parametrize("kind", ["terrain", "prism"])
+def test_benchmark_output_is_one_json_document(kind, tmp_path, capsys, monkeypatch):
+    from rover_replay import terrain_trial
+
+    destination = tmp_path / "trial.json"
+    if kind == "terrain":
+        monkeypatch.setattr(
+            terrain_trial,
+            "terrain_trial",
+            lambda source: dict(routes=[{}], attempted=1),
+        )
+        params = [str(tmp_path)]
+        rows = "routes"
+    else:
+        params = ["--scenes", "1"]
+        rows = "rows"
+    assert main([kind, *params, "--output", str(destination)]) == 0
+    body = json.loads(destination.read_bytes())
+    assert body.pop(rows) and body == json.loads(capsys.readouterr().out)
+    assert destination.read_bytes().endswith(b"\n")

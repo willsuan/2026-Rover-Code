@@ -447,7 +447,7 @@ def main(argv=None):
 
             result = prism_trial(args.seed, args.scenes)
             if args.output:
-                seal(args.output, canonical(result) + b"\\n")
+                seal(args.output, canonical(result) + b"\n")
             del result["rows"]
             print(canonical(result).decode())
             return 0
@@ -456,7 +456,7 @@ def main(argv=None):
 
             result = terrain_trial(args.source)
             if args.output:
-                seal(args.output, canonical(result) + b"\\n")
+                seal(args.output, canonical(result) + b"\n")
             del result["routes"]
             print(canonical(result).decode())
             return 0
