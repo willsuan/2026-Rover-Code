@@ -155,3 +155,15 @@ python tools/rover_lab/gripper_bench.py --workers 4 --output pickups.json
 The five-axis model starts at a solved standoff. Two driven pads have to retain a freely moving rectangular handle by friction alone. Contact forces are summed in world coordinates to estimate supported load. The witness also receives clearance, relative drift, contact on each side, jaw state, target offset, release separation and object speed. The bench transfer moves the arm over a stationary base. The signs, video status and identity are scripted. The trace contains virtual ms, phase, tip xyz, object xyz, jaw displacements, bottom height above the table, drift and vertical load. Heights and displacements use metres, forces use newtons. Sampled witness decisions can be replayed separately from the physics.
 
 The default experiment draws handle mass, width, friction, source, target, orientation and placement error, with a 12 mrad tracking screen. It checks four runs at a second timestep and tries nine faults per repeated seed. The `slip` case alters physical friction in flight. A contact or tracking fault ends the simulation. No inference about real emergency stopping or what happens after a freeze follows from this. The virtual arm assumes ideal joint bias compensation, estimated link geometry, a level bench, no cables and simple rigid pads. Load and travel limits are test parameters only.
+
+## Suit sequence on a virtual line
+
+```sh
+python -m rover_replay suit --channel sign --output surrogate.json
+python -m rover_replay suit --fault slip
+python tools/rover_lab/suit_bench.py --output surrogates.json
+```
+
+Each run binds one designated surrogate and an episode before starting. Camera and audio availability, freshness, identity, link, range uncertainty and clearance remain explicit inputs. The approach stops near a supplied point. Follow accepts a fixture device event or three distinct, recent images of the same two-marker practice card. Stay, Fetch, Come and Give require fresh device events in that order. Speech and gesture inputs are logged without triggering behavior. A report of identity, an event label and a printed card do not authenticate a person.
+
+A six-wheel response model follows a marked surrogate on a single horizontal axis. After Stay the surrogate moves away while the base holds. A conservative interval must stay beyond 20 m before Fetch and Come. Scripted load measurements feed the custody ledger through lift, return and witnessed release. The base waits inside the model's 1.8–3 m arrival band. The nominal sign scene tests short-range recognition only. Remote events are supplied digitally. It tests no actual person, suit hardware, daylight indicator, radio range, obstacle map or safe operating distance. The trace's separate ground truth is for scoring.

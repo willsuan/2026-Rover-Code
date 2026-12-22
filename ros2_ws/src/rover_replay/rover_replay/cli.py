@@ -104,6 +104,15 @@ def main(argv=None):
     pickup.add_argument(
         "--output", type=Path, help="save detailed observations and evaluation"
     )
+    suit = cmd.add_parser(
+        "suit", help="rehearse ordered suit events against a virtual surrogate"
+    )
+    suit.add_argument("--seed", type=int, default=571)
+    suit.add_argument("--fault", default="none")
+    suit.add_argument("--channel", choices=("device", "sign"), default="device")
+    suit.add_argument(
+        "--output", type=Path, help="save detailed observations and evaluation"
+    )
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
@@ -138,6 +147,24 @@ def main(argv=None):
             from .manip.pick_trial import trial as pickup_trial
 
             result = pickup_trial(args.seed, args.fault, detail=bool(args.output))
+            if args.output:
+                seal(args.output, canonical(result) + b"\n")
+            print(
+                canonical(
+                    {
+                        k: v
+                        for k, v in result.items()
+                        if k not in ("inputs", "ledger", "trace")
+                    }
+                ).decode()
+            )
+            return 0
+        if args.action == "suit":
+            from .suit_trial import trial as suit_trial
+
+            result = suit_trial(
+                args.seed, args.fault, detail=bool(args.output), channel=args.channel
+            )
             if args.output:
                 seal(args.output, canonical(result) + b"\n")
             print(
