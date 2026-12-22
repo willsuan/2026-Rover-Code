@@ -249,3 +249,14 @@ python tools/rover_lab/map_routes.py detours.json --seed 492217 --count 25 --fau
 For each independent scene, pair the original prior with the measured overlay in seven layouts, then run a separate fault matrix on the ridge route with mapping. The four detour layouts test the controller's response to unsurveyed obstacles. Success is never required on an impassable layout. A green decision at the wall or occupied endpoint counts as a failure. Resample complete scenes for the paired change, retaining the dependence among layouts. Review individual holds, missed fault triggers and prohibited events separately.
 
 The `--detour-weight` setting adds a soft clearance cost only to replacements. Compare against weight zero using identical seeds. Keep impassable cases in both sweeps. Compare distance and time only on paired completions, and list losses and gains on the full set. A shorter stopped route does not represent a faster delivery.
+
+## Sample a corrected marker grid
+
+```sh
+python tools/rover_lab/marker_samples.py contrast results/contrast.json --cells 8 --seed 865210 --scenes 500
+python tools/rover_lab/marker_samples.py routes results/routes.json --cells 8 --seed 821040 --scenes 100 --faults 5 --workers 3
+```
+
+This test changes only the number of rectified samples per cell in the OpenCV ArUco decoder. See [bit extraction](https://docs.opencv.org/4.x/d5/dae/tutorial_aruco_detection.html). Eight per side increases sampling during perspective correction. It cannot restore missing optical detail. Every decode inside a given arm of the comparison uses the chosen setting. No fallback discards a wrong ID after seeing it. The original edge, plane, depth, role and temporal checks are shared.
+
+The four-sample and candidate observers see the same synthetic post configuration. The low-light study regenerates each image deterministically. The route test propagates each result through the simulated vehicle so later images may diverge. It uses five layouts per seed and resamples entire scenes for the paired interval. Inspect lost approaches and unexpected control accepts as well as gains. The local patch is scoped to a single test process and restored afterward. Keep the runtime setting fixed until a versioned profile, field set and timing data support a change.
