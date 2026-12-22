@@ -1,0 +1,18 @@
+{
+  "run": "",
+  "serial": "",
+  "epoch": null,
+  "frame": "",
+  "calibration": "",
+  "marker_id": null,
+  "edge_m": null,
+  "rectified_registered": false,
+  "same_clock": false,
+  "clock_bound_ns": null,
+  "depth_units": "",
+  "topics": {
+    "image": "",
+    "depth": "",
+    "info": ""
+  }
+}

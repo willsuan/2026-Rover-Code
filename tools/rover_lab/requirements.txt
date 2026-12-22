@@ -1,3 +1,4 @@
 # Standalone replay environment. Do not overlay these wheels on a ROS installation.
 numpy==1.26.4
 opencv-python-headless==4.11.0.86
+rosbags==0.10.11

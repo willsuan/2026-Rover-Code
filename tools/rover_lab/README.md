@@ -68,3 +68,21 @@ A paired test used seed 310733 and 400 positives per family. Each of eight negat
 | Observer p50 / p95 / p99 | 5.07 / 6.77 / 8.16 ms | 1.79 / 2.68 / 3.44 ms |
 
 There were 58 recovered positives and one new miss (far case 313319). Among all accepted positives, p95 3D error went from 3.57 mm to 3.67 mm as more difficult cases were admitted. The simulated depth is close to ideal. Rerun the current version with `--seed 310733 --count 400`. These examples are now regressions. Use independent setups for subsequent promotion decisions, especially under exposure changes, different print scales, multiple visible IDs, lens changes, motion blur and missing depth.
+
+## Import a recorded ROS 2 bag
+
+This path reads an existing, trusted local bag in place using the [rosbags reader](https://ternaris.gitlab.io/rosbags/topics/rosbag2.html). It creates no ROS publishers or subscribers. Start with a short, stationary board recording. Install this branch's requirements before running the tests.
+
+Copy `profile.example.json` outside the repo. The blank defaults deliberately cannot pass. Use a unique run ID, camera serial, positive clock epoch, calibration revision, actual optical frame, measured black edge in metres and expected marker ID. Fill the three exact topic names from recording metadata. Confirm that rectified left image, projection and registered depth share the same frame and that the recorder and image timestamps are mapped into the same domain. Supply the **measured total** clock uncertainty in nanoseconds. Leave the profile unqualified if the mapping cannot be verified.
+
+* Use `axial_m` for confirmed 32FC1 metres or `axial_mm` for confirmed 16UC1 millimetres. Euclidean ray distance is unsupported. The source image may be mono8, rgb8, bgr8, rgba8 or bgra8.
+* The importer checks [Image row stride and endian order](https://github.com/ros2/common_interfaces/blob/humble/sensor_msgs/msg/Image.msg) and uses the [rectified left projection P](https://github.com/ros2/common_interfaces/blob/humble/sensor_msgs/msg/CameraInfo.msg). It refuses changed encoding, right-camera projection, uncalibrated input, binning and ROI overrides.
+* Match the image and CameraInfo stamp exactly. Match the first available ordered depth sample within 10 ms. Each source stamp must advance, with at most six buffered messages per topic. The importer aborts on clock reset, mode change or mixed frames. It never reuses a depth sample. This deliberately narrow contract can reject otherwise usable recordings.
+* The latest recorder receipt among a triple becomes `use_ns`. This measures transport to the recorder only. If the recorder used simulated time or a different clock, establish the mapping independently before extraction.
+
+```sh
+python tools/rover_lab/extract_post_bag.py "$BAG_DIR" --profile "$PROFILE" --out "$NEW_FOLDER" --limit 120
+python tools/rover_lab/post_replay.py "$NEW_FOLDER"
+```
+
+Set BAG_DIR to the existing ROS 2 bag, PROFILE to the filled JSON and NEW_FOLDER to a fresh path outside the bag and checkout. The default 120-pair cap bounds disk usage for short clips. At 1280 × 720 allow about 553 MB for 120 uncompressed gray and float-depth pairs. Review `extraction.json` for unmatched messages and queue overflow. A limit flag means that counts refer to the consumed prefix and final queues may be incomplete. The importer commits the output folder only after a complete valid extraction. Keep all data private. No recording can produce a fixture match through this path.
