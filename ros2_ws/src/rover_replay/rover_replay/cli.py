@@ -39,9 +39,34 @@ def main(argv=None):
     boot.add_argument("--output", type=Path)
     verify = cmd.add_parser("verify", help="check journal, sequence and profile")
     verify.add_argument("journal", type=Path)
+    drive = cmd.add_parser(
+        "fit-drive", help="fit drive lag and geometry from a synchronized trace"
+    )
+    input_group = drive.add_mutually_exclusive_group(required=True)
+    input_group.add_argument("--csv", type=Path)
+    input_group.add_argument(
+        "--fixture", type=Path, help="write and fit a generated trace"
+    )
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
+        if args.action == "fit-drive":
+            from .identification import describe, fixture
+
+            if args.fixture:
+                raw = fixture()
+                seal(args.fixture, raw)
+            else:
+                raw = args.csv.read_bytes()
+            print(
+                canonical(
+                    dict(
+                        scope="generated" if args.fixture else "provided-trace",
+                        **describe(raw),
+                    )
+                ).decode()
+            )
+            return 0
         if args.action == "preflight":
             run = Run("preflight", 1, 0, args.owner, profile.sha256)
             raw = preflight(profile, run).data()
