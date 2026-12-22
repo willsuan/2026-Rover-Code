@@ -42,6 +42,9 @@ class YoloNode(Node):
         self.model_path = os.path.expanduser(self.declare_parameter("model_path", "").value)
         self.confidence_threshold = self.declare_parameter("confidence_threshold", 0.5).value
         self.class_names = self.declare_parameter("class_names", ["hammer"]).value
+        self.process_every_n = self.declare_parameter("process_every_n", 3).value
+        if type(self.process_every_n) is not int or self.process_every_n < 1:
+            raise ValueError("process_every_n must be a positive integer")
         if (not 0.0 <= self.confidence_threshold <= 1.0 or not self.class_names
                 or any(not x.strip() for x in self.class_names)
                 or len(self.class_names) != len(set(self.class_names))):
@@ -100,13 +103,17 @@ class YoloNode(Node):
     def listener_callback(self, msg):
         """Preserve the existing processing stride. A skipped frame has no result."""
         self.frame_count += 1
-        if self.frame_count % 3:
+        if self.frame_count % self.process_every_n:
             return
         if self.model is None:
             self._report(msg.header, DiagnosticStatus.ERROR, "model_unavailable")
             return
         if not msg.header.frame_id or not msg.header.frame_id.strip():
             self._report(msg.header, DiagnosticStatus.ERROR, "missing_frame")
+            return
+        stamp = msg.header.stamp
+        if stamp.sec < 0 or stamp.nanosec >= 1_000_000_000 or not (stamp.sec or stamp.nanosec):
+            self._report(msg.header, DiagnosticStatus.ERROR, "missing_stamp")
             return
 
         detections = Detection2DArray()
@@ -118,7 +125,11 @@ class YoloNode(Node):
                 image, imgsz=640, conf=self.confidence_threshold, verbose=False
             )[0]
             height, width = image.shape[:2]
-            for box in result.boxes:
+            # Transfer once per frame rather than synchronizing each box scalar.
+            boxes = result.boxes
+            if hasattr(boxes, "cpu"):
+                boxes = boxes.cpu().numpy()
+            for box in boxes:
                 conf = float(box.conf[0])
                 raw_class = float(box.cls[0])
                 if not (0 <= conf <= 1 and raw_class.is_integer()

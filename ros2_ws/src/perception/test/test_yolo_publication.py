@@ -21,7 +21,7 @@ class Publication(unittest.TestCase):
         self.msg.header.frame_id = 'fixture_optical'
         self.msg.header.stamp.sec = 34
         self.msg.header.stamp.nanosec = 90
-        self.node = Obj(frame_count=2, confidence_threshold=0.4,
+        self.node = Obj(frame_count=2, process_every_n=3, confidence_threshold=0.4,
                         class_names=['hammer', 'other'], bridge=Mock(), model=Mock(),
                         debug_pub=Mock(), detections_pub=Mock(), best_detection_pub=Mock(),
                         status_pub=Mock(), get_logger=Mock())
@@ -86,6 +86,23 @@ class Publication(unittest.TestCase):
     def test_bad_frame(self):
         self.msg.header.frame_id = ''
         self.expect_failure('missing_frame')
+
+    def test_unstamped(self):
+        self.msg.header.stamp.sec = 0
+        self.msg.header.stamp.nanosec = 0
+        self.expect_failure('missing_stamp')
+        self.node.model.assert_not_called()
+
+    def test_batch_copy_and_configured_stride(self):
+        self.node.frame_count = 0
+        self.node.process_every_n = 1
+        boxes = Mock()
+        boxes.cpu.return_value.numpy.return_value = [box(), box(1)]
+        self.node.model.return_value = [Obj(boxes=boxes)]
+        self.process()
+        self.assertEqual(len(self.result(self.node.detections_pub).detections), 2)
+        boxes.cpu.assert_called_once_with()
+        boxes.cpu.return_value.numpy.assert_called_once_with()
 
     def test_model_error(self):
         self.node.model.side_effect = RuntimeError('fixture')
