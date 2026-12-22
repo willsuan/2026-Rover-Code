@@ -77,7 +77,7 @@ Detects ArUco markers in a camera image, estimates their 6-DOF pose, broadcasts 
 
 ### `yolo_node`
 
-Runs live YOLO inference on a camera image stream. Detects the 3 required objects (hammer, mallet, bottle) and publishes bounding boxes.
+Runs the configured detector on an image stream and publishes pixel boxes. The checked-in hammer export has one class. Do not infer additional classes or a grasp point from this model.
 
 **Subscribes to:**
 | Topic | Type | Notes |
@@ -95,14 +95,15 @@ Runs live YOLO inference on a camera image stream. Detects the 3 required object
 **Parameters:**
 | Parameter | Default | Notes |
 |---|---|---|
-| `model_path` | — | **required** — absolute path to `.onnx` or `.pt` model |
+| `model_path` | — | path to a reviewed local detector file |
+| `backend` | `ultralytics` | optionally select `hammer_onnx_cpu` for the reviewed single-class export |
 | `confidence_threshold` | `0.5` |  |
 | `class_names` | `["hammer"]` | match the exported class order, using the agreed lower-case label |
 | `process_every_n` | `3` | process every nth delivered image, starting at n. Use 1 only after profiling |
 
 The detector preserves the input stamp and optical frame. Boxes use full input pixels, even on the half-size debug view. Raw image and debug queues use best effort and depth 1. Debug rendering runs only with an active subscriber. Model errors, invalid output, missing frame IDs and unset stamps produce an error status and no array. Skipped input frames produce neither event. Match health and detections by header. Consumers need independent expiry for dropped messages or camera loss. A best box is never a verified 3D goal.
 
-**Models** live in `perception/models/<class_name>/best.onnx`. Export from Roboflow as ONNX for Jetson deployment (avoids full PyTorch).
+**Models** live in `perception/models/<class_name>/best.onnx`. The [local ONNX replay](../../../tools/rover_lab/hammer.md) tests the repository hammer file on synthetic frames only. A new export needs its own labels, input transform, output shape, provenance, compatibility tests and measurements on the intended device.
 
 | Model | Status |
 |---|---|
