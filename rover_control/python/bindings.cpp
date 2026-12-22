@@ -48,7 +48,10 @@ PYBIND11_MODULE(_core, m) {
         .value("EStop", StopReason::EStop)
         .value("LinkLost", StopReason::LinkLost)
         .value("Idle", StopReason::Idle)
-        .value("NoAutonomyCmd", StopReason::NoAutonomyCmd);
+        .value("NoAutonomyCmd", StopReason::NoAutonomyCmd)
+        .value("NoTeleopCmd", StopReason::NoTeleopCmd)
+        .value("InvalidClock", StopReason::InvalidClock)
+        .value("InvalidInput", StopReason::InvalidInput);
 
     // ---- messages ------------------------------------------------------------
     py::class_<Heartbeat>(m, "Heartbeat")
@@ -133,6 +136,7 @@ PYBIND11_MODULE(_core, m) {
     py::class_<ControllerConfig>(m, "ControllerConfig")
         .def(py::init<>())
         .def_readwrite("watchdog_timeout_s", &ControllerConfig::watchdog_timeout_s)
+        .def_readwrite("teleop_timeout_s", &ControllerConfig::teleop_timeout_s)
         .def_readwrite("autonomy_timeout_s", &ControllerConfig::autonomy_timeout_s)
         .def_readwrite("stop_on_link_loss_in_autonomy",
                        &ControllerConfig::stop_on_link_loss_in_autonomy);

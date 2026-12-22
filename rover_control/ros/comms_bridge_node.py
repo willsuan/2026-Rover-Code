@@ -18,7 +18,8 @@ Services
     /emergency_stop     std_srvs/Trigger     engage the e-stop from the rover side
                                              (release only from the base station)
 Parameters (defaults)
-    port 5005, base_port 5006, rate_hz 50.0, link_timeout_s 0.5, autonomy_timeout_s 0.3,
+    port 5005, base_port 5006, rate_hz 50.0, link_timeout_s 0.5,
+    autonomy_timeout_s 0.15, teleop_timeout_s 0.15,
     max_linear 0.3, max_angular 0.3   <- start slow; raise once the rover behaves
 
 Run on the Jetson (ROS 2 Humble sourced, rover_control pip-installed):
@@ -52,7 +53,8 @@ class CommsBridge(Node):
         rate_hz = float(p("rate_hz", 50.0).value)
         cfg = ControllerConfig()
         cfg.watchdog_timeout_s = float(p("link_timeout_s", 0.5).value)
-        cfg.autonomy_timeout_s = float(p("autonomy_timeout_s", 0.3).value)
+        cfg.autonomy_timeout_s = float(p("autonomy_timeout_s", cfg.autonomy_timeout_s).value)
+        cfg.teleop_timeout_s = float(p("teleop_timeout_s", cfg.teleop_timeout_s).value)
         max_linear = float(p("max_linear", 0.3).value)
         max_angular = float(p("max_angular", 0.3).value)
 

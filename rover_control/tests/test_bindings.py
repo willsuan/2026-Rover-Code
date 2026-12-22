@@ -1,9 +1,24 @@
 """Python-side tests: prove the pybind11 bindings work. Run: python -m pytest tests"""
 import time
 
+import pytest
 import rover
 from rover import (CommandClient, DriveCmd, EStopCmd, LedState, Mode, Packet, RoverController,
                    SetModeCmd, StopReason, Telemetry, connect, decode, encode)
+
+
+@pytest.fixture(autouse=True)
+def loopback_only(monkeypatch):
+    """Keep even the bridge's test sockets off physical network interfaces."""
+    from rover.link import UdpLink
+    create = UdpLink.__init__
+
+    def local(link, bind_port, bind_host="127.0.0.1", peer=None):
+        assert bind_host == "127.0.0.1"
+        assert peer is None or peer[0] == "127.0.0.1"
+        create(link, bind_port, bind_host, peer)
+
+    monkeypatch.setattr(UdpLink, "__init__", local)
 
 
 # ---------------------------------------------------------------- protocol
@@ -53,6 +68,30 @@ def test_link_loss_stops():
     c.handle_packet(Packet(1, SetModeCmd(Mode.Teleop)), 0.0)
     c.handle_packet(Packet(2, DriveCmd(1.0, 0.0)), 0.0)
     assert c.update(1.0).reason == StopReason.LinkLost
+
+
+def test_configurable_input_deadlines():
+    cfg = rover.ControllerConfig()
+    cfg.teleop_timeout_s = 0.10
+    cfg.autonomy_timeout_s = 0.12
+    ctrl = RoverController(cfg)
+    ctrl.handle_packet(Packet(1, SetModeCmd(Mode.Teleop)), 0.00)
+    ctrl.handle_packet(Packet(2, DriveCmd(0.4, 0.1)), 0.01)
+    assert ctrl.update(0.10).enabled
+    assert ctrl.update(0.11).reason == StopReason.NoTeleopCmd
+    ctrl.handle_packet(Packet(3, SetModeCmd(Mode.Autonomous)), 0.12)
+    ctrl.set_autonomy_command(0.4, 0.1, 0.13)
+    assert ctrl.update(0.24).enabled
+    assert ctrl.update(0.25).reason == StopReason.NoAutonomyCmd
+
+
+@pytest.mark.parametrize("value", [0.0, -0.01, float("nan"), float("inf")])
+def test_invalid_timeouts_fail_construction(value):
+    for field in ("watchdog_timeout_s", "teleop_timeout_s", "autonomy_timeout_s"):
+        cfg = rover.ControllerConfig()
+        setattr(cfg, field, value)
+        with pytest.raises(ValueError):
+            RoverController(cfg)
 
 
 # ---------------------------------------------------------------- command client
@@ -154,6 +193,11 @@ def test_bridge_core_end_to_end():
         assert not out.drive.enabled and out.linear == 0.0 and out.angular == 0.0
 
         client.release_estop()
+        client.drive(0.2, 0.0)
+        time.sleep(0.05)
+        out = core.step(time.monotonic())
+        assert not out.drive.enabled and out.linear == 0.0
+        client.set_mode(Mode.Teleop)
         client.drive(0.2, 0.0)
         time.sleep(0.05)
         out = core.step(time.monotonic())

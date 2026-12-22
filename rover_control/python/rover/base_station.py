@@ -159,7 +159,7 @@ def do_action(rover, action) -> None:
         print("-> E-STOP")
     elif action == "release":
         rover.release_estop()
-        print("-> e-stop released")
+        print("-> release requested, verify state before selecting a mode again")
     elif isinstance(action, Mode):
         rover.set_mode(action)
         print(f"-> mode {action.name}")

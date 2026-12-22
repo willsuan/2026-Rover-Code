@@ -22,3 +22,18 @@ The test returns nonzero on a violation. The pinned 6888766f implementation fail
 ## Limits
 
 This is one proposed local cache policy. The current wire cannot prove source-generation time, authenticated origin, boot epoch or a new human grant. A delayed, previously unseen packet can appear locally fresh. A restarted client or link loss needs a reviewed session protocol. Testing this file cannot qualify a field command path. Verify physical inhibit, queue drain, selected writer, smoothing, electrical outputs, watchdog independence and stopping with the qualified owners before physical use.
+
+## Candidate results and remaining failure
+
+The proposed receive-side change passes all 29 expectations. The additional CTest `test_receive_properties` checks one million seeded in-memory events. It compares each update with an independent history of accepted mode, source and input. This finite run cannot establish worst-case timing or a physical stopping distance.
+
+Run `python3 tests/test_source_age.py -v` with the standard library. This separate, offline model checks an exclusive deadline against the oldest possible source time. It uses fictitious clock bounds, grants and identities that the current transport does not supply. It also shows how an understated clock error defeats the test. A real receiver would need to obtain independent evidence for the bounds, retire the sequence after consumption, revoke the grant on a reset or stop and recheck the deadline at every use.
+
+With the Python binding built for this revision, run `python3 tests/show_transport_limit.py`. Both 20 ms and 2 s of queue delay can yield an eligible request. The receiver's local expiry alone cannot resolve this counterexample. The source-age model is a design test only. It is not connected to this bridge.
+
+Other limits for review
+
+* The legacy client shapes individual axes and can convert a partially non-finite input into a finite pair before it reaches the receiver. Check raw samples before shaping. The controller can only check what reaches it.
+* A startup script can send release, mode and input in succession. A packet sequence cannot demonstrate deliberate operator reauthorization. Acknowledgment, provenance and operator behavior need separate integration tests.
+* A 16-bit sequence comparison assumes ordering within half a sequence range. It cannot establish boot identity or disambiguate large gaps. Local and remote stops do not currently have separate authority domains.
+* No deadline in this process can stop a stalled downstream publisher, a second writer or an actuator holding a previous command. Keep this candidate off hardware.
