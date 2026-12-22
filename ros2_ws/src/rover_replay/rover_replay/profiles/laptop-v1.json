@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "profile": "laptop-v1",
+  "clock": "virtual_ms",
+  "sink": "model",
+  "calibration": "fixture-v1",
+  "map": "local-enu-v1",
+  "period_ms": 20,
+  "intent_ms": 150,
+  "coverage_ms": 100,
+  "observation_ms": 200,
+  "sync_error_ms": 2,
+  "writers": {
+    "map_to_odom": "global_filter",
+    "odom_to_base": "local_filter",
+    "left_optical": "fixture_rig",
+    "joint_feedback": "virtual_encoders",
+    "decision": "policy",
+    "applied": "virtual_device",
+    "arrival": "executive"
+  }
+}
