@@ -131,3 +131,24 @@ class Publication(unittest.TestCase):
         self.process()
         self.result(self.node.detections_pub)
         self.assertEqual(self.status(), 'processed')
+
+
+class BackendConfiguration(unittest.TestCase):
+    """Selecting a backend must be deliberate and consistent with class IDs."""
+
+    def configure(self, settings):
+        node = Obj(declare_parameter=lambda k, v: Obj(value=settings.get(k, v)))
+        YoloNode._setup_parameters(node)
+        return node
+
+    def test_defaults_unchanged(self):
+        node = self.configure({})
+        self.assertEqual(node.backend, 'ultralytics')
+        self.assertEqual(node.process_every_n, 3)
+
+    def test_unknown_backend_or_label_is_an_error(self):
+        for opts in ({'backend': 'surprise'},
+                     {'backend': 'hammer_onnx_cpu', 'class_names': ['other']},
+                     {'backend': 'hammer_onnx_cpu', 'class_names': ['hammer', 'other']}):
+            with self.subTest(opts=opts), self.assertRaises(ValueError):
+                self.configure(opts)

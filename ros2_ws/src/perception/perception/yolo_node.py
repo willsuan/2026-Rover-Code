@@ -10,12 +10,6 @@ from cv_bridge import CvBridge
 import cv2
 from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus
 
-try:
-    from ultralytics import YOLO
-    ULTRALYTICS_AVAILABLE = True
-except ImportError:
-    ULTRALYTICS_AVAILABLE = False
-
 
 class YoloNode(Node):
     """Observe camera frames with a configured local detector."""
@@ -40,30 +34,36 @@ class YoloNode(Node):
 
     def _setup_parameters(self):
         self.model_path = os.path.expanduser(self.declare_parameter("model_path", "").value)
+        self.backend = self.declare_parameter("backend", "ultralytics").value
         self.confidence_threshold = self.declare_parameter("confidence_threshold", 0.5).value
         self.class_names = self.declare_parameter("class_names", ["hammer"]).value
         self.process_every_n = self.declare_parameter("process_every_n", 3).value
         if type(self.process_every_n) is not int or self.process_every_n < 1:
             raise ValueError("process_every_n must be a positive integer")
+        if self.backend not in ("ultralytics", "hammer_onnx_cpu"):
+            raise ValueError("unknown detector backend")
+        if self.backend == "hammer_onnx_cpu" and list(self.class_names) != ["hammer"]:
+            raise ValueError("hammer_onnx_cpu requires the single label hammer")
         if (not 0.0 <= self.confidence_threshold <= 1.0 or not self.class_names
                 or any(not x.strip() for x in self.class_names)
                 or len(self.class_names) != len(set(self.class_names))):
             raise ValueError("Invalid confidence threshold or class list")
 
     def _load_model(self):
-        if not ULTRALYTICS_AVAILABLE:
-            self.get_logger().warn("ultralytics missing. YOLO inference disabled.")
-            return
-
         if not self.model_path:
             self.get_logger().warn("no model_path set. YOLO inference disabled.")
             return
 
-        if not os.path.exists(self.model_path):
+        if not os.path.isfile(self.model_path):
             self.get_logger().warn(f"model missing: {self.model_path}")
             return
 
-        self.model = YOLO(self.model_path)
+        if self.backend == "hammer_onnx_cpu":
+            from .hammer_onnx import HammerOnnx
+            self.model = HammerOnnx(self.model_path)
+        else:
+            from ultralytics import YOLO
+            self.model = YOLO(self.model_path)
         self.get_logger().info(f"YOLO model loaded from: {self.model_path}")
 
     def _setup_subscriptions(self):
