@@ -116,3 +116,10 @@ def test_replay_without_world(fault, tmp_path):
         play(raw.replace(b'"ms":20,', b'"ms":30,', 1), Profile.read())
     with pytest.raises(ValueError):
         play(raw, replace(Profile.read(), sha256="0" * 64))
+
+
+def test_oblique_face_regression():
+    # On these views the primary threshold saw only the grazing face.
+    for seed in (71332, 71347):
+        s = run_route(seed).summary
+        assert s["verified"] and not s["false_green"]

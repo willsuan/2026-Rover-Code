@@ -90,3 +90,12 @@ A reported arrival needs three observations, an uncertainty-bounded closest poin
 See `FAULTS` in [route_trial.py](rover_replay/route_trial.py) for injectors. An isolated position jump may be rejected while navigation continues. The rest are stop or refusal cases. A persistent invalid gyro leaves rest unconfirmed. Keep all attempted seeds and report when the requested injection was never reached.
 
 The optional recording is separate from the evaluation trace. It contains the initial estimate, prior map, task, raw virtual sensors and fault schedule. [Playback](rover_replay/tape.py) requires no simulator or truth state. It runs the controller and virtual chassis from the tape and requires an identical decision journal. Use a matching Python, NumPy and OpenCV build for byte comparisons. A changed observer may intentionally diverge. A receipt indexes the outputs after all files are written.
+
+### Rehearse a matrix
+
+```sh
+python tools/rover_lab/rehearse_routes.py --seed 357620 --count 200 --fault-seeds 5 \
+    --workers 4 --output trials.json
+```
+
+This runs 200 independent synthetic approaches and injects each fault for five seeds. All attempts remain in the file, including failures to reach an injector. The script fails for missing injections, prohibited outcomes or less than 90% verified approaches. This is a regression screen for this model. The frame fallback searches additional adaptive threshold windows only when a prism result is ambiguous. It preserves the union of decoded candidates, rejects inconsistent IDs and applies the same geometry, depth and expiry gates.

@@ -122,54 +122,113 @@ def observe_prism(
             if str(exc) != "no_marker":
                 raise
             polygons, ids = _candidates(cv.convertScaleAbs(gray, alpha=3.5))
-        if len(ids) != len(polygons) or len(ids) not in (1, 2):
-            raise Rejected("multiple_markers")
-        if any(int(i) != marker_id for i in ids):
-            raise Rejected("wrong_marker")
-        centers = []
-        normals = []
-        residuals = []
-        thin = []
-        for poly in polygons:
-            try:
-                x0, y0, w, h = cv.boundingRect(poly)
-                # Estimate white level inside the candidate. Amplify only for
-                # edge fitting, retaining the original registered depth.
-                roi = gray[y0 : y0 + h, x0 : x0 + w]
-                peak = float(np.quantile(roi, 0.85))
-                fit = (
-                    cv.convertScaleAbs(gray, alpha=min(4.0, 175.0 / max(peak, 1.0)))
-                    if peak < 100
-                    else gray
-                )
-                corners, side = _refined(fit, poly)
-            except Rejected as exc:
-                if str(exc) != "undersampled":
-                    raise
-                thin.append(poly)
-                continue
-            estimate = _estimate(depth_m, camera, edge_m, corners, side)
-            try:
-                normal, rms = _normal(depth_m, camera, corners, estimate.optical_m)
-            except Rejected as exc:
-                lengths = np.linalg.norm(corners - np.roll(corners, 1, axis=0), axis=1)
-                # At grazing incidence a decoded second face can be wide in
-                # pixels yet too oblique to support a reliable plane normal.
-                if str(exc) != "plane_orientation" or min(lengths) > 0.30 * max(
-                    lengths
-                ):
-                    raise
-                thin.append(poly)
-                continue
-            normals.append(normal)
-            centers.append(
-                np.asarray(estimate.optical_m) + normal * (face_m / (2 * math.sqrt(3)))
-            )
-            residuals.append(
-                (estimate.rms_px, abs(estimate.pnp_z_m - estimate.optical_m[2]), rms)
-            )
+        try:
+            return _fit(gray, depth_m, camera, marker_id, edge_m, face_m, polygons, ids)
+        except Rejected as exc:
+            if str(exc) not in ("undersampled", "different_posts"):
+                raise
+        augmented = _complement(gray, polygons, marker_id)
+        return _fit(
+            gray,
+            depth_m,
+            camera,
+            marker_id,
+            edge_m,
+            face_m,
+            augmented,
+            [marker_id] * len(augmented),
+        )
     except (cv.error, np.linalg.LinAlgError) as exc:
         raise Rejected("vision_error") from exc
+
+
+def _complement(gray, primary, marker_id):
+    """Union across threshold windows. No original marker can disappear.
+
+    Use the widest supported shorter edge per marker to reduce contour
+    truncation. The downstream PnP, depth and adjacent-face gates still apply.
+    """
+
+    def width(poly):
+        points = poly.reshape(4, 2)
+        return float(
+            np.min(np.linalg.norm(points - np.roll(points, 1, axis=0), axis=1))
+        )
+
+    result = list(primary)
+    centers = [np.mean(p.reshape(4, 2), axis=0) for p in primary]
+    for window in (5, 21, 41):
+        try:
+            candidates, ids = _candidates(gray, window)
+        except Rejected:
+            continue
+        if len(ids) != len(candidates) or any(int(i) != marker_id for i in ids):
+            raise Rejected("wrong_marker")
+        matched = set()
+        for poly in candidates:
+            p = np.mean(poly.reshape(4, 2), axis=0)
+            nearby = [k for k, c in enumerate(centers) if np.linalg.norm(p - c) < 3.0]
+            if not nearby:
+                if len(result) >= 2:
+                    raise Rejected("multiple_markers")
+                centers.append(p)
+                result.append(poly)
+                matched.add(len(result) - 1)
+            elif len(nearby) != 1 or nearby[0] in matched:
+                raise Rejected("ambiguous_match")
+            else:
+                k = nearby[0]
+                matched.add(k)
+                if width(poly) > width(result[k]):
+                    result[k] = poly
+    return result
+
+
+def _fit(gray, depth_m, camera, marker_id, edge_m, face_m, polygons, ids):
+    if len(ids) != len(polygons) or len(ids) not in (1, 2):
+        raise Rejected("multiple_markers")
+    if any(int(i) != marker_id for i in ids):
+        raise Rejected("wrong_marker")
+    centers = []
+    normals = []
+    residuals = []
+    thin = []
+    for poly in polygons:
+        try:
+            x0, y0, w, h = cv.boundingRect(poly)
+            # Estimate white level inside the candidate. Amplify only for
+            # edge fitting, retaining the original registered depth.
+            roi = gray[y0 : y0 + h, x0 : x0 + w]
+            peak = float(np.quantile(roi, 0.85))
+            fit = (
+                cv.convertScaleAbs(gray, alpha=min(4.0, 175.0 / max(peak, 1.0)))
+                if peak < 100
+                else gray
+            )
+            corners, side = _refined(fit, poly)
+        except Rejected as exc:
+            if str(exc) != "undersampled":
+                raise
+            thin.append(poly)
+            continue
+        estimate = _estimate(depth_m, camera, edge_m, corners, side)
+        try:
+            normal, rms = _normal(depth_m, camera, corners, estimate.optical_m)
+        except Rejected as exc:
+            lengths = np.linalg.norm(corners - np.roll(corners, 1, axis=0), axis=1)
+            # At grazing incidence a decoded second face can be wide in
+            # pixels yet too oblique to support a reliable plane normal.
+            if str(exc) != "plane_orientation" or min(lengths) > 0.30 * max(lengths):
+                raise
+            thin.append(poly)
+            continue
+        normals.append(normal)
+        centers.append(
+            np.asarray(estimate.optical_m) + normal * (face_m / (2 * math.sqrt(3)))
+        )
+        residuals.append(
+            (estimate.rms_px, abs(estimate.pnp_z_m - estimate.optical_m[2]), rms)
+        )
     if not centers:
         raise Rejected("undersampled")
     if thin:

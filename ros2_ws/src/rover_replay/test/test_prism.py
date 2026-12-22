@@ -108,3 +108,25 @@ def test_nearest_margin_and_uncertainty():
     assert not in_band(replace(goal, sigma_m=0.1), base, body)
     with pytest.raises(ValueError):
         approach(replace(goal, xy=(1.0, 0.0)), base, body)
+
+
+def test_secondary_search_never_drops_a_conflict(monkeypatch):
+    import perception.post_prism as prism
+
+    original = np.array(
+        [[[10.0, 10.0], [15.0, 10.0], [15.0, 30.0], [10.0, 30.0]]], np.float32
+    )
+    wider = original.copy()
+    wider[0, [1, 2], 0] += 2
+    other = original + np.array([35.0, 0.0], np.float32)
+    frame = np.zeros((80, 80), np.uint8)
+    monkeypatch.setattr(
+        prism, "_candidates", lambda image, w: ([wider, other], np.array([1, 1]))
+    )
+    result = prism._complement(frame, [original], 1)
+    assert len(result) == 2 and np.array_equal(result[0], wider)
+    monkeypatch.setattr(prism, "_candidates", lambda image, w: ([wider], np.array([1])))
+    assert len(prism._complement(frame, [original, other], 1)) == 2
+    monkeypatch.setattr(prism, "_candidates", lambda image, w: ([wider], np.array([2])))
+    with pytest.raises(Rejected, match="wrong_marker"):
+        prism._complement(frame, [original], 1)

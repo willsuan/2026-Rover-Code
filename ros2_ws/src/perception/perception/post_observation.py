@@ -106,7 +106,7 @@ def _refine_edges(gray, corners):
     return refined
 
 
-def _candidates(gray):
+def _candidates(gray, window=13):
     aruco = cv.aruco
     dictionary = aruco.getPredefinedDictionary(aruco.DICT_4X4_50)
     normalized = cv.LUT(gray, _DECODE_LUT)
@@ -114,8 +114,8 @@ def _candidates(gray):
         parameters = aruco.DetectorParameters()
         # One threshold window selected on the 720p stationary practice set.
         # Still scan the full image, including any conflicting second ID.
-        parameters.adaptiveThreshWinSizeMin = 13
-        parameters.adaptiveThreshWinSizeMax = 13
+        parameters.adaptiveThreshWinSizeMin = window
+        parameters.adaptiveThreshWinSizeMax = window
         corners, ids, _ = aruco.ArucoDetector(dictionary, parameters).detectMarkers(normalized)
     else:
         corners, ids, _ = aruco.detectMarkers(normalized, dictionary)
