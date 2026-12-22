@@ -1,4 +1,5 @@
-"""Explicit CPU adapter for the team's pinned, single-class hammer export.
+"""
+Explicit CPU adapter for the team's pinned, single-class hammer export.
 
 One fixed 640-pixel square input. Validate the model bytes, channel order,
 letterbox and output contract. No automatic fallback or downloads.

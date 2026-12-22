@@ -1,4 +1,5 @@
-"""Local-only ROS adapter for one stationary practice marker.
+"""
+Local-only ROS adapter for one stationary practice marker.
 
 An observation describes a point in the left optical frame. No navigation
 goals, velocity commands or transforms are published by this node.

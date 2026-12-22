@@ -1,7 +1,7 @@
 """
-perception_test.launch.py
+Run the perception test with a camera.
 
-use (webcam):
+Use (webcam):
   ros2 launch perception perception_test.launch.py \
     model_path:=/abs/path/to/model.onnx \
     use_webcam:=true   # uses usb_cam, publishes /image_raw + /camera_info

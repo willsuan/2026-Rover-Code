@@ -1,4 +1,5 @@
-"""Estimate the center of a known equilateral three-face practice post.
+"""
+Estimate the center of a known equilateral three-face practice post.
 
 The horizontal rig and equal faces are explicit fixture assumptions. Independent
 depth and square-size checks apply to every decoded candidate. The original
@@ -92,7 +93,7 @@ def _thin_face(poly, center, normal, camera, depth, edge_m, face_m):
         u, v = np.rint(corners.mean(axis=0)).astype(int)
         if not (1 <= u < camera.width - 1 and 1 <= v < camera.height - 1):
             continue
-        patch = depth[v - 1 : v + 2, u - 1 : u + 2]
+        patch = depth[v-1:v+2, u-1:u+2]
         if np.isfinite(patch).all() and np.max(np.abs(patch - face[2])) < 0.045:
             return float(np.sqrt(np.mean(residuals**2)))
     raise Rejected("different_posts")
@@ -143,7 +144,8 @@ def observe_prism(
 
 
 def _complement(gray, primary, marker_id):
-    """Union across threshold windows. No original marker can disappear.
+    """
+    Union across threshold windows. No original marker can disappear.
 
     Use the widest supported shorter edge per marker to reduce contour
     truncation. The downstream PnP, depth and adjacent-face gates still apply.
@@ -198,7 +200,7 @@ def _fit(gray, depth_m, camera, marker_id, edge_m, face_m, polygons, ids):
             x0, y0, w, h = cv.boundingRect(poly)
             # Estimate white level inside the candidate. Amplify only for
             # edge fitting, retaining the original registered depth.
-            roi = gray[y0 : y0 + h, x0 : x0 + w]
+            roi = gray[y0:y0+h, x0:x0+w]
             peak = float(np.quantile(roi, 0.85))
             fit = (
                 cv.convertScaleAbs(gray, alpha=min(4.0, 175.0 / max(peak, 1.0)))

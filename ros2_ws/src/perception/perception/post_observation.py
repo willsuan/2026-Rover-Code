@@ -1,4 +1,5 @@
-"""Estimate the center of a single post marker in a rectified optical frame.
+"""
+Estimate the center of a single post marker in a rectified optical frame.
 
 This module has no ROS dependencies. It handles already paired sensor data.
 Depth is registered *axial Z* in metres. The output carries no orientation.
@@ -67,7 +68,8 @@ def _cross(a, b):
 
 
 def _refine_edges(gray, corners):
-    """Fit four lines to the white-to-black transitions around the marker.
+    """
+    Fit four lines to the white-to-black transitions around the marker.
 
     At small pixel sizes, a subpixel corner can drift toward the interior.
     Sample along each edge away from the corners. Intersect adjacent fits to
@@ -166,7 +168,8 @@ def _center_depth(depth, uv, side):
 
 
 def observe_post(gray, depth_m, camera, marker_id, edge_m):
-    """Localize one known black marker square and cross-check its scale.
+    """
+    Localize one known black marker square and cross-check its scale.
 
     Use the measured corner-to-corner side length, excluding the white border.
     The single-target restriction is intentional for the stationary fixture.
