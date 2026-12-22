@@ -40,7 +40,7 @@ Real recordings return only `OBSERVED` or `REFUSED`. `OBSERVED` establishes a ca
 
 ## Screening assumptions
 
-* All checks are provisional. Require exactly one decoded ID. Refuse small tags below 12 px, invalid projection, corner RMS over 2 px or nonpositive depth. Cross-check axial patch median with PnP within 8 cm. At least 80% of the patch must be finite and positive, with MAD at most 25 mm and p90 minus p10 at most 100 mm.
+* All checks are provisional. Require exactly one decoded ID. Refuse small tags below 12 px, invalid projection, corner RMS over 2 px or nonpositive depth. Require PnP and median depth to agree within both 8 cm and 2% of the measured axial depth. At least 80% of the patch must be finite and positive, with MAD at most 25 mm and p90 minus p10 at most 100 mm.
 * Reject pair skew over 10 ms, combined clock uncertainty over 2 ms and source age including uncertainty at or above 200 ms. Each stamp must advance independently. A reversed decision clock blocks the rest of that run.
 * In the generated fixture only, transform the point into the body frame. Take the horizontal distance to the rectangular footprint. Keep the whole assumed error interval inside the practice band. Require measured-rest and coverage witnesses younger than 100 ms, bounded motion and three still-fresh positions within 4 cm of one another. The fixture assumes a static transform and a synthetic witness at each frame.
 * This point gap cannot establish actual minimum clearance to the entire post. A field decision additionally needs measured shape envelopes, uncertainty, independent state and clearance verification, contact constraints, stop evidence and separate approval.
@@ -51,9 +51,26 @@ The benchmark times one full-frame call including detection, corner refinement, 
 
 Choose a fresh seed after selecting parameters. Compare identical scenes and CPU settings, include cold and steady runs separately and record all negative proposals. Re-run with the actual camera and consumer under competing onboard load before drawing operational conclusions.
 
+## Shadow and scale checks
+
+The detector applies a fixed power of 0.45 to normalized image intensities with one lookup table. Corner refinement and geometric checks still use the original pixels. The absolute range check now has a fractional ceiling too. A fixed 8 cm tolerance alone allowed a 4% focal shift to pass at short range.
+
+In a 48-setup synthetic comparison, both observers saw five positive and six negative conditions at every setup. The nuisance variables included oblique boards, a cast shadow, a simulated pitch change, stereo quantization and a hidden focal shift. The development set used different poses. All 528 images were scored, including a target that moved out of the field of view. These are artificial conditions. A real calibration error can affect depth and PnP together.
+
+| 1280 × 720 comparison | Previous edge fit | With lighting and relative scale |
+| --- | ---: | ---: |
+| Within 10 cm overall, OpenCV 4.11 | 192/240 | 232/240 |
+| Shadow views | 1/48 | 42/48 |
+| Oblique views | 48/48 | 47/48 |
+| Incorrectly accepted negatives | 16/288 | 0/288 |
+| Within 10 cm overall, OpenCV 5.0 | 191/240 | 230/240 |
+| Incorrectly accepted negatives, OpenCV 5.0 | 16/288 | 0/288 |
+
+For the separate procedural benchmark, `--seed 974441 --count 400` yielded 1,187/1,200 positives within 10 cm for both versions on OpenCV 4.11. Four cases improved and four regressed. Neither version accepted any of 1,600 negatives. A failed decode and a geometry refusal are both unusable. Keep the rejection reasons separate when porting to a different camera or library.
+
 ## Why the observer fits edges
 
-The initial observer used the default threshold sweep and subpixel corners. The new observer uses one 13 px threshold window over the full practice image, samples twelve profiles per edge, fits lines to the dark transitions and intersects adjacent edges. Weak profiles or a correction of two pixels or more fall back to subpixel corners. The 8 cm depth-consistency limit stays fixed. The legacy OpenCV API uses its default detector settings.
+The initial observer used the default threshold sweep and subpixel corners. The new observer uses one 13 px threshold window over the full practice image, samples twelve profiles per edge, fits lines to the dark transitions and intersects adjacent edges. Weak profiles or a correction of two pixels or more fall back to subpixel corners. Both arms of this first comparison used an 8 cm depth-consistency limit. The legacy OpenCV API uses its default detector settings.
 
 A paired test used seed 310733 and 400 positives per family. Each of eight negative groups had 200 trials. Both observers saw the same generated frames in random order, after eight warm-ups each. This run used Python 3.11, OpenCV 4.11 and NumPy 1.26 on an ARM Mac. The requested OpenCV thread count was 1. The backend reported 10.
 
@@ -67,4 +84,4 @@ A paired test used seed 310733 and 400 positives per family. Each of eight negat
 | p95 final 3D error, same accepted positives | 3.55 mm | 3.22 mm |
 | Observer p50 / p95 / p99 | 5.07 / 6.77 / 8.16 ms | 1.79 / 2.68 / 3.44 ms |
 
-There were 58 recovered positives and one new miss (far case 313319). Among all accepted positives, p95 3D error went from 3.57 mm to 3.67 mm as more difficult cases were admitted. The simulated depth is close to ideal. Rerun the current version with `--seed 310733 --count 400`. These examples are now regressions. Use independent setups for subsequent promotion decisions, especially under exposure changes, different print scales, multiple visible IDs, lens changes, motion blur and missing depth.
+There were 58 recovered positives and one new miss (far case 313319). Among all accepted positives, p95 3D error went from 3.57 mm to 3.67 mm as more difficult cases were admitted. The simulated depth is close to ideal. Rerun the same scenes with `--seed 310733 --count 400`. These examples are now regressions. Use independent setups for subsequent promotion decisions, especially under exposure changes, different print scales, multiple visible IDs, lens changes, motion blur and missing depth.

@@ -49,9 +49,33 @@ class ObservationTests(unittest.TestCase):
             self.assertLess(np.linalg.norm(candidate.optical_m - truth), 0.10)
 
     def test_small_marker_cannot_hide_quarter_metre_depth_offset(self):
-        gray, depth, _ = case('far_bad_depth', 312437)
-        with self.assertRaisesRegex(Rejected, 'range_disagreement'):
+        # Both builds decode these four clean far views. Ensure the extra
+        # quarter metre is rejected specifically by the range cross-check.
+        for key in (312274, 314969, 311405, 314837):
+            gray, depth, _ = case('far', key)
             observe_post(gray, depth, CAMERA, 1, 0.15)
+            with self.assertRaisesRegex(Rejected, '^range_disagreement$'):
+                observe_post(gray, depth + 0.25, CAMERA, 1, 0.15)
+
+        # A borderline sample is decodable on OpenCV 4.11 but can be
+        # undecodable on 5.0. It must never produce an accepted observation.
+        gray, depth, _ = case('far_bad_depth', 312437)
+        with self.assertRaisesRegex(Rejected, '^(range_disagreement|no_marker)$'):
+            observe_post(gray, depth, CAMERA, 1, 0.15)
+
+    def test_near_scale_error_below_absolute_limit(self):
+        for scale in (0.96, 1.04):
+            with self.subTest(scale=scale), self.assertRaisesRegex(Rejected, 'range_disagreement'):
+                observe_post(self.gray, self.z * scale, self.camera, 1, 0.15)
+
+    def test_partial_shadow_and_unmodified_input(self):
+        v, u = np.indices(self.gray.shape)
+        shade = 0.39 + 0.61 * np.clip(0.5 + ((u-320) + 0.42*(v-240))/4., 0, 1)
+        image = ((23 + self.gray * 0.81) * shade).astype(np.uint8)
+        before = image.copy()
+        point = observe_post(image, self.z, self.camera, 1, 0.15).optical_m
+        self.assertLess(np.linalg.norm(np.array(point) - [0, 0, 1.3125]), 0.005)
+        self.assertTrue(np.array_equal(before, image))
 
     def test_depth_quality(self):
         for bad in (0, -1, np.nan, np.inf):

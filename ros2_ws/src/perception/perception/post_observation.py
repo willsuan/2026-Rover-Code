@@ -57,6 +57,9 @@ class Observation:
 _FRACTIONS = np.linspace(-0.32, 0.32, 12, dtype=np.float32)
 _OFFSETS = np.linspace(-2.5, 2.5, 15, dtype=np.float32)
 _CENTERS = (_OFFSETS[1:] + _OFFSETS[:-1]) * 0.5
+# Lift dark cells during decoding. Fit boundaries on the original pixels so the
+# photometric transform does not shift the location of subpixel transitions.
+_DECODE_LUT = np.rint((np.arange(256) / 255) ** 0.45 * 255).astype(np.uint8)
 
 
 def _cross(a, b):
@@ -106,15 +109,16 @@ def _refine_edges(gray, corners):
 def _marker(gray, marker_id):
     aruco = cv.aruco
     dictionary = aruco.getPredefinedDictionary(aruco.DICT_4X4_50)
+    normalized = cv.LUT(gray, _DECODE_LUT)
     if hasattr(aruco, 'ArucoDetector'):
         parameters = aruco.DetectorParameters()
         # One threshold window selected on the 720p stationary practice set.
         # Still scan the full image, including any conflicting second ID.
         parameters.adaptiveThreshWinSizeMin = 13
         parameters.adaptiveThreshWinSizeMax = 13
-        corners, ids, _ = aruco.ArucoDetector(dictionary, parameters).detectMarkers(gray)
+        corners, ids, _ = aruco.ArucoDetector(dictionary, parameters).detectMarkers(normalized)
     else:
-        corners, ids, _ = aruco.detectMarkers(gray, dictionary)
+        corners, ids, _ = aruco.detectMarkers(normalized, dictionary)
     if ids is None:
         raise Rejected('no_marker')
     if np.size(ids) != 1 or len(corners) != 1:
@@ -192,7 +196,8 @@ def observe_post(gray, depth_m, camera, marker_id, edge_m):
         raise Rejected('invalid_center')
     z, fraction, mad = _center_depth(depth_m, uv, side)
     pnp_z = float(pos[2, 0])
-    if abs(z - pnp_z) > 0.08:
+    # A fixed 8 cm limit alone can hide a large fractional scale error nearby.
+    if abs(z - pnp_z) > min(0.08, 0.02 * z):
         raise Rejected('range_disagreement')
     x = (float(uv[0]) - camera.cx) * z / camera.fx
     y = (float(uv[1]) - camera.cy) * z / camera.fy
