@@ -228,3 +228,14 @@ python tools/rover_lab/writer_budget.py trial --output writer.json
 The measured workload checks independent grants. This additional analysis asks a different question. If the same dispatches formed a continuous stream for a single already authorized task, could they keep a device updated? Treat the observed start as issue and completion plus an assumed 0, 2, 5 or 10 ms of ordered delay as arrival. Assume every other prerequisite remains valid to isolate host timing. Start with a fresh virtual grant. A successful update must arrive before both its own expiry and the previous writer deadline. The model cannot reset that deadline with a late sample.
 
 Report the elapsed time from each start to the **next** arrival in nanoseconds and also compare integer milliseconds on the same local clock. The latter can expire up to one millisecond sooner. The checker compares the first analytical rejection with `VirtualSink`, then challenges the latch with another sample. The remaining gap count describes timing opportunities only. The model never re-arms. The first and last partial periods are reported separately. An ongoing stream would still need fresh permission, sensor coverage, a qualified time mapping and an independent physical inhibit. Changing the timeout to fit the host trace would change the stopping assumptions.
+
+### Compare periodic writers simultaneously
+
+```sh
+python tools/rover_lab/paired_timing.py matched --seconds 3600 --models MODELS/edge-center --guard MODELS/surface-net --backend native
+python tools/rover_lab/paired_timing.py matched --verify --ring
+```
+
+Three isolated model workers share one local monotonic start time with four background processes. Two use 20 ms releases with different wait strategies. A third uses the staged wait and a 10 ms period. All run the same synthetic lease and plant operation. The physical controller frequency is unchanged. The all-process comparison adds the cost of the extra workers and their shared wakeups. It estimates relative timing under that contention. It cannot predict a new host in isolation.
+
+Check missed periods at each worker's own deadline separately from modeled 40 ms expiry. The comparison groups the latter by nonoverlapping ten-second windows at the next arrival, including the final partial window. A shared event window does not prove a common cause. See the per-arm traces and source checksums in the folder. `--ring` requires the retained circular preview. Omit the flag for a trace-only copy.
