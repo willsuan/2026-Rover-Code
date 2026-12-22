@@ -27,7 +27,10 @@ def window(end, height, action):
 
 def test_use_only_stable_retained_samples():
     raw = window(500, 0.102, "retain") + window(12000, 0.095, "travel")
-    assert correction(raw, 500, 12000) == pytest.approx(0.006)
+    assert correction(raw, 500, 12000) == pytest.approx(0.004)
+    assert correction(raw, 500, 12000, profile="seat-1") == pytest.approx(0.006)
+    with pytest.raises(ValueError, match="seat_profile"):
+        correction(raw, 500, 12000, profile="other")
     assert (
         correction(
             window(500, 0.102, "retain") + window(12000, 0.102, "travel"), 500, 12000
@@ -38,7 +41,7 @@ def test_use_only_stable_retained_samples():
         correction(
             window(500, 0.102, "retain") + window(12000, 0.0931, "travel"), 500, 12000
         )
-        == 0.0075
+        == 0.0055
     )
     for bad in (
         raw[:-1],
@@ -72,6 +75,7 @@ def test_no_change_to_tracking_limit_or_drive():
     a, b = trial(85520, adapt=False), trial(85520)
     assert a["reason"] == "tracking" and a["tracking_rad"] > 0.012
     assert not a["verified"]
-    assert b["verified"] and 0.004 < b["seat_m"] <= 0.0075
+    assert b["verified"] and 0.004 < b["seat_m"] <= 0.0055
+    assert 0 < b["peak_deck_n"] < a["peak_deck_n"]
     assert b["tracking_rad"] < 0.012 and b["settled"]
     assert a["route"] == b["route"] and a["samples_sha256"] == b["samples_sha256"]

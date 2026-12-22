@@ -5,7 +5,7 @@ import statistics
 from ..records import finite, natural
 
 
-def correction(frames, start, end):
+def correction(frames, start, end, *, profile="seat-2"):
     """Compare observed clearance at the same commanded arm configuration.
 
     The two windows bracket the stationary arm hold on a level deck.
@@ -49,6 +49,10 @@ def correction(frames, start, end):
     delta = before - after
     if not -0.002 <= delta <= 0.009:
         raise ValueError("seat_offset")
-    # Leave the last millimetre for model compliance. Custody still demands
-    # support, stability and unloading at the destination before opening.
-    return max(0.0, min(0.0075, delta - 0.001))
+    if profile == "seat-1":  # Legacy replay of the initial compliance experiment.
+        return max(0.0, min(0.0075, delta - 0.001))
+    if profile != "seat-2":
+        raise ValueError("seat_profile")
+    # Leave room for slight tilt in the compliant jaws. This residual
+    # must be checked against the modeled deck reaction and tracking limits.
+    return max(0.0, min(0.0055, delta - 0.003))

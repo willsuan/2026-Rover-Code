@@ -307,6 +307,8 @@ def trial(
         elapsed_ms=record["elapsed_ms"],
         tracking_rad=record["tracking_rad"],
         seat_m=record["seat_m"],
+        peak_deck_n=record["peak_deck_n"],
+        seating_profile=record["seating_profile"],
         adapt=adapt,
         transfer_sha256=digest(canonical(record)),
         samples_sha256=digest(canonical(carrier.log)),

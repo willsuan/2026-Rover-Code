@@ -161,10 +161,28 @@ def check(summary, record, samples, raw, profile):
     from .manip.seat import correction
 
     require(type(summary.get("adapt", False)) is bool, "seat profile")
+    version = record.get("seating_profile", "seat-1")
+    require(
+        version in ("seat-1", "seat-2")
+        and version == summary.get("seating_profile", "seat-1"),
+        "seating version",
+    )
+    if version == "seat-2":
+        series = record["deck_samples_n"]
+        require(
+            isinstance(series, list)
+            and all(finite(v) and v >= 0 for v in series)
+            and max(series, default=None)
+            == record["peak_deck_n"]
+            == summary["peak_deck_n"],
+            "seating force",
+        )
+        if transfer.phase == "verified":
+            require(len(series) >= 50 and max(series) > 0, "missing support trace")
     adjusted = 0.0
     if route and route["verified"] and loss is None and summary.get("adapt", False):
         try:
-            adjusted = correction(record["inputs"], start, end)
+            adjusted = correction(record["inputs"], start, end, profile=version)
         except ValueError as e:
             require(
                 transfer.reason == str(e) and record["elapsed_ms"] == end,

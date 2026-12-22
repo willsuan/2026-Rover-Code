@@ -49,6 +49,8 @@ def test_replay_loaded_drive_and_release(trip):
         "provenance",
         "early_release",
         "seat",
+        "force",
+        "version",
     ],
 )
 def test_independent_cross_checks(trip, bad):
@@ -66,6 +68,10 @@ def test_independent_cross_checks(trip, bad):
     elif bad == "impersonation":
         s["seed"] += 11
         r["seed"] = s["seed"]
+    elif bad == "force":
+        r["deck_samples_n"][0] = s["peak_deck_n"] + 1.0
+    elif bad == "version":
+        s["seating_profile"] = r["seating_profile"] = "seat-1"
     elif bad == "seat":
         s["seat_m"] = r["seat_m"] = 0.0
     elif bad == "provenance":

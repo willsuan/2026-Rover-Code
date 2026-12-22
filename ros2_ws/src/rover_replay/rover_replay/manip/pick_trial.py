@@ -320,6 +320,8 @@ def transfer(
             injected = True
         move(3, CLOSED, "travel")
         move(3, CLOSED, "travel", duration=0.18, final="arrive")
+        if carrier:
+            sim.deck_samples = []
         move(4, CLOSED, "lowering")
         move(4, CLOSED, "lowering", duration=0.22, final="lower")
         if fault == "stuck":
@@ -395,6 +397,13 @@ def transfer(
         ledger_sha256=digest(canonical(receipt)),
         **(dict(inputs=tape, ledger=receipt, trace=trace) if detail else {}),
     )
+    if carrier:
+        samples_n = sim.deck_samples or []
+        summary.update(
+            seating_profile="seat-2",
+            peak_deck_n=max(samples_n, default=None),
+            deck_samples_n=samples_n,
+        )
     if detail:
         samples = settle(sim, target)
         summary.update(

@@ -262,6 +262,7 @@ class Gripper:
         self.non_target_contact = False
         self.max_drift = 0.0
         self.highest = 0.0
+        self.deck_samples = None
 
     @property
     def ms(self):
@@ -293,6 +294,17 @@ class Gripper:
             float(abs(d.actuator_force[5])),
             float(abs(d.actuator_force[6])),
         )
+        if self.deck_samples is not None:
+            # Evaluator only. Do not feed the simulated deck force to the arm.
+            normal = 0.0
+            for i, contact in enumerate(d.contact):
+                a, b = contact.geom1, contact.geom2
+                if (a == self.table and b in self.parts) or (
+                    b == self.table and a in self.parts
+                ):
+                    self.mj.mj_contactForce(self.model, d, i, self.f)
+                    normal += max(0.0, float(self.f[0]))
+            self.deck_samples.append(normal)
         if self.obstacles:
             for contact in d.contact:
                 a, b = contact.geom1, contact.geom2

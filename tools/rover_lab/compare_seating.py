@@ -27,8 +27,12 @@ def summary(rows):
     def score(key):
         data = [r[key] for r in rows]
         success = [t for t in data if t["verified"]]
+        peaks = [t["peak_deck_n"] for t in data if t["peak_deck_n"] is not None]
         return dict(
             verified=len(success),
+            descents=len(peaks),
+            deck_p95_n=float(np.percentile(peaks, 95)) if peaks else None,
+            peak_deck_n=max(peaks, default=None),
             unsafe=sum(t["unsafe"] for t in data),
             tracking_holds=sum(t["reason"] == "tracking" for t in data),
             placement_p95_m=float(
