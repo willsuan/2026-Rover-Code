@@ -16,3 +16,18 @@ if(BUILD_TESTING)
   add_test(NAME lease_parity COMMAND ${Python3_EXECUTABLE}
            ${CMAKE_CURRENT_SOURCE_DIR}/parity.py $<TARGET_FILE:lease_check>)
 endif()
+
+set(ROVER_V2_ROOT "" CACHE PATH "Optional separate v2 rover_control source tree")
+if(ROVER_V2_ROOT)
+  add_executable(legacy_trace legacy.cpp
+    "${ROVER_V2_ROOT}/src/command_client.cpp"
+    "${ROVER_V2_ROOT}/src/controller.cpp"
+    "${ROVER_V2_ROOT}/src/protocol.cpp"
+    "${ROVER_V2_ROOT}/src/safety.cpp"
+    "${ROVER_V2_ROOT}/src/shaping.cpp")
+  target_link_libraries(legacy_trace PRIVATE lease_v3)
+  target_include_directories(legacy_trace PRIVATE "${ROVER_V2_ROOT}/include")
+  if(BUILD_TESTING)
+    add_test(NAME legacy_trace COMMAND legacy_trace)
+  endif()
+endif()

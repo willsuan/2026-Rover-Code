@@ -196,3 +196,17 @@ Use the generated `site.json` as the schema example. Each run binds one epoch, p
 The report includes original digests, cardinal previews, a detail frame, calibration, position uncertainty and visible missing fields. Incomplete visits remain readable and the CLI returns 2. The optional panorama assumes level rectified frames at a shared optical center and independently checked headings. The focus and exposure screens are illustrative. Card scale applies only at the card plane.
 
 Publication uses immutable local files and a final manifest. Retry the same import after interruption. Partial assets and claims can remain but do not count as a committed visit. The store must support hard links and fsync. Keep the whole archive and compare the separately retained manifest digests on restore. File hashes detect changed contents. They cannot authenticate a sensor or operator.
+
+## Serial budget and loss rehearsal
+
+```sh
+python -m rover_replay link --output links.json
+python -m rover_replay link --fault host_stall
+python tools/rover_lab/link_bench.py --output link-matrix.json
+```
+
+The profile names stand for synthetic serial rates only. The handoff separately lists the three radio review intervals 902–910, 911–919 and 920–928 MHz. Each remains unverified. Record the exact modem model and regulatory variant, permitted configuration, measured goodput, turnaround, interference and coverage separately for each. A serial simulation cannot establish any of those properties.
+
+Each exercise shares one nonpreemptive 8N1 byte budget between 44-byte v3 intent and a separate illustrative 23-byte status load. A latest-only policy reserves the next command slot and dispatches fragments only in the remaining time. Four bytes of header are charged per diagnostic fragment. A queued 720-byte picture every 150 ms intentionally overloads the profiles. FIFO can delay commands, while the reserved queue can discard every oversized picture. The limited profiles instead request 384, 64 and 0 bytes. These are abstract records, with no implication that the payload is a usable image. A missing status or picture is a visible failure for any skill relying on it.
+
+The aligned variant uses the known 20 ms virtual decision phase and a conservative one-way delay bound. A real clock map, propagation ceiling, confirmation and measured jitter must replace these assumptions. The gate never renews an expired grant. The downstream sink expires independently during a simulated host stall. The benchmark keeps timing failures, rejected packets and the unaligned comparison. See `tools/lease_v3` for the separate v2 worktree exercise.

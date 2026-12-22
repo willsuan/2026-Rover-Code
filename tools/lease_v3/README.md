@@ -45,3 +45,16 @@ ctest --test-dir /tmp/rover-lease --output-on-failure
 ```
 
 CTest exercises native boundaries and 25,000 Python/native comparisons. The microbenchmark includes encoding, checksum, decoding and the window calculation. The C++ header covers only these operations. Peer negotiation, task logic and device expiry are tested separately in the Python package.
+
+## Optional legacy trace
+
+The team v2 implementation lives on a separate history. Point CMake at the `rover_control` directory from the local receiver-expiry branch, revision `706ab9f`. This compiles the original command client, protocol, status and controller implementation into an offline test executable. It has no transport adapters.
+
+```sh
+cmake -S tools/lease_v3 -B build/link -DROVER_V2_ROOT=/absolute/path/to/rover_control
+cmake --build build/link --parallel
+ctest --test-dir build/link --output-on-failure
+build/link/legacy_trace
+```
+
+The exercise splits client packets and telemetry into chunks from 1 to 64 bytes. It checks normalized values, mode changes, heartbeat-only expiry, fresh-mode requirements and release behavior. The final diagnostic delays the whole input before the receiver sees it. v2 has no sender timestamp. Clearing old receiver state cannot establish when a newly arrived request was created. Compare this with v3's explicit generation time. Never substitute v2 normalized fields for v3 SI-scaled fields. A successful core test does not validate the team's actual radio, GUI, ROS graph or physical outputs.

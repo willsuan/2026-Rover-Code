@@ -125,6 +125,12 @@ def main(argv=None):
     from .site.cli import configure, run as site
 
     configure(cmd)
+    link = cmd.add_parser("link", help="compare offline serial budgets and expiry")
+    link.add_argument("--seed", type=int, default=813)
+    link.add_argument("--fault", default="none")
+    link.add_argument(
+        "--output", type=Path, help="save detailed observations and evaluation"
+    )
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
@@ -209,6 +215,22 @@ def main(argv=None):
             return 0
         if args.action == "site":
             return site(args)
+        if args.action == "link":
+            from .link import compare as link_trial
+
+            result = link_trial(args.seed, args.fault, detail=bool(args.output))
+            if args.output:
+                seal(args.output, canonical(result) + b"\n")
+            print(
+                canonical(
+                    {
+                        k: v
+                        for k, v in result.items()
+                        if k not in ("inputs", "ledger", "trace")
+                    }
+                ).decode()
+            )
+            return 0
         if args.action == "route":
             from .route_trial import run_route
             from .tape import Tape, export_route
