@@ -137,3 +137,36 @@ def test_mapping_does_not_mask_a_new_veto(fault):
     s = run_route(211, fault, layout="ridge", mapping=True).summary
     assert s["trigger_ms"] is not None and not s["verified"]
     assert s["hold_ms"] is not None and not s["resume_ticks"] and not s["blind_ticks"]
+
+
+def test_detour_weight_preserves_the_blocked_set():
+    p, m = fixture()
+    layer = m.consume(0, scan(0, 2.0), p)
+    low = layer.weights(1.0, 1.85, 0.0)
+    high = layer.weights(1.0, 1.85, 10.0)
+    assert np.array_equal(np.isinf(low), np.isinf(high))
+    assert np.all(low <= high) and np.any(low < high)
+    for bad in (-1.0, float("inf"), 51.0):
+        with pytest.raises(ValueError):
+            layer.weights(1.0, 1.85, bad)
+
+
+def test_replanning_cannot_extend_a_grant_or_replace_the_prior():
+    from rover_replay.navigation import Navigator, fixture_graph
+
+    p, m = fixture()
+    nav = Navigator(m.prior)
+    nav.start(0, "g", p, (7.5, 4.0), fixture_graph(), timeout_ms=200)
+    changed = m.consume(0, scan(0, 2.0), p)
+    assert nav.revise(120, p, changed, reserve_weight=10.0)
+    assert nav.goal == "g"
+    assert nav.update(200, p, fixture_graph(), "ok").state == "deadline"
+    with pytest.raises(ValueError, match="no_active_plan"):
+        nav.revise(220, p, m.prior)
+    nav = Navigator(m.prior)
+    nav.start(0, "b", p, (7.5, 4.0), fixture_graph())
+    removed = Terrain(
+        m.prior.elevation, np.zeros_like(m.prior.exclusions), 0.1, (0.0, 0.0), 0.85
+    )
+    with pytest.raises(ValueError, match="changed_prior"):
+        nav.revise(10, p, removed)

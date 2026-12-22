@@ -12,13 +12,15 @@ from rover_replay.records import canonical, natural, seal
 
 
 def one(job):
-    seed, layout, fault = job
+    seed, layout, fault, weight = job
     cv.setNumThreads(1)
     row = dict(seed=seed, layout=layout, fault=fault)
     for enabled in (True, False) if seed % 2 else (False, True):
         if fault != "none" and not enabled:
             continue
-        trial = run_route(seed, fault, layout=layout, mapping=enabled)
+        trial = run_route(
+            seed, fault, layout=layout, mapping=enabled, detour_weight=weight
+        )
         row["mapping" if enabled else "prior"] = trial.summary
     return row
 
@@ -100,6 +102,7 @@ def main():
     p.add_argument("--count", type=int, default=15)
     p.add_argument("--fault-seeds", type=int, default=2)
     p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--detour-weight", type=float, default=10.0)
     a = p.parse_args()
     natural(a.seed, 1, 2**31 - 2000)
     natural(a.count, 1, 1000)
@@ -108,6 +111,7 @@ def main():
     jobs = [
         (a.seed + i, layout, "none") for i in range(a.count) for layout in HAZARDS
     ] + [(a.seed + i, "ridge", f) for i in range(a.fault_seeds) for f in FAULTS[1:]]
+    jobs = [(*j, a.detour_weight) for j in jobs]
     results = []
     with ProcessPoolExecutor(max_workers=a.workers) as pool:
         for row in pool.map(one, jobs):
@@ -115,6 +119,7 @@ def main():
             if len(results) % 35 == 0:
                 print(len(results), flush=True)
     report = summary(results)
+    report["detour_weight"] = a.detour_weight
     seal(a.output, canonical(dict(**report, rows=results)) + b"\n")
     print(canonical({k: v for k, v in report.items() if k != "by_layout"}).decode())
     if report["prohibited"] or report["faults_not_reached"]:

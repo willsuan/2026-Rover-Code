@@ -98,9 +98,12 @@ class Terrain:
             1
         ] + i * self.resolution
 
-    def weights(self, slope_weight: float, margin_m: float) -> np.ndarray:
+    def weights(
+        self, slope_weight: float, margin_m: float, reserve_weight: float = 0.0
+    ) -> np.ndarray:
         if (
-            not finite(slope_weight, margin_m)
+            not finite(slope_weight, margin_m, reserve_weight)
+            or not 0 <= reserve_weight <= 50
             or not 0 <= slope_weight <= 50
             or margin_m < 0
         ):
@@ -108,6 +111,13 @@ class Terrain:
         weight = 1 + slope_weight * (self.slope / 10.0) ** 2
         if margin_m > 0:
             weight += 3 * np.maximum(0.0, 1 - self.clearance / margin_m) ** 2
+        if reserve_weight:
+            # Separate the blocked set from a soft buffer for later scan
+            # returns, corner cutting and small map corrections.
+            reserve = self.inflation_m + 0.45
+            weight += (
+                reserve_weight * np.maximum(0.0, (reserve - self.clearance) / 0.4) ** 2
+            )
         weight[self.blocked] = np.inf
         return weight
 
@@ -119,13 +129,14 @@ class Terrain:
         slope_weight: float = 1.0,
         margin_m: float = 0.0,
         backend: str = "auto",
+        reserve_weight: float = 0.0,
     ) -> Plan:
         if backend not in ("auto", "python", "native"):
             raise ValueError("unknown solver")
         root, target = self.cell(start), self.cell(goal)
         if self.blocked[root] or self.blocked[target]:
             raise ValueError("blocked_endpoint")
-        costs = self.weights(slope_weight, margin_m)
+        costs = self.weights(slope_weight, margin_m, reserve_weight)
         if root == target:
             length = math.dist(start, goal)
             return Plan(

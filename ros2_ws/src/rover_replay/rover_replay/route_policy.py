@@ -56,6 +56,7 @@ class RoutePolicy:
         *,
         slope_weight: float = 1.0,
         mapping: bool = False,
+        detour_weight: float = 10.0,
     ):
         run = journal.run
         self.journal = journal
@@ -69,6 +70,9 @@ class RoutePolicy:
         self.nav = Navigator(grid)
         if type(mapping) is not bool:
             raise ValueError("map_mode")
+        if not finite(detour_weight) or not 0 <= detour_weight <= 50:
+            raise ValueError("detour_weight")
+        self.detour_weight = detour_weight
         self.scan_map = None
         self.revisions = []
         if mapping:
@@ -220,7 +224,10 @@ class RoutePolicy:
                 pose = self.odom.map_odom.compose(self.odom.at(stamp))
                 terrain = self.scan_map.consume(ms, data.scan, pose)
                 if terrain is not None and self.nav.revise(
-                    ms, self.odom.global_pose, terrain
+                    ms,
+                    self.odom.global_pose,
+                    terrain,
+                    reserve_weight=self.detour_weight,
                 ):
                     summary = self.scan_map.summary(ms)
                     path = self.nav.plan

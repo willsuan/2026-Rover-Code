@@ -247,3 +247,5 @@ python tools/rover_lab/map_routes.py detours.json --seed 492217 --count 25 --fau
 ```
 
 For each independent scene, pair the original prior with the measured overlay in seven layouts, then run a separate fault matrix on the ridge route with mapping. The four detour layouts test the controller's response to unsurveyed obstacles. Success is never required on an impassable layout. A green decision at the wall or occupied endpoint counts as a failure. Resample complete scenes for the paired change, retaining the dependence among layouts. Review individual holds, missed fault triggers and prohibited events separately.
+
+The `--detour-weight` setting adds a soft clearance cost only to replacements. Compare against weight zero using identical seeds. Keep impassable cases in both sweeps. Compare distance and time only on paired completions, and list losses and gains on the full set. A shorter stopped route does not represent a faster delivery.

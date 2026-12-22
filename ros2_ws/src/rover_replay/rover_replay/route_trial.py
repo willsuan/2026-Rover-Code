@@ -281,6 +281,7 @@ def run_route(
     load_fixture=None,
     mapping=False,
     layout="none",
+    detour_weight=10.0,
 ) -> Result:
     if fault not in FAULTS:
         raise ValueError("unknown fault")
@@ -301,6 +302,7 @@ def run_route(
         s.task,
         slope_weight=slope_weight,
         mapping=mapping,
+        detour_weight=detour_weight,
     )
     plant = Plant(
         s.start,
@@ -310,7 +312,15 @@ def run_route(
     )
     chassis = Chassis(policy)
     if capture is not None:
-        capture.begin(run, s.initial, s.terrain, s.task, slope_weight, mapping=mapping)
+        capture.begin(
+            run,
+            s.initial,
+            s.terrain,
+            s.task,
+            slope_weight,
+            mapping=mapping,
+            detour_weight=detour_weight,
+        )
     trace = []
     driven = 0.0
     closest = math.inf
@@ -475,6 +485,7 @@ def run_route(
             layout=layout,
             driven_m=driven,
             detours=len(policy.revisions),
+            detour_weight=detour_weight if mapping else 0.0,
             map=policy.scan_map.summary(ms) if mapping else None,
         )
         details = dict(unsurveyed=extra, revisions=policy.revisions)

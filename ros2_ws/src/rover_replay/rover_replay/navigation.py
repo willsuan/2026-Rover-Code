@@ -117,7 +117,9 @@ class Navigator:
         self.status = "tracking"
         return self.plan
 
-    def revise(self, ms: int, pose: Pose, terrain: Terrain) -> bool:
+    def revise(
+        self, ms: int, pose: Pose, terrain: Terrain, *, reserve_weight: float = 0.0
+    ) -> bool:
         """Replace only the untraveled tail. Never reset permission or the deadline."""
         if (
             not self.goal
@@ -146,7 +148,11 @@ class Navigator:
             raise ValueError("replan_limit")
         try:
             replacement = terrain.solve(
-                here, path[-1], slope_weight=self._slope_weight, margin_m=1.85
+                here,
+                path[-1],
+                slope_weight=self._slope_weight,
+                margin_m=1.85,
+                reserve_weight=reserve_weight,
             )
         except ValueError as exc:
             self._finish("no_detour")

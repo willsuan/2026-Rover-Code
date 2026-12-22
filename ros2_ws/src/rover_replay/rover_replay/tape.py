@@ -50,7 +50,17 @@ class Tape:
     def __init__(self):
         self.lines = []
 
-    def begin(self, run, initial, terrain, task, slope_weight, *, mapping=False):
+    def begin(
+        self,
+        run,
+        initial,
+        terrain,
+        task,
+        slope_weight,
+        *,
+        mapping=False,
+        detour_weight=10.0,
+    ):
         if self.lines:
             raise ValueError("single run per tape")
         head = dict(
@@ -67,6 +77,8 @@ class Tape:
             limit=terrain.grade_limit_deg,
             slope_weight=slope_weight,
         )
+        if mapping:
+            head["detour_weight"] = detour_weight
         self.lines = [canonical(head)]
 
     def record(self, ms, data, suspended, injection):
@@ -246,6 +258,7 @@ def _replay(raw: bytes, profile: Profile, snapshots: list[Snapshot] | None) -> b
         TaskSpec(**h["task"]),
         slope_weight=h["slope_weight"],
         mapping=h["schema"] == "rover-tape-v2-map",
+        detour_weight=h.get("detour_weight", 0.0),
     )
     chassis = Chassis(policy)
     used_scan = None
