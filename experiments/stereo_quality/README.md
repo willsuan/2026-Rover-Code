@@ -92,3 +92,9 @@ On a shared ARM laptop the benchmark ran each of 42 pairs three times per method
 | Semi-global | 128.1 / 194.0 ms | 115.0 / 173.4 ms | 67.8 / 102.9 ms | 91/126 |
 
 The 50 ms comparison is a workload screen. Measured latency depends on image size, disparity range, texture, host contention and library build. No guarantee of end-to-end rate follows.
+
+### Block-only strip option
+
+Pass `--strips --compact --model model` to `stereo_replay.py` to process two image bands in both directions. Three auxiliary workers and the caller share a frame. Each band reads ten extra rows across the seam. Both origins are even. A preliminary odd-origin split changed some disparities near the boundary on this OpenCV build. This decomposition applies only to local block matching. Semi-global costs propagate across rows.
+
+Repeat `stereo_quality.speed` with `--strips --seed 99740 --repeats 5` and a fresh output. In 210 timed calls per option on the same shared host, median / p95 times were 67.4 / 111.3 ms (reference), 36.5 / 60.4 ms (compact + two directions) and 30.9 / 48.3 ms (compact + strips). The strip path was faster than two directions alone in 200/210 comparisons. All accepted depths and all validity masks matched. Nine strip calls exceeded 50 ms and one took 171 ms. The extra workers can compete with other tasks. Always measure contention, check the current capture age, and reject missed frames.

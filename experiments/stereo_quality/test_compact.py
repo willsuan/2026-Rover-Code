@@ -57,3 +57,28 @@ def test_native_shape_rejections():
         net.predict(planes, np.ones((4, 5), np.uint8))
     with pytest.raises(TypeError):
         net.predict(planes[:17], np.ones((4, 5), bool))
+
+
+@pytest.mark.parametrize(
+    "height", [80, 81, 82, 83, 119, 120, 121, 122, 123, 201, 358, 359, 402]
+)
+def test_strip_rows(height):
+    from .data import Stereo, Images
+    from .matcher import match
+
+    rng = np.random.default_rng(height)
+    w = 205
+    cam = Stereo(w, height, 132.0, 100.0, height / 2, 0.0, 0.12, 68)
+    image = rng.integers(0, 256, (height, w), dtype=np.uint8)
+    right = np.roll(image, -15, axis=1)
+    right[height // 2 - 3 : height // 2 + 3] = 20
+    img = Images(cam, image, right)
+    with ThreadPoolExecutor(max_workers=3) as worker:
+        orig = match(img, "bm")
+        strips = match(img, "bm", worker=worker, strips=True)
+        for key in ("valid", "disparity", "error"):
+            np.testing.assert_array_equal(getattr(orig, key), getattr(strips, key))
+        with pytest.raises(ValueError):
+            match(img, "three", worker=worker, strips=True)
+        with pytest.raises(ValueError):
+            match(img, "bm", strips=True)

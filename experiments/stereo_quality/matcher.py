@@ -84,7 +84,36 @@ def disparity(left, right, span, algorithm):
     return raw[:, span:].astype(np.float32) * (1 / 16)
 
 
-def match(images: Images, algorithm="three", *, cap=192, reciprocal=True, worker=None):
+def _strips(images, span, worker):
+    # Block radius 7 plus prefilter neighborhood. Even origins preserve
+    # paired-row gradient handling, including the final row of odd heights.
+    cut = 2 * (images.camera.height // 4)
+    extra = 10
+    a, b = images.left, images.right
+    c, d = cv.flip(b, 1), cv.flip(a, 1)
+    high = slice(0, cut + extra)
+    low = slice(cut - extra, None)
+    jobs = [
+        worker.submit(disparity, x[z], y[z], span, "bm")
+        for x, y, z in ((c, d, high), (a, b, low), (c, d, low))
+    ]
+    top = disparity(a[high], b[high], span, "bm")
+    right, bottom, last = [job.result() for job in jobs]
+    return (
+        np.vstack((top[:cut], bottom[extra:])),
+        cv.flip(np.vstack((right[:cut], last[extra:])), 1),
+    )
+
+
+def match(
+    images: Images,
+    algorithm="three",
+    *,
+    cap=192,
+    reciprocal=True,
+    worker=None,
+    strips=False,
+):
     camera = images.camera
     if not isinstance(camera, Stereo) or any(
         not isinstance(x, np.ndarray) or x.dtype != np.uint8 or x.shape != camera.shape
@@ -101,12 +130,18 @@ def match(images: Images, algorithm="three", *, cap=192, reciprocal=True, worker
         )
         return cv.flip(reverse, 1)
 
-    remote = worker.submit(other) if reciprocal and worker is not None else None
-    d = disparity(images.left, images.right, span, algorithm)
+    if strips:
+        if worker is None or not reciprocal or algorithm != "bm":
+            raise ValueError("strips_require_reciprocal_block_worker")
+        d, back = _strips(images, span, worker)
+    else:
+        remote = worker.submit(other) if reciprocal and worker is not None else None
+        d = disparity(images.left, images.right, span, algorithm)
+        if reciprocal:
+            back = remote.result() if remote is not None else other()
     x = np.arange(camera.width, dtype=np.float32)[None, :] - d
     valid = (x >= 0) & (d >= 0) & (d + camera.offset_px > 0)
     if reciprocal:
-        back = remote.result() if remote is not None else other()
         # Nearest-neighbor lookup avoids averaging across two depth layers.
         j = np.clip(np.rint(x).astype(np.int32), 0, camera.width - 1)
         check = np.take_along_axis(back, j, axis=1)

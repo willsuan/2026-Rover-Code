@@ -50,6 +50,8 @@ def summary(rows):
     out = {}
     for mode in POLICIES:
         batch = [r for r in rows if r["mode"] == mode]
+        if not batch:
+            continue
         data = {}
         reference = np.array([r["ns"]["reference"] for r in batch])
         for method in batch[0]["ns"]:
@@ -68,7 +70,7 @@ def summary(rows):
     return out
 
 
-def benchmark(source, folder, repeats=3, seed=6842):
+def benchmark(source, folder, repeats=3, seed=6842, strips=False):
     if not 1 <= repeats <= 20:
         raise ValueError("repeats")
     cv.setNumThreads(1)
@@ -81,14 +83,17 @@ def benchmark(source, folder, repeats=3, seed=6842):
     rng = np.random.default_rng(seed)
     names = [n for v in SPLITS.values() for n in v]
     cold = {}
-    with ThreadPoolExecutor(max_workers=1) as worker:
+    modes = ["block"] if strips else list(POLICIES)
+    with ThreadPoolExecutor(max_workers=3 if strips else 1) as worker:
         variants = {
             "reference": {},
             "compact": dict(compact=small),
             "two": dict(compact=small, worker=worker),
         }
+        if strips:
+            variants["strips"] = dict(compact=small, worker=worker, strips=True)
         images, _ = read(source, names[0])
-        for mode in POLICIES:
+        for mode in modes:
             cold[mode] = {
                 name: timed(images, mode, model, cfg)[1]
                 for name, cfg in variants.items()
@@ -96,7 +101,7 @@ def benchmark(source, folder, repeats=3, seed=6842):
         for i in range(repeats):
             for name in rng.permutation(names).tolist():
                 images, _ = read(source, name)
-                for key in rng.permutation(list(POLICIES)).tolist():
+                for key in rng.permutation(modes).tolist():
                     answers = {}
                     durations = {}
                     order = rng.permutation(list(variants)).tolist()
@@ -146,8 +151,9 @@ if __name__ == "__main__":
     p.add_argument("output", type=Path)
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument("--seed", type=int, default=6842)
+    p.add_argument("--strips", action="store_true")
     a = p.parse_args()
-    result = benchmark(a.source, a.model, a.repeats, a.seed)
+    result = benchmark(a.source, a.model, a.repeats, a.seed, a.strips)
     with a.output.open("x") as f:
         json.dump(result, f, sort_keys=True, allow_nan=False, separators=(",", ":"))
         f.write("\n")

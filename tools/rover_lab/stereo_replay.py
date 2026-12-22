@@ -133,9 +133,13 @@ def replay(
     *,
     compact=False,
     parallel=False,
+    strips=False,
 ):
     if dest.exists() or mode not in POLICIES:
         raise ValueError("stereo_output")
+    if strips and mode != "block":
+        raise ValueError("unsupported_strips")
+    parallel = parallel or strips
     spec, source_hash, items = dataset(source)
     cam = header(spec)
     timeline = Timeline(spec)
@@ -162,6 +166,7 @@ def replay(
         mode=mode,
         compact=compact,
         parallel=parallel,
+        strips=strips,
         cycle_px=1.0,
         model_sha256=model[1]["model"] if model else None,
         model_metadata_sha256=sha(folder / "confidence.json") if model else None,
@@ -172,7 +177,11 @@ def replay(
     )
     audit = []
     dest.parent.mkdir(parents=True, exist_ok=True)
-    context = ThreadPoolExecutor(max_workers=1) if parallel else nullcontext()
+    context = (
+        ThreadPoolExecutor(max_workers=3 if strips else 1)
+        if parallel
+        else nullcontext()
+    )
     with context as worker, tempfile.TemporaryDirectory(dir=dest.parent) as temp:
         root = Path(temp)
         for i, (row, payload, digest) in enumerate(items):
@@ -181,7 +190,9 @@ def replay(
             duration = None
             if reason is None:
                 start = time.perf_counter_ns()
-                estimate = screen(images, mode, model, worker=worker, compact=scorer)
+                estimate = screen(
+                    images, mode, model, worker=worker, compact=scorer, strips=strips
+                )
                 duration = time.perf_counter_ns() - start
                 z = estimate.axial_m
                 if not estimate.accepted.any():
@@ -239,6 +250,7 @@ if __name__ == "__main__":
     parser.add_argument("--model", type=Path)
     parser.add_argument("--compact", action="store_true")
     parser.add_argument("--parallel", action="store_true")
+    parser.add_argument("--strips", action="store_true")
     a = parser.parse_args()
     print(
         json.dumps(
@@ -249,6 +261,7 @@ if __name__ == "__main__":
                 a.model,
                 compact=a.compact,
                 parallel=a.parallel,
+                strips=a.strips,
             ),
             allow_nan=False,
         )

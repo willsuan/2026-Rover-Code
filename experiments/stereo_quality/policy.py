@@ -16,11 +16,11 @@ from .matcher import match, prepare
 POLICIES = {"block": ("bm", "clahe"), "semi": ("three", "local7")}
 
 
-def predict(images: Images, mode, *, worker=None):
+def predict(images: Images, mode, *, worker=None, strips=False):
     if mode not in POLICIES:
         raise ValueError("stereo_policy")
     alg, contrast = POLICIES[mode]
-    return match(prepare(images, contrast), alg, worker=worker)
+    return match(prepare(images, contrast), alg, worker=worker, strips=strips)
 
 
 def network(folder: Path):
@@ -80,11 +80,11 @@ def inspect(images, mode, net, meta):
     return Estimate(z, p, accepted)
 
 
-def screen(images, mode, model=None, *, worker=None, compact=None):
+def screen(images, mode, model=None, *, worker=None, compact=None, strips=False):
     """Shadow estimates only. The classifier can remove reciprocal matches."""
     if compact is not None and model is None:
         raise ValueError("missing_compact_model")
-    out = predict(images, mode, worker=worker)
+    out = predict(images, mode, worker=worker, strips=strips)
     z = images.camera.axial(out.disparity)
     valid = out.valid & (out.error <= 1.0) & np.isfinite(z)
     p = np.full(out.valid.shape, np.nan, np.float32)
