@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from .broker import Batch, MockBus, Port
 from .drive import Geometry, channels
 from .route_policy import RoutePolicy, Inputs
@@ -13,6 +15,7 @@ class Chassis:
         self.bus = MockBus(tuple(Port("sim", i, "base", 50) for i in range(4)))
         self.bus.arm(0, "base", policy.generation)
         self.geom = Geometry()
+        self.interlocked = False
 
     def update(
         self,
@@ -25,6 +28,14 @@ class Chassis:
             self.policy.journal.emit(ms, "fixture", "injection", dict(kind=injection))
             if injection == "bus":
                 self.bus.fail()
+        if data.external_stop:
+            # Independent virtual stop path. The application need not wake
+            # to revoke the applied value in this fixture.
+            self.interlocked = True
+            self.policy.gate.revoke("global_stop")
+            self.bus.inhibit("base")
+        if self.interlocked and not data.external_stop:
+            data = replace(data, external_stop=True)
         if suspended:
             report = self.policy.gate.sink.read(ms)
         else:

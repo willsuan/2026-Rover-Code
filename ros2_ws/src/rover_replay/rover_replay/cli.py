@@ -179,6 +179,18 @@ def main(argv=None):
         "--native", action="store_true", help="check installed ROS action codec"
     )
     handling.add_argument("--output", type=Path)
+    carry = cmd.add_parser(
+        "carry", help="couple virtual load feedback to a GNSS and camera approach"
+    )
+    carry.add_argument("--seed", type=int, default=211)
+    carry.add_argument("--fault", default="none")
+    carry.add_argument(
+        "--output", type=Path, help="record the payload, telemetry and sensor tape"
+    )
+    carry_check = cmd.add_parser(
+        "check-carry", help="audit jointly recorded route and load feedback"
+    )
+    carry_check.add_argument("folder", type=Path)
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
@@ -261,7 +273,15 @@ def main(argv=None):
                     {
                         k: v
                         for k, v in result.items()
-                        if k not in ("inputs", "ledger", "trace")
+                        if k
+                        not in (
+                            "inputs",
+                            "ledger",
+                            "trace",
+                            "hold",
+                            "survey_csv",
+                            "jaw_feedback",
+                        )
                     }
                 ).decode()
             )
@@ -279,7 +299,15 @@ def main(argv=None):
                     {
                         k: v
                         for k, v in result.items()
-                        if k not in ("inputs", "ledger", "trace")
+                        if k
+                        not in (
+                            "inputs",
+                            "ledger",
+                            "trace",
+                            "hold",
+                            "survey_csv",
+                            "jaw_feedback",
+                        )
                     }
                 ).decode()
             )
@@ -297,7 +325,15 @@ def main(argv=None):
                     {
                         k: v
                         for k, v in result.items()
-                        if k not in ("inputs", "ledger", "trace")
+                        if k
+                        not in (
+                            "inputs",
+                            "ledger",
+                            "trace",
+                            "hold",
+                            "survey_csv",
+                            "jaw_feedback",
+                        )
                     }
                 ).decode()
             )
@@ -315,7 +351,15 @@ def main(argv=None):
                     {
                         k: v
                         for k, v in result.items()
-                        if k not in ("inputs", "ledger", "trace")
+                        if k
+                        not in (
+                            "inputs",
+                            "ledger",
+                            "trace",
+                            "hold",
+                            "survey_csv",
+                            "jaw_feedback",
+                        )
                     }
                 ).decode()
             )
@@ -335,10 +379,31 @@ def main(argv=None):
                     {
                         k: v
                         for k, v in result.items()
-                        if k not in ("inputs", "ledger", "trace")
+                        if k
+                        not in (
+                            "inputs",
+                            "ledger",
+                            "trace",
+                            "hold",
+                            "survey_csv",
+                            "jaw_feedback",
+                        )
                     }
                 ).decode()
             )
+            return 0
+        if args.action == "check-carry":
+            from .mobile_check import verify as verify_mobile
+
+            print(canonical(verify_mobile(args.folder, profile)).decode())
+            return 0
+        if args.action == "carry":
+            from .mobile import trial as mobile_trial
+
+            result = mobile_trial(
+                args.seed, args.fault, profile=profile, folder=args.output
+            )
+            print(canonical(result).decode())
             return 0
         if args.action == "route":
             from .route_trial import run_route

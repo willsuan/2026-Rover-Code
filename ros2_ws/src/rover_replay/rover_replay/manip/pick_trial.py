@@ -118,6 +118,7 @@ def transfer(
     blocks=(),
     turn=0.0,
     effort_n=None,
+    carrier=None,
 ):
     """The planner receives only the estimate, its axis and a fixed destination.
 
@@ -174,8 +175,12 @@ def transfer(
         x = sample(order, action, sim.ms, sequence)
         if x.miss_m is not None:
             x = replace(x, miss_m=math.dist(sim.load.xpos[:2], target[:2]))
-        # Travel in this fixed arm fixture never moves a chassis.
+        # A fixed arm transfer remains stationary for every observation.
         x = replace(x, stationary_base=True, **sensed)
+        if carrier and carrier.driving:
+            if action != "travel":
+                raise ValueError("arm_motion_while_driving")
+            x = carrier.instrument(x)
         if fault == "stale" and action == "retain":
             x = replace(x, stamp=replace(x.stamp, ms=sim.ms - 80))
             injected = True
@@ -259,6 +264,22 @@ def transfer(
         q = end
         current = jaw
 
+    def carry_sample():
+        # Hold the lift pose and keep measuring independent jaw contacts.
+        # The carrier advances the clock in exact base-period increments.
+        fixed = np.r_[
+            q, current if regulator is None else regulator.request(current, CLOSED)
+        ]
+        for _ in range(round(0.020 / dt)):
+            sim.step(fixed, None, stabilize)
+        if carrier.missing:
+            return run.tick(sim.ms) != "held"
+        try:
+            observe("travel")
+        except Terminal:
+            return False
+        return True
+
     try:
         move(0, 0.0, None, duration=0.15, final="identify")
         if fault in ("smooth", "offset"):
@@ -271,6 +292,12 @@ def transfer(
         move(2, CLOSED, "raising")
         move(2, CLOSED, "raising", duration=0.18, final="lift")
         move(2, CLOSED, "retain", duration=0.28, final="depart")
+        if carrier:
+            carrier.drive(sim, carry_sample, run)
+            if run.terminal:
+                raise Terminal
+            if not carrier.arrived:
+                raise ValueError("route_not_verified")
         if fault == "slip":
             for geom in [sim.item, *sim.pads]:
                 sim.model.geom_friction[geom, 0] = 0.008
@@ -306,7 +333,7 @@ def transfer(
 
     summary = dict(
         scope="synthetic-arm-and-free-load",
-        base="fixed",
+        base="fixed" if carrier is None else "transport",
         stop_event=stop_event,
         calibration_sha256=digest(survey),
         seed=seed,

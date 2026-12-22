@@ -298,3 +298,18 @@ Travel here means moving the free item with the arm on a fixed fixture. A moving
 The virtual servo holds its last reference with gravity compensation. The limits are fixture hypotheses. The independently evaluated post-hold samples use the same simulated plant. They cannot demonstrate a physical stop, certify a tolerance or establish safe behavior after loss of power.
 
 For an optional feedback comparison in the virtual fixture, `pickup --effort-n 9.2` records both simulated slide forces after closure. The loop trims both positions together at observation times and verifies two-pad support before each adjustment. It cannot increase the nominal 26 mm command by more than 4.5 mm. Release scales the trim down with opening. `inspect-pickup` recomputes the feedback history from the logged forces. This is an experiment with the modeled actuator gains and travel. Do not adapt these settings to a physical tool without measured drive, jaw, material and feedback limits.
+
+### Retain a free load while driving
+
+```sh
+python -m rover_replay carry --seed 211 --output carry-example
+python -m rover_replay check-carry carry-example
+python -m rover_replay carry --seed 211 --fault host_and_load --output carry-loss
+python -m rover_replay check-carry carry-loss
+```
+
+The arm closes on an inert free block, proves clearance and retention, then pauses its path at the lift pose. Each 20 ms drive interval advances the load ten physics steps. The body-frame approximation applies the inertial effects of chassis acceleration, turn rate, yaw acceleration and relative motion to the load. Only the retention interlock reaches the drive controller. The stored route input carries the stop bit, with no privileged vehicle poses. A simulated independent inhibit latches a stop even when the route process is suspended. Loss of retention ends trusted load simulation. Chassis braking continues without any new permission to release. Later settling samples from that failed fixture do not recover the task.
+
+Navigation has to confirm the destination post and rest before the arm may present the load to the second sign on the virtual deck. A completion further needs the release and post-hold evidence. `check-carry` recomputes the journal from the sensor tape, matches the drive ticks to custody evidence and checks the final state without running the physics engine. A correctly reproduced hold is still a failed task. See `tools/rover_lab/mobile_bench.py` for repeated experiments.
+
+The deck and wrist are hypothetical. This planar test couples vehicle motion into a free payload only. It assumes the deck stays level and the arm servos compensate the remaining dynamics. It omits chassis pitch and roll, traction changes under load, arm flex, external unloading, real actuator inhibition and actual stopping distances. The GNSS and camera inputs, station signs and interlock are simulated.

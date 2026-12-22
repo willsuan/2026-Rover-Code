@@ -247,6 +247,7 @@ def run_route(
     slope_weight: float = 1.0,
     owner: str = "local-review",
     capture=None,
+    load_fixture=None,
 ) -> Result:
     if fault not in FAULTS:
         raise ValueError("unknown fault")
@@ -287,6 +288,13 @@ def run_route(
     for ms in range(0, s.task.deadline_ms + 3001, profile.period_ms):
         before = policy.phase
         data = sensors.read(ms, plant, before)
+        # The fixture uses actual simulated motion to perturb a free payload.
+        # Only its interlock reaches the controller. The tape records the
+        # resulting stop input, never the simulator's pose or accelerations.
+        if load_fixture is not None:
+            ok = load_fixture.sample(ms, plant.v, plant.w)
+            if ok is not True:
+                data = replace(data, external_stop=True)
         suspended = (
             fault == "host"
             and sensors.trigger is not None
