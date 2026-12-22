@@ -150,9 +150,23 @@ def main(argv=None):
         help="verify a SQLite bag with installed ROS message types, without a graph",
     )
     readback.add_argument("folder", type=Path)
+    nav = cmd.add_parser(
+        "nav-check",
+        help="exercise ROS navigation types in memory without discovery or hardware",
+    )
+    nav.add_argument("--starts", type=int, default=20)
+    nav.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
+        if args.action == "nav-check":
+            from .nav_exercise import rehearse
+
+            result = rehearse(args.starts)
+            if args.output:
+                seal(args.output, canonical(result) + b"\n")
+            print(canonical({k: v for k, v in result.items() if k != "cases"}).decode())
+            return 0
         if args.action == "check-exchange":
             from .native_exchange import native_check
 

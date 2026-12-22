@@ -253,3 +253,18 @@ The files contain untrusted proposals and synthetic feedback for review only. Al
 The terrain camera expects one known, nearly face-on marker. The [reader](../perception/perception/scale_card.py) measures refined edges in the original pixels. It keeps multiple threshold scales and a smaller marker grouping distance to preserve nearby candidates. A second decoded card, mismatched ID, short side or distorted square leaves scale unavailable. Apparent metres per pixel apply only on the reference plane. Shadows, tilt, lens distortion and occlusion can invalidate this estimate.
 
 Run `python tools/rover_lab/scale_bench.py --seed 80560 --trials 250 --output scale.json` from the repository root. Each trial count applies separately to each of five generated cohorts. Compare the default corners, a narrow single-window alternative, and the selected multi-window refined detector on the same frames. Check negative acceptances first, then detection coverage, scale error for accepted positive views and CPU latency. A single window was fast and missed some conflicting cards.
+
+## Installed navigation rehearsal
+
+Build with ROS 2 Humble and the workspace dependencies in `package.xml`. From the ROS workspace, select `rover_interfaces perception rover_replay rover_bringup` with colcon, then source `install/setup.bash`. The linear algebra and vision wheels in the standalone environment are separate from the ROS installation.
+
+```sh
+ros2 launch rover_bringup replay.launch.py
+ros2 run rover_replay rover_replay nav-check --starts 20 --output nav.json
+# From the repository root in the same sourced environment
+python tools/rover_lab/nav_starts.py --attempts 20 --output fresh.json
+```
+
+[The launched profile](../rover_bringup/launch/replay.launch.py) has one fixed process. The exercise uses generated message classes and native ROS serialization in memory. It creates no node or transport. The local planner and kinematic integrator stand in for servers and the plant. Fresh processes can benefit from filesystem caching. Runtime includes interpreter startup and a complete fixture matrix.
+
+A synthetic WGS84 ellipsoid control point checks axis order and a revisioned local ENU origin. Each test checks four lifecycle responses, a single declared writer for each required transform and a known occupancy grid. The grid origin is a cell corner. The planner uses cell centers. Unknown cells are forbidden. A simulated action uses one specific goal ID. Duplicate submissions, unrelated and wildcard cancellation, invalid setup, mid-goal failures and a pending cancel are exercised. Staging is separate from verified post clearance. The test cannot establish actual transform publishers, service availability, map quality, transport deadlines, stopping or field readiness.
