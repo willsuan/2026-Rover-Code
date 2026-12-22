@@ -20,8 +20,9 @@ SITE = "https://asrl.utias.utoronto.ca/datasets/devon-island-rover-navigation/ro
 CAMERA = Stereo(
     512, 384, 387.599884033, 253.755615234, 185.114852905, 0.0, 0.239977002, 128
 )
-SEQUENCES = {22: (48978, 49410)}
+SEQUENCES = {22: (48978, 49410), 21: (48124, 48977)}
 HASHES = {
+    "grey-rectified-512x384-s21.zip": "8ac10b827adff006010cc671614457311e5d7cd3851c636efe81f0d117b687b0",
     "rover-traverse-logs.zip": "4f8ce0ed8c8b2b7cee3e792c207b79960a762fd4014b2b1158ea97d3b7dbd3b4",
     "grey-rectified-512x384-s22.zip": "019dadb02e4c0d36b4e303837e241779138e84229a57336b44da4d492a6f3167",
 }

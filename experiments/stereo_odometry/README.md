@@ -46,3 +46,23 @@ Run `python -m stereo_odometry.aiding "$DATA" development.json aided.json` on an
 Use the published sensor transforms and raw inclinometer pitch/roll from the dataset. Limit each tilt correction, distrust large innovations, and never derive east or north from a gravity observation. A separate diagnostic adds a sun-direction yaw correction when a near-start anchor exists. It approximates celestial rotation for a short interval with a 24 hour mean solar day about the local Earth axis at the published site latitude. This test assumes synchronized timestamps and ignores delivery jitter. The archive supplies a sun sensor and inclinometer. The CU camera's IMU, bias, frame transform and vibration coupling need their own study.
 
 On the development subsequence the selective stereo estimate finished 5.07 m from the reference (4.82 m vertical). Independent tilt reduced that to 1.36 m. Adding the sun direction raised it to 1.51 m. Continuous descriptors produced 5.96, 1.35 and 1.17 m respectively. The choice to use hybrid stereo with independent tilt as the main comparison precedes the adjacent-sequence audit. A repeat from the same traverse is a limited check of generalization.
+
+### Adjacent subsequence and the opening pause
+
+```sh
+python -m stereo_odometry.audit "$DATA" 21 traverse.json --tracking hybrid --budget 1150
+python -m stereo_odometry.aiding "$DATA" traverse.json traverse-aided.json
+python -m stereo_odometry.section "$DATA" traverse.json section.json
+```
+
+The first two commands preserve the original evaluation. All three trackers accepted 850 of 853 intervals in the 854-pair sequence. The three excluded gaps lasted 73.234, 32.313 and 6.609 seconds. The accepted path relative to the published start breaks at the very first interval. **There is no full-traverse endpoint score.** The 95th percentile absolute error in 10 m window chord length on connected segments was 0.170 m for hybrid stereo vs 0.114 m using descriptors continuously.
+
+The third command is a secondary analysis added after seeing the gaps. It keeps only the 850 uninterrupted increments between frames 48125 and 48975. It registers the starting orientation to 48124 using only stereo matches (523/526 inliers, 11 image bins, 0.159 px p95 residual). It discards the translation across the gap and sets the new origin to frame 48125. No GPS-derived heading, trajectory fit or recovered motion across the pause enters the result. As always, GPS displacements are used only for evaluation.
+
+| 170.40 m section, hybrid stereo | 3D endpoint error | Horizontal endpoint error |
+| --- | ---: | ---: |
+| Images | 5.96 m | 3.67 m |
+| Images + tilt | 3.83 m | 3.77 m |
+| Images + tilt and recorded sun | 2.06 m | 1.93 m |
+
+Tilt improved vertical drift while slightly worsening the horizontal result. Solar aiding is a dataset diagnostic with a different instrument suite. The terrain, weather, calibration and sequences are correlated. None establishes a self-contained arrival solution. Keep local motion, absolute fixes, target observations and independent rest evidence separate.
