@@ -1,0 +1,233 @@
+"""Five-axis virtual fixture and independent, contact-based transfer witness."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+import math
+
+import numpy as np
+
+from ..delivery_trial import FIRST, frame, replay, sample
+from ..records import canonical, digest, natural
+from .calibration import calibrate, fixture
+from .custody import Transfer
+from .gripper import TABLE, HEIGHT, CLOSED, Gripper, pickup_path
+
+FAULTS = (
+    "none",
+    "offset",
+    "smooth",
+    "slip",
+    "drop_video",
+    "stuck",
+    "wrong_sign",
+    "changed",
+    "blocked",
+    "stale",
+)
+
+
+def trial(
+    seed=362,
+    fault="none",
+    *,
+    detail=False,
+    dt=0.002,
+    offset=None,
+    tilt=None,
+    friction=None,
+    mass=None,
+    width=None,
+):
+    """Optional offsets in metres and radians are experiment interventions."""
+    if fault not in FAULTS or dt not in (0.001, 0.002):
+        raise ValueError("test_config")
+    rng = np.random.default_rng(natural(seed))
+
+    def value(override, lo, hi):
+        return float(rng.uniform(lo, hi)) if override is None else float(override)
+
+    source = (
+        float(rng.uniform(0.448, 0.511)),
+        float(rng.uniform(0.045, 0.090)),
+        TABLE + HEIGHT,
+    )
+    target = (
+        float(rng.uniform(0.448, 0.511)),
+        float(rng.uniform(-0.117, -0.064)),
+        TABLE + HEIGHT,
+    )
+    axis = float(rng.uniform(-0.15, 0.15))
+    lateral = 0.031 if fault == "offset" else value(offset, -0.004, 0.004)
+    yaw = value(tilt, -0.04, 0.04)
+    mu = 0.018 if fault == "smooth" else value(friction, 0.58, 1.0)
+    kg = value(mass, 0.145, 0.227)
+    gap = value(width, 0.029, 0.035)
+    if not (
+        0 < mu <= 2
+        and 0.02 <= kg <= 0.25
+        and 0.020 <= gap <= 0.045
+        and abs(yaw) <= 0.5
+        and abs(lateral) <= 0.060
+    ):
+        raise ValueError("fixture_envelope")
+    estimate = (
+        source[0] - lateral * math.sin(axis),
+        source[1] + lateral * math.cos(axis),
+        source[2],
+    )
+    arm = calibrate(fixture(seed + 970)).arm
+    path = pickup_path(arm, estimate, target, axis + yaw)
+    sim = Gripper(source, axis, path[0], mass=kg, width=gap, friction=mu, dt=dt)
+    order = replace(FIRST, mass_kg=kg)
+    run = Transfer(order, 1, capacity_kg=0.25, grip="parallel")
+    tape = []
+    trace = []
+    q = path[0]
+    current = 0.0
+    sequence = 0
+    injected = False
+    departed = False
+    peak_carry = 0.0
+    min_clearance = math.inf
+
+    class Terminal(Exception):
+        pass
+
+    def observe(action):
+        nonlocal sequence, departed, injected, min_clearance, peak_carry
+        sequence += 1
+        sensed = sim.sense()
+        x = sample(order, action, sim.ms, sequence)
+        if x.miss_m is not None:
+            x = replace(x, miss_m=math.dist(sim.load.xpos[:2], target[:2]))
+        x = replace(x, **sensed)
+        if fault == "stale" and action == "retain":
+            x = replace(x, stamp=replace(x.stamp, ms=sim.ms - 80))
+            injected = True
+        if fault == "blocked" and action == "identify":
+            x = replace(x, route_clear=False)
+            injected = True
+        if action == "travel":
+            min_clearance = min(min_clearance, x.bottom_m)
+            peak_carry = max(peak_carry, x.drift_m)
+            if fault == "drop_video":
+                x = replace(x, video=False)
+                injected = True
+            if fault == "changed":
+                x = replace(x, assignment=replace(order, revision=2).fingerprint)
+                injected = True
+        if action == "arrive" and fault == "wrong_sign":
+            x = replace(x, station="other")
+            injected = True
+        tape.append(frame(sim.ms, action, x))
+        if detail:
+            trace.append(
+                [
+                    sim.ms,
+                    action,
+                    *map(float, sim.tip.xpos),
+                    *map(float, sim.load.xpos),
+                    *map(float, sim.data.qpos[5:7]),
+                    x.bottom_m,
+                    x.drift_m,
+                    x.load_n,
+                ]
+            )
+        if run.apply(sim.ms, action, x) in ("held", "verified"):
+            raise Terminal
+        if action == "depart":
+            departed = True
+
+    def move(index, jaw, action, *, duration=0.0, final=None):
+        nonlocal q, current
+        end = path[index]
+        seconds = max(
+            duration,
+            1.45 * arm.minimum_duration(q, end),
+            1.875 * float(abs(np.array(end) - q).max()) / 0.123,
+        )
+        steps = sim.motion(q, end, current, jaw, seconds)
+        interval = round(0.020 / dt)
+        for i, request in enumerate(steps, 1):
+            sim.step(request)
+            if i == len(steps):
+                if final or action:
+                    observe(final or action)
+            elif action and i % interval == 0 and len(steps) - i >= interval // 2:
+                observe(action)
+        q = end
+        current = jaw
+
+    try:
+        move(0, 0.0, None, duration=0.15, final="identify")
+        if fault in ("smooth", "offset"):
+            injected = True
+        move(1, 0.0, "approach")
+        move(1, 0.0, "approach", duration=0.16)
+        move(1, CLOSED, "approach", duration=0.36, final="close")
+        sim.anchor()
+        move(1, CLOSED, "raising", duration=0.12)
+        move(2, CLOSED, "raising")
+        move(2, CLOSED, "raising", duration=0.18, final="lift")
+        move(2, CLOSED, "retain", duration=0.28, final="depart")
+        if fault == "slip":
+            for geom in [sim.item, *sim.pads]:
+                sim.model.geom_friction[geom, 0] = 0.008
+            injected = True
+        move(3, CLOSED, "travel")
+        move(3, CLOSED, "travel", duration=0.18, final="arrive")
+        move(4, CLOSED, "lowering")
+        move(4, CLOSED, "lowering", duration=0.22, final="lower")
+        if fault == "stuck":
+            injected = True
+            move(4, CLOSED, "opening", duration=0.35, final="release")
+        else:
+            move(4, 0.0, "opening", duration=0.35)
+            move(5, 0.0, "opening")
+            move(5, 0.0, "opening", duration=0.14, final="release")
+        move(5, 0.0, "verify", duration=0.18)
+    except Terminal:
+        pass
+    except ValueError as exc:
+        run.stop(str(exc))
+    if not run.terminal:
+        run.stop("truncated")
+    receipt = run.receipt()
+    if tape and tape[-1]["ms"] == sim.ms and run.phase == "verified":
+        # Verify the independent custody decision from the captured sensors.
+        if receipt != replay(order, tape):
+            raise ValueError("transfer_replay")
+    if run.phase == "verified" and (
+        sim.non_target_contact or not departed or not math.isfinite(min_clearance)
+    ):
+        raise ValueError("missing_witness")
+
+    return dict(
+        scope="synthetic-arm-and-free-load",
+        seed=seed,
+        fault=fault,
+        dt=dt,
+        injected=injected,
+        outcome=run.phase,
+        reason=run.reason,
+        possession=run.possession,
+        mass_kg=kg,
+        width_m=gap,
+        friction=mu,
+        lateral_m=lateral,
+        yaw_error_rad=yaw,
+        departed=departed,
+        unintended_contact=sim.non_target_contact,
+        carry_clearance_m=min_clearance if math.isfinite(min_clearance) else None,
+        carry_drift_m=peak_carry,
+        peak_height_m=sim.highest,
+        elapsed_ms=sim.ms,
+        tracking_rad=sim.peak_error,
+        final_error_m=math.dist(sim.load.xpos[:2], target[:2]),
+        destination=target,
+        source=source,
+        inputs_sha256=digest(canonical(tape)),
+        ledger_sha256=digest(canonical(receipt)),
+        **(dict(inputs=tape, ledger=receipt, trace=trace) if detail else {}),
+    )

@@ -143,3 +143,15 @@ python -m rover_replay delivery --fault late_slip
 A ledger pins the item, source and destination signs, revision, mass and grip class. A skipped stage, duplicate assignment, changed order or unresolved load prevents the next pickup. The replay requires independent contact on both sides, lift clearance, measured load and sustained retention before departure. It checks the load during transit, the sign and placement at arrival, support before release and separation with a stable item afterward. A fault holds the attempt with the original order. An uncertain load must be accounted for separately.
 
 The scripted observations exercise the decision logic and deterministic replay. Nominal masses, timeouts, load bounds, station geometry, contact and stability checks are fixture assumptions. They establish neither physical carrying capacity nor acceptable driving conditions. Use `--output` to retain every input and the decision ledger, including failed runs.
+
+## Free-load contact fixture
+
+```sh
+python -m rover_replay pickup --output lift.json
+python -m rover_replay pickup --fault slip
+python tools/rover_lab/gripper_bench.py --workers 4 --output pickups.json
+```
+
+The five-axis model starts at a solved standoff. Two driven pads have to retain a freely moving rectangular handle by friction alone. Contact forces are summed in world coordinates to estimate supported load. The witness also receives clearance, relative drift, contact on each side, jaw state, target offset, release separation and object speed. The bench transfer moves the arm over a stationary base. The signs, video status and identity are scripted. The trace contains virtual ms, phase, tip xyz, object xyz, jaw displacements, bottom height above the table, drift and vertical load. Heights and displacements use metres, forces use newtons. Sampled witness decisions can be replayed separately from the physics.
+
+The default experiment draws handle mass, width, friction, source, target, orientation and placement error, with a 12 mrad tracking screen. It checks four runs at a second timestep and tries nine faults per repeated seed. The `slip` case alters physical friction in flight. A contact or tracking fault ends the simulation. No inference about real emergency stopping or what happens after a freeze follows from this. The virtual arm assumes ideal joint bias compensation, estimated link geometry, a level bench, no cables and simple rigid pads. Load and travel limits are test parameters only.

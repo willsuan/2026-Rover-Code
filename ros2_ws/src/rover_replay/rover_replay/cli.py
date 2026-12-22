@@ -96,6 +96,14 @@ def main(argv=None):
     delivery.add_argument(
         "--output", type=Path, help="save detailed observations and evaluation"
     )
+    pickup = cmd.add_parser(
+        "pickup", help="exercise a five-axis virtual arm and free handle"
+    )
+    pickup.add_argument("--seed", type=int, default=362)
+    pickup.add_argument("--fault", default="none")
+    pickup.add_argument(
+        "--output", type=Path, help="save detailed observations and evaluation"
+    )
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
@@ -114,6 +122,22 @@ def main(argv=None):
             from .delivery_trial import trial as delivery_trial
 
             result = delivery_trial(args.seed, args.fault, detail=bool(args.output))
+            if args.output:
+                seal(args.output, canonical(result) + b"\n")
+            print(
+                canonical(
+                    {
+                        k: v
+                        for k, v in result.items()
+                        if k not in ("inputs", "ledger", "trace")
+                    }
+                ).decode()
+            )
+            return 0
+        if args.action == "pickup":
+            from .manip.pick_trial import trial as pickup_trial
+
+            result = pickup_trial(args.seed, args.fault, detail=bool(args.output))
             if args.output:
                 seal(args.output, canonical(result) + b"\n")
             print(
