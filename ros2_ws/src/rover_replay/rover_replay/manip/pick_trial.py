@@ -166,6 +166,7 @@ def transfer(
 
     stop_event = None
     seat_m = 0.0
+    pause_ms = None
 
     class Terminal(Exception):
         pass
@@ -238,9 +239,9 @@ def transfer(
         if action == "depart":
             departed = True
 
-    def move(index, jaw, action, *, duration=0.0, final=None):
+    def move(index, jaw, action, *, duration=0.0, final=None, waypoint=None):
         nonlocal q, current
-        end = path[index]
+        end = path[index] if waypoint is None else waypoint
         seconds = max(
             duration,
             (1.23 if speed else 1.45) * arm.minimum_duration(q, end),
@@ -322,7 +323,15 @@ def transfer(
         move(3, CLOSED, "travel", duration=0.18, final="arrive")
         if carrier:
             sim.deck_samples = []
-        move(4, CLOSED, "lowering")
+        if carrier and carrier.gentle:
+            # Both rest-to-rest segments use the already swept joint chord.
+            # Keep the same derivative bounds and custody observations.
+            brake = tuple(0.92 * b + 0.08 * a for a, b in zip(path[3], path[4]))
+            move(4, CLOSED, "lowering", waypoint=brake)
+            pause_ms = sim.ms
+            move(4, CLOSED, "lowering", duration=1.10)
+        else:
+            move(4, CLOSED, "lowering")
         move(4, CLOSED, "lowering", duration=0.22, final="lower")
         if fault == "stuck":
             injected = True
@@ -399,8 +408,14 @@ def transfer(
     )
     if carrier:
         samples_n = sim.deck_samples or []
+        sim.deck_samples = None  # Freeze before the separate post-hold observation.
         summary.update(
             seating_profile="seat-2",
+            gentle=carrier.gentle,
+            pause_ms=pause_ms,
+            deck_start_ms=sim.ms - round(1000 * dt * len(samples_n))
+            if samples_n
+            else None,
             peak_deck_n=max(samples_n, default=None),
             deck_samples_n=samples_n,
         )

@@ -50,6 +50,8 @@ def test_replay_loaded_drive_and_release(trip):
         "early_release",
         "seat",
         "force",
+        "extent",
+        "pause",
         "version",
     ],
 )
@@ -68,6 +70,10 @@ def test_independent_cross_checks(trip, bad):
     elif bad == "impersonation":
         s["seed"] += 11
         r["seed"] = s["seed"]
+    elif bad == "pause":
+        r["pause_ms"] += 300
+    elif bad == "extent":
+        r["deck_samples_n"].pop()
     elif bad == "force":
         r["deck_samples_n"][0] = s["peak_deck_n"] + 1.0
     elif bad == "version":

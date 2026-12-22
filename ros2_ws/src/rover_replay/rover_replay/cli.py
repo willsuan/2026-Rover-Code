@@ -190,6 +190,11 @@ def main(argv=None):
         help="use the nominal wrist height for comparison",
     )
     carry.add_argument(
+        "--direct-descent",
+        action="store_true",
+        help="omit the last slow segment for comparison",
+    )
+    carry.add_argument(
         "--output", type=Path, help="record the payload, telemetry and sensor tape"
     )
     carry_check = cmd.add_parser(
@@ -411,6 +416,7 @@ def main(argv=None):
                 profile=profile,
                 folder=args.output,
                 adapt=not args.fixed_height,
+                gentle=not args.direct_descent,
             )
             print(canonical(result).decode())
             return 0

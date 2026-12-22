@@ -191,3 +191,14 @@ python tools/rover_lab/rehearse.py record drill --models "$out" --seed 71423 --s
 A record includes seven capability reviews, nine independent assisted control traces, a cancellation preflight and two generated trace-reader checks. The load CSV is an artificial input for the reader. It does not time the host. The approach and delivery share one loaded navigation run. The other fixtures reset separately. The recording includes the initial scenario, sources, evidence and checksums. The top-level receipt is written last. The nominal script expects completion at every station. The fault script expects all seven to withhold completion. Both also require the assisted and bookkeeping checks. An unexpected outcome leaves the receipt for review and exits nonzero.
 
 `verify` checks the file inventory, replayable load and navigation logs, station bindings, witnesses and verdicts. `--repeat` also regenerates every observation, model output and physics result in a new directory and requires an identical receipt. Use the same numerical dependencies and backend for this strict comparison. An evidence digest identifies bytes, not their authenticity or independent review. The rehearsal contains no authorization, physical operator, site experiments, real timing gates, video, or field results. It cannot establish readiness for a real trial.
+
+### Compare seating and descent separately
+
+```sh
+python tools/rover_lab/compare_seating.py height.json --seed 113520 --count 100 --experiment height
+python tools/rover_lab/compare_seating.py descent.json --seed 161302 --count 100 --experiment descent
+```
+
+The `fixed` and `observed` labels denote the reference and candidate in each pair. For `height` both descend directly and only the candidate compensates drift. For `descent` both compensate and only the candidate brakes before final approach. For `both` the original fixed-height direct motion is compared to both changes together. Every pair checks the same route and retained-load history. The descent comparison also requires equal placement heights.
+
+Report completion, holds and peak force distributions over all descents. The time and per-pair peak changes are for joint completions, with that denominator recorded separately. Forces are sums over simulated deck contacts. These experiments have no calibrated physical load rating. The timing change is the extra duration of the simulated motion, independent of host execution time.

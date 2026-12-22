@@ -177,6 +177,44 @@ def check(summary, record, samples, raw, profile):
             == summary["peak_deck_n"],
             "seating force",
         )
+        if "gentle" in summary or "gentle" in record:
+            soft = summary["gentle"]
+            require(
+                type(soft) is bool
+                and soft is record["gentle"]
+                and (not soft or summary["adapt"]),
+                "descent profile",
+            )
+            pause = record["pause_ms"]
+            lower = next(
+                (f["ms"] for f in record["inputs"] if f["action"] == "lower"), None
+            )
+            if soft and lower is not None:
+                require(pause is not None and lower - pause >= 1320, "braking interval")
+            if pause is not None:
+                require(
+                    soft
+                    and any(
+                        f["ms"] == pause and f["action"] == "lowering"
+                        for f in record["inputs"]
+                    ),
+                    "descent evidence",
+                )
+        if "gentle" in record or "deck_start_ms" in record:
+            start_ms = record["deck_start_ms"]
+            arrival = next(
+                (x["ms"] for x in record["inputs"] if x["action"] == "arrive"), None
+            )
+            if series:
+                require(
+                    start_ms == arrival
+                    and start_ms is not None
+                    and record["dt"] == 0.002
+                    and start_ms + 2 * len(series) == record["elapsed_ms"],
+                    "seating extent",
+                )
+            else:
+                require(start_ms is None, "unexpected descent")
         if transfer.phase == "verified":
             require(len(series) >= 50 and max(series) > 0, "missing support trace")
     adjusted = 0.0

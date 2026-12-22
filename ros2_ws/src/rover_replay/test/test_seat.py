@@ -79,3 +79,13 @@ def test_no_change_to_tracking_limit_or_drive():
     assert 0 < b["peak_deck_n"] < a["peak_deck_n"]
     assert b["tracking_rad"] < 0.012 and b["settled"]
     assert a["route"] == b["route"] and a["samples_sha256"] == b["samples_sha256"]
+
+
+def test_slow_finish_reduces_impact_without_changing_destination():
+    pytest.importorskip("mujoco")
+    a, b = trial(85555, gentle=False), trial(85555)
+    assert a["verified"] and b["verified"]
+    assert b["peak_deck_n"] < 0.6 * a["peak_deck_n"]
+    assert a["seat_m"] == b["seat_m"] and b["elapsed_ms"] > a["elapsed_ms"]
+    assert a["samples_sha256"] == b["samples_sha256"]
+    assert a["route"] == b["route"]

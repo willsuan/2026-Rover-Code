@@ -11,25 +11,35 @@ from rover_replay.mobile import trial
 from rover_replay.records import canonical, seal
 
 
-def compare(seed):
+def compare(job):
+    seed, experiment = job
     cv.setNumThreads(1)
     runs = {}
     for adjust in (False, True) if seed % 2 == 0 else (True, False):
-        t = trial(seed, adapt=adjust)
+        t = trial(
+            seed,
+            adapt=adjust or experiment == "descent",
+            gentle=adjust and experiment != "height",
+        )
         runs["observed" if adjust else "fixed"] = t
     a, b = runs["fixed"], runs["observed"]
     if a["route"] != b["route"] or a["samples_sha256"] != b["samples_sha256"]:
         raise ValueError("pre-placement inputs diverged")
+    if experiment == "descent" and a["seat_m"] != b["seat_m"]:
+        raise ValueError("height changed")
     return runs
 
 
-def summary(rows):
+def summary(rows, experiment="height"):
     def score(key):
         data = [r[key] for r in rows]
         success = [t for t in data if t["verified"]]
         peaks = [t["peak_deck_n"] for t in data if t["peak_deck_n"] is not None]
         return dict(
             verified=len(success),
+            median_ms=float(np.median([t["elapsed_ms"] for t in success]))
+            if success
+            else None,
             descents=len(peaks),
             deck_p95_n=float(np.percentile(peaks, 95)) if peaks else None,
             peak_deck_n=max(peaks, default=None),
@@ -50,8 +60,21 @@ def summary(rows):
         [int(r["observed"]["verified"]) - int(r["fixed"]["verified"]) for r in rows]
     )
     draws = np.random.default_rng(95430).choice(diff, (10000, len(diff))).mean(axis=1)
+    paired = [r for r in rows if all(x["verified"] for x in r.values())]
+    changes = [r["observed"]["peak_deck_n"] - r["fixed"]["peak_deck_n"] for r in paired]
     return dict(
         scope="synthetic-paired-mobile",
+        experiment=experiment,
+        matched_completions=len(paired),
+        reduced_force=sum(change < 0 for change in changes),
+        median_peak_change_n=float(np.median(changes)) if changes else None,
+        median_time_change_ms=float(
+            np.median(
+                [r["observed"]["elapsed_ms"] - r["fixed"]["elapsed_ms"] for r in paired]
+            )
+        )
+        if changes
+        else None,
         pairs=len(rows),
         fixed=score("fixed"),
         observed=score("observed"),
@@ -68,16 +91,22 @@ def main():
     p.add_argument("--seed", type=int, default=94271)
     p.add_argument("--count", type=int, default=100)
     p.add_argument("--workers", type=int, default=2)
+    p.add_argument(
+        "--experiment", choices=["height", "descent", "both"], default="height"
+    )
     args = p.parse_args()
     if not (1 <= args.count <= 1000 and 1 <= args.workers <= 16):
         p.error("bounds")
     rows = []
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        for item in pool.map(compare, range(args.seed, args.seed + args.count)):
+        for item in pool.map(
+            compare,
+            ((s, args.experiment) for s in range(args.seed, args.seed + args.count)),
+        ):
             rows.append(item)
             if len(rows) % 10 == 0:
                 print(len(rows), flush=True)
-    report = summary(rows)
+    report = summary(rows, args.experiment)
     seal(args.output, canonical(dict(**report, rows=rows)) + b"\n")
     print(canonical(report).decode())
     if report["observed"]["unsafe"] or report["fixed"]["unsafe"]:
