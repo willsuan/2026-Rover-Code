@@ -218,3 +218,13 @@ python tools/rover_lab/contrast_trials.py low-light.json --seed 812310 --scenes 
 ```
 
 Every setup has two valid targets and eight controls across separate renders. The latter include a same-ID pair with one side bright and one dim, conflicting IDs, incorrect panel scale, missing targets and axial errors of both signs. Compare the observer with and without the border and secondary-location tests. Any accepted control or axis error over 10 cm counts as wrong. The degraded positive adds blur, a smooth illumination gradient, noisy depth and random missing samples. Keep both numerator and denominator. Accuracy on accepted views alone misses the cost of holds. These are synthetic inputs from a shared ideal camera model.
+
+### Translate host timing into a stop hypothesis
+
+```sh
+python tools/rover_lab/writer_budget.py trial --output writer.json
+```
+
+The measured workload checks independent grants. This additional analysis asks a different question. If the same dispatches formed a continuous stream for a single already authorized task, could they keep a device updated? Treat the observed start as issue and completion plus an assumed 0, 2, 5 or 10 ms of ordered delay as arrival. Assume every other prerequisite remains valid to isolate host timing. Start with a fresh virtual grant. A successful update must arrive before both its own expiry and the previous writer deadline. The model cannot reset that deadline with a late sample.
+
+Report the elapsed time from each start to the **next** arrival in nanoseconds and also compare integer milliseconds on the same local clock. The latter can expire up to one millisecond sooner. The checker compares the first analytical rejection with `VirtualSink`, then challenges the latch with another sample. The remaining gap count describes timing opportunities only. The model never re-arms. The first and last partial periods are reported separately. An ongoing stream would still need fresh permission, sensor coverage, a qualified time mapping and an independent physical inhibit. Changing the timeout to fit the host trace would change the stopping assumptions.
