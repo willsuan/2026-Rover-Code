@@ -18,9 +18,9 @@ from .proposal import propose
 from .scene import calibration, make, DISTORTIONS, KNOWN, UNSEEN
 
 
-def offset_reading(view, rig, reading, shift):
+def offset_reading(view, rig, reading, shift, *, candidate=None):
     """Reacquire a visible cross section. Never command an extrapolated point."""
-    p = propose(view)
+    p = propose(view) if candidate is None else candidate
     if p.pixel is None or not 0.010 <= shift <= 0.032:
         return None
     point = np.array(p.point_m) + shift * np.array(p.direction)

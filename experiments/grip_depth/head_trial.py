@@ -25,9 +25,14 @@ def init(models, surface, head):
     classifier = HeadObserver(head)
 
 
-def review(seed, style, label, cover):
+def review(seed, style, label, cover, registered):
     raw, key = guard_trial.first_usable(seed, style, label, cover)
-    pair, truth = zip(*(capture(seed, label, style, k, cover) for k in range(2)))
+    pair, truth = zip(
+        *(
+            capture(seed, label, style, k, cover, registered=registered)
+            for k in range(2)
+        )
+    )
     start = time.perf_counter_ns()
     choice = decide(pair, classifier, guard_trial.surface)
     us = (time.perf_counter_ns() - start) / 1000.0
@@ -38,9 +43,13 @@ def review(seed, style, label, cover):
 
 
 def trial(job):
-    seed, style, negative, cover, physics = job
-    baseline, paired, key, truth, proposal = review(seed, style, "pick", cover)
-    wrong_base, wrong_pair, _, _, control = review(seed, style, negative, cover)
+    seed, style, negative, cover, physics, registered = job
+    baseline, paired, key, truth, proposal = review(
+        seed, style, "pick", cover, registered
+    )
+    wrong_base, wrong_pair, _, _, control = review(
+        seed, style, negative, cover, registered
+    )
     row = dict(
         seed=seed,
         style=style,
@@ -105,13 +114,13 @@ def report(rows, physics):
     )
 
 
-def jobs(seed, per, held, cover, physics):
+def jobs(seed, per, held, cover, physics, registered=False):
     labels = HELD_TOOLS if held else TRAIN_TOOLS
     rng = np.random.default_rng(seed)
     for i, style in enumerate(DISTORTIONS):
         order = rng.permutation(labels * math.ceil(per / len(labels)))
         for k in range(per):
-            yield seed + i * 10000 + k, style, str(order[k]), cover, physics
+            yield seed + i * 10000 + k, style, str(order[k]), cover, physics, registered
 
 
 def main():
@@ -124,10 +133,13 @@ def main():
     parser.add_argument("--cover", action="store_true")
     parser.add_argument("--held", action="store_true")
     parser.add_argument("--physics", action="store_true")
+    parser.add_argument("--registered", action="store_true")
     args = parser.parse_args()
     if not 1 <= args.workers <= 12 or not 1 <= args.per_style <= 2000 or args.seed < 0:
         parser.error("sweep bounds")
-    settings = jobs(args.seed, args.per_style, args.held, args.cover, args.physics)
+    settings = jobs(
+        args.seed, args.per_style, args.held, args.cover, args.physics, args.registered
+    )
     rows = []
     with ProcessPoolExecutor(
         max_workers=args.workers,
@@ -143,6 +155,7 @@ def main():
         seed=args.seed,
         cover=args.cover,
         physics=args.physics,
+        registered=args.registered,
         held=args.held,
         models_sha256=digest((args.models / "models.json").read_bytes()),
         head_sha256=digest((args.head / "head.json").read_bytes()),

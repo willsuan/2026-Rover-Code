@@ -41,12 +41,16 @@ class Snapshot:
     index: int
 
 
-def observe(frames, now, epoch, rig, calibration_id, index):
+def observe(frames, now, epoch, rig, calibration_id, index, *, registered=False):
     image = fuse(frames, now, epoch, calibration_id)
+    if registered:
+        from .register import register
+
+        return Snapshot(image, rig, register(image, rig), index)
     return Snapshot(image, rig, propose(image), index)
 
 
-def capture(seed, label, style, index, cover):
+def capture(seed, label, style, index, cover, *, registered=False):
     """Renderer-only adapter. Keep the answer key on the evaluator's side."""
     look = LOOKS[index]
     frames, truth = sequence(
@@ -57,7 +61,13 @@ def capture(seed, label, style, index, cover):
         Exposure(Stamp(1, j * 20, 1), j + 1, key, True, v) for j, v in enumerate(frames)
     )
     observed = observe(
-        exposures, 90, 1, calibration(seed, style, look=look), key, index
+        exposures,
+        90,
+        1,
+        calibration(seed, style, look=look),
+        key,
+        index,
+        registered=registered,
     )
     return observed, truth
 

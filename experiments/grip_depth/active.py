@@ -83,7 +83,9 @@ def decide(pair, identifier, surface):
     for k, base in enumerate(readings):
         now = pair[k]
         other = pair[1 - k]
-        shifted = offset_reading(now.image, now.rig, base, 0.024)
+        shifted = offset_reading(
+            now.image, now.rig, base, 0.024, candidate=now.candidate
+        )
         for item in (shifted, base):
             if item is None:
                 continue

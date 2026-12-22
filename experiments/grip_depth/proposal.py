@@ -183,56 +183,62 @@ def propose(view):
         axis, side, tail = _basis(mask)
         a, b = axis @ rotate, side @ rotate
         ref = origin + tail @ rotate - 0.032 * normal
-        # Map a canonical top surface back into *observed* pixels.
-        d = ref[2] + a[2] * Y + b[2] * X
-        px = (79.5 + f * (ref[0] + a[0] * Y + b[0] * X) / d).astype(np.float32)
-        py = (79.5 + f * (ref[1] + a[1] * Y + b[1] * X) / d).astype(np.float32)
-
-        def warp(array):
-            return cv.remap(array, px, py, cv.INTER_LINEAR)
-
-        support = warp(valid.astype(np.float32))
-        hm = warp(height.astype(np.float32)) / np.maximum(0.3, support)
-        gray = cv.cvtColor(view.rgb, cv.COLOR_RGB2GRAY).astype(np.float32)
-        contrast = np.clip(
-            0.5 + (gray - cv.GaussianBlur(gray, (9, 9), 2.5)) / 135.0, 0.0, 1.0
-        )
-        patch = np.stack(
-            [
-                np.clip(hm / 0.060, 0.0, 1.0),
-                warp(contrast),
-                support,
-                cv.GaussianBlur((hm > 0.014).astype(np.float32), (3, 3), 0.8),
-            ]
-        )
-        patch = np.rint(255 * patch).astype(np.uint8)
-        # Choose the closest visible central strip with coherent local height.
-        best = None
-        for row in (64, 67, 61, 70, 58, 73, 55):
-            for col in (39, 40, 38, 41):
-                x, y = int(round(float(px[row, col]))), int(round(float(py[row, col])))
-                if (
-                    not 2 <= x < SIZE - 2
-                    or not 2 <= y < SIZE - 2
-                    or not 0.018 < height[y, x] < 0.046
-                ):
-                    continue
-                patch_z = height[y - 2 : y + 3, x - 2 : x + 3]
-                good = float(np.mean((patch_z > 0.016) & (patch_z < 0.048)))
-                quality = good - 0.021 * abs(row - 64) - 0.026 * abs(col - 39.5)
-                if best is None or quality > best[0]:
-                    best = quality, x, y
-        if best is None or best[0] < 0.33:
-            return rejected("no_visible_grip")
-        quality, x, y = best
-        pos = D[y, x] * np.array([1 / f, 1 / f, 1]) * z[y, x]
-        return Candidate(
-            patch,
-            (x, y),
-            tuple(map(float, pos)),
-            tuple(map(float, a)),
-            match(hm) * min(1.0, quality / 0.7),
-            "proposal",
-        )
+        return projected(view, a, b, ref, height, valid)
     except (ValueError, np.linalg.LinAlgError) as exc:
         return rejected(str(exc))
+
+
+def projected(view, a, b, ref, height, valid):
+    """Measure a canonical head crop and retain a directly observed grip pixel."""
+    z, f = view.depth, view.focal
+    # Map a canonical top surface back into *observed* pixels.
+    d = ref[2] + a[2] * Y + b[2] * X
+    px = (79.5 + f * (ref[0] + a[0] * Y + b[0] * X) / d).astype(np.float32)
+    py = (79.5 + f * (ref[1] + a[1] * Y + b[1] * X) / d).astype(np.float32)
+
+    def warp(array):
+        return cv.remap(array, px, py, cv.INTER_LINEAR)
+
+    support = warp(valid.astype(np.float32))
+    hm = warp(height.astype(np.float32)) / np.maximum(0.3, support)
+    gray = cv.cvtColor(view.rgb, cv.COLOR_RGB2GRAY).astype(np.float32)
+    contrast = np.clip(
+        0.5 + (gray - cv.GaussianBlur(gray, (9, 9), 2.5)) / 135.0, 0.0, 1.0
+    )
+    patch = np.stack(
+        [
+            np.clip(hm / 0.060, 0.0, 1.0),
+            warp(contrast),
+            support,
+            cv.GaussianBlur((hm > 0.014).astype(np.float32), (3, 3), 0.8),
+        ]
+    )
+    patch = np.rint(255 * patch).astype(np.uint8)
+    # Choose the closest visible central strip with coherent local height.
+    best = None
+    for row in (64, 67, 61, 70, 58, 73, 55):
+        for col in (39, 40, 38, 41):
+            x, y = int(round(float(px[row, col]))), int(round(float(py[row, col])))
+            if (
+                not 2 <= x < SIZE - 2
+                or not 2 <= y < SIZE - 2
+                or not 0.018 < height[y, x] < 0.046
+            ):
+                continue
+            patch_z = height[y - 2 : y + 3, x - 2 : x + 3]
+            good = float(np.mean((patch_z > 0.016) & (patch_z < 0.048)))
+            quality = good - 0.021 * abs(row - 64) - 0.026 * abs(col - 39.5)
+            if best is None or quality > best[0]:
+                best = quality, x, y
+    if best is None or best[0] < 0.33:
+        return rejected("no_visible_grip")
+    quality, x, y = best
+    pos = D[y, x] * np.array([1 / f, 1 / f, 1]) * z[y, x]
+    return Candidate(
+        patch,
+        (x, y),
+        tuple(map(float, pos)),
+        tuple(map(float, a)),
+        match(hm) * min(1.0, quality / 0.7),
+        "proposal",
+    )

@@ -107,3 +107,13 @@ python -m grip_depth.head_trial "$out/edge-center" "$out/surface-net" "$out/head
 ```
 
 The `only` comparison replaces the whole original inspection. The `recover` comparison retains the unmodified first choice and requests the new procedure on abstention. For scoring, both sets of choices are generated even when the additional views would be unnecessary. Negative proposals are counted without physics. The reported selection timer excludes rendering, camera movement, exposure, fusion and the initial registration. It is a component time.
+
+### Full-outline registration
+
+`--registered` substitutes a [calibrated plane search](register.py) for the initial largest-component fit in the paired path. The search evaluates a symmetric T shape at 10° intervals, then a 1° search in a local window. The supported shaft and transverse head may be disconnected. It projects back into each original view and uses measured samples only. A fitted template alone identifies neither the tool nor a clear grasp. The workflow assumes one roughly centered tool of the declared size, a level calibrated table, stationary exposures and a camera facing that plane. The three-box plant has no surrounding clutter contacts. An accepted pixel and a successful model transfer do not establish real finger clearance.
+
+```sh
+python -m unittest grip_depth.test_register
+python -m grip_depth.head_trial "$out/edge-center" "$out/surface-net" "$out/head-net" independent.json \
+  --registered --held --physics --seed 31174000 --per-style 100 --workers 4
+```
