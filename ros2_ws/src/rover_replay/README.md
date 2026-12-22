@@ -116,3 +116,17 @@ A survey row uses a unique ID, a `fit` or `check` split, measured joint angles, 
 The analytic solver screens both elbow branches, approach direction, joint limits and singularity. The workspace contains simple conservative link envelopes, boxes and a floor. A recursive displacement bound tests intervening joint configurations. Plans include a reverse path to standoff and require fresh measured, referenced feedback and a stationary interlock. Any changed clearance needs revalidation. This fixture omits actual wiring, cable motion, chassis detail and load flex.
 
 The optional MuJoCo experiment compares the forward kinematics on 1,000 poses and exercises a single spring-loaded virtual key at two timesteps. The compensated case applies ideal bias forces and checks two trajectory durations. The uncompensated and laterally shifted cases expose failure modes. Only the finger and switch interact in the contact model. Joint response, masses, stiffness and the 0.012 rad tracking screen are illustrative.
+
+## Vertical practice keyboard
+
+```sh
+python -m rover_replay keyboard CUU --seed 311 --output panel.json
+python -m rover_replay keyboard CUU --fault display
+python tools/rover_lab/keyboard_bench.py --workers 4 --output codes.json
+```
+
+These commands need OpenCV with ArUco and MuJoCo 3.3.7. The stereo fixture is level and rectified. It estimates the panel transform using three identified corner tags, checks a fourth and then refines the pose against both images. The panel has a 19 mm nominal pitch and 16 mm key caps. The images and contacts share a virtual board but the pose solver gets only pixels, calibration and timestamps. There is no claim that the field keyboard has these markers or dimensions. Missing IDs, stale pairs or a shifted reference abort the trial.
+
+Each attempt starts with a clear display and an explicit hands-off announcement. The solver requires a new observation before pressing. The virtual plant has different joint zeros and lengths from the fitted model. It measures all 26 spring sliders throughout each segment. A new switch edge, release, sequence, character index and exact display prefix are required after returning to standoff. The fixture derives the display from the observed edges and can inject a display failure. A real display and the judges' reset must be checked independently. Interrupted attempts stay aborted. The trace includes virtual times and tip, key and switch coordinates for review.
+
+The default benchmark generates 40 strings including repeats, repeats four at half the timestep and injects eight faults into each of those four attempts. Limits are regression criteria for this fixture. No physical authorization, collision rating, panel survey, occlusion model, tool change qualification, or measured gravity compensation is implied.

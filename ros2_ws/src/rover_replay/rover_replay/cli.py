@@ -81,9 +81,27 @@ def main(argv=None):
     arm_input = arm.add_mutually_exclusive_group(required=True)
     arm_input.add_argument("--csv", type=Path)
     arm_input.add_argument("--fixture", type=Path)
+    keys = cmd.add_parser(
+        "keyboard", help="type a practice code in a disconnected contact model"
+    )
+    keys.add_argument("code")
+    keys.add_argument("--seed", type=int, default=311)
+    keys.add_argument("--fault", default="none")
+    keys.add_argument("--output", type=Path, help="save a detailed trace")
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
+        if args.action == "keyboard":
+            from .manip.key_trial import run as type_code
+
+            data = type_code(
+                args.code, args.seed, fault=args.fault, trace=bool(args.output)
+            )
+            if args.output:
+                seal(args.output, canonical(data) + b"\n")
+                del data["tip_trace_ms_xyz_travel"], data["key_centers"]
+            print(canonical(data).decode())
+            return 0
         if args.action == "route":
             from .route_trial import run_route
             from .tape import Tape, export_route
@@ -176,6 +194,13 @@ def main(argv=None):
                 dict(scope="offline", run=result.run.run_id, sha256=digest(raw))
             ).decode()
         )
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        AttributeError,
+        ImportError,
+    ) as exc:
         parser.error(str(exc))
     return 0
