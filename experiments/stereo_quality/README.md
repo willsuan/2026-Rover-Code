@@ -98,3 +98,32 @@ The 50 ms comparison is a workload screen. Measured latency depends on image siz
 Pass `--strips --compact --model model` to `stereo_replay.py` to process two image bands in both directions. Three auxiliary workers and the caller share a frame. Each band reads ten extra rows across the seam. Both origins are even. A preliminary odd-origin split changed some disparities near the boundary on this OpenCV build. This decomposition applies only to local block matching. Semi-global costs propagate across rows.
 
 Repeat `stereo_quality.speed` with `--strips --seed 99740 --repeats 5` and a fresh output. In 210 timed calls per option on the same shared host, median / p95 times were 67.4 / 111.3 ms (reference), 36.5 / 60.4 ms (compact + two directions) and 30.9 / 48.3 ms (compact + strips). The strip path was faster than two directions alone in 200/210 comparisons. All accepted depths and all validity masks matched. Nine strip calls exceeded 50 ms and one took 171 ms. The extra workers can compete with other tasks. Always measure contention, check the current capture age, and reject missed frames.
+
+## Does depth quality change a terrain decision?
+
+Run this comparison with the optional replay package and [CPU module](#optional-cpu-acceleration) available. The conventional fixture runs with the base Python packages only.
+
+```sh
+export PYTHONPATH="$ROOT/ros2_ws/src/rover_replay:$PYTHONPATH"
+.score/bin/python -m stereo_quality.mounts mounts.json
+.score/bin/python "$ROOT/tools/rover_lab/make_ground_fixture.py" ground
+.score/bin/python "$ROOT/tools/rover_lab/ground_replay.py" ground/depth ground/survey repeated.json
+cmp ground/inspection.json repeated.json
+.score/bin/python -m stereo_quality.terrain_eval model terrain.json --accelerate --seed 2810041 --count 45 --mount high
+```
+
+The low and high placements use the same simulated 384×240 lens, square focal lengths of 218 px and a 120 mm baseline. The baseline matches the [ZED 2i specifications](https://docs.stereolabs.com/docs/products/cameras/zed/specifications). Matching includes two independently sampled textured views, read noise, lighting, finite support, a masked body and a physical appearance gap. The other dimensions, lens intrinsics and depth algorithms are **hypotheses**. Confirm the team's lens variant, effective rectified projection, mask, camera mode, shutter timing, thermal state, mount flex and vibration. Do not transfer accuracy claims to the device.
+
+### Mounting conflict
+
+A projection sweep samples 16,610 poses for each of three hypothetical focal lengths. The forward axis ranges from 0.05 to 0.55 m, height 0.70 to 1.15 m and down angle −5 to 70°. It requires 4 px of margin in both views, checking discrete positions on five grades and all corners of a frontal 20 cm practice face in 60 configurations. A hypothetical deck obscures some rays. A panel in the frame can still fail to decode. The sweep omits mast flex, wheels, suspension, lens distortion and the moving arm. The grid and target cases are design choices.
+
+None of the 49,830 combinations covered every ground and marker case. At 218 px, the ground choice at x=0.35 m, height 1.15 m and pitch 52.5° down covered 5/5 ground and 6/60 marker cases. A flatter choice covered all 60 markers and none of the five complete ground strips. Measure the actual frustum, occlusions and mass/packaging constraints with the mechanical team. Compare existing supplementary views or separately qualified stationary viewpoints. A moving mount would change localization, calibration and timing assumptions.
+
+### Observations
+
+* In the pilot (`--seed 24437 --count 10`, both mounts), the deck obscured the immediate corridor in every low-mount passable trial. This falsified the unobstructed camera assumption. In two high-mount block trials the filtered plane extended slightly into a textureless patch where the conventional estimate stopped earlier. Removing outlying pixels can change the fitted support plane.
+* Freeze the high placement for 45 fresh setups × 11 conditions × 4 lighting/texture profiles. At a 1.4 m target, reciprocal block matching supplied support on 451/720 passable views. Filtering raised that to 455, with five gains and one regression. Taking the shorter estimate gave 450. Applying an additional projected support-window allowance gave 418. The semi-global reference supplied 355. This small downstream effect gives no basis to prefer the classifier for driving.
+* The block filter supported 179/180 granular, 180/180 shadowed, 96/180 dim and **0/180 periodic** passable views. None of the compared policies extended beyond the tested physical edges in 720 trials. That includes denied estimates. Counts share setup parameters and the virtual camera clock is fixed. A stand-alone camera cannot validate clearance or braking.
+
+For a recorded device replay, start with paired axial metres in the existing `run.json`/`.npz` format, a separately surveyed `mount.json` and Boolean `occluded.npy`. See the generated folder for exact fields. Set the survey identities and bind the original manifest and mask by SHA-256. Every True pixel is excluded. Verify directions, units and the mask for each physical configuration. The reader checks recorder-time eligibility, propagates clock resets and preserves held frames. It uses a hypothetical footprint, so `INSPECTED` is a geometry diagnostic only. A downstream consumer must qualify the actual exposure-to-use age and all other witnesses.
