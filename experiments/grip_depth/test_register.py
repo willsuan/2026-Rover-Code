@@ -29,6 +29,34 @@ class Registered(unittest.TestCase):
             self.assertLess(abs(math.remainder(heading - yaw, math.tau)), 0.06)
             self.assertGreater(strength, 0.8)
 
+    def test_spectrum_preserves_full_search(self):
+        rng = np.random.default_rng(8271)
+        rasters = [np.ones((160, 160), np.float32), np.zeros((160, 160), np.float32)]
+        for _ in range(50):
+            x, y = (
+                U * STEP + rng.uniform(-0.10, 0.10),
+                -V * STEP + rng.uniform(-0.10, 0.10),
+            )
+            yaw = rng.uniform(-np.pi, np.pi)
+            t, s = (
+                x * math.cos(yaw) + y * math.sin(yaw),
+                np.abs(x * math.sin(yaw) - y * math.cos(yaw)),
+            )
+            mask = ((t > -0.175) & (t < 0.115) & (s < 0.014)) | (
+                (t > 0.10) & (t < 0.15) & (s < 0.072)
+            )
+            raw = rng.uniform(0, 0.25, mask.shape)
+            raster = np.where(mask, 1 - raw, raw).astype(np.float32)
+            rasters.append(raster)
+        for raster in rasters:
+            expected = align(raster, cached=False)
+            actual = align(raster)
+            if expected is None:
+                self.assertIsNone(actual)
+            else:
+                np.testing.assert_array_equal(actual[0], expected[0])
+                self.assertEqual(actual[1:], expected[1:])
+
     def test_no_data(self):
         self.assertIsNone(align(np.zeros((160, 160), np.float32)))
         with self.assertRaises(ValueError):

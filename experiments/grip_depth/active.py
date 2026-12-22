@@ -79,26 +79,31 @@ def decide(pair, identifier, surface):
     flags.update(axis_error=abs(diff), cross_error=float(across), gap=gap)
     if abs(diff) > 0.11 or across > 0.0075 or gap > 0.035:
         return Choice(None, "geometry_disagreement", **flags)
-    choices = []
-    for k, base in enumerate(readings):
-        now = pair[k]
-        other = pair[1 - k]
-        shifted = offset_reading(
-            now.image, now.rig, base, 0.024, candidate=now.candidate
-        )
-        for item in (shifted, base):
+    # A valid shifted point always outranks an unshifted one. Resolve both
+    # shifted alternatives first, and only pay for the fallback if necessary.
+    for shifted in (True, False):
+        choices = []
+        for k, base in enumerate(readings):
+            now, other = pair[k], pair[1 - k]
+            item = (
+                offset_reading(now.image, now.rig, base, 0.024, candidate=now.candidate)
+                if shifted
+                else base
+            )
             if item is None:
                 continue
             try:
                 pixel = _other_pixel(item, other)
                 primary = surface.score(crop(now.image, now.rig, item.pixel))
+                if primary < surface.cutoff:
+                    continue
                 check = surface.score(crop(other.image, other.rig, pixel))
             except ValueError:
                 continue
             lower = min(primary, check)
             if lower >= surface.cutoff:
-                rank = (item != base, lower, base.score, -base.index)
+                rank = (lower, base.score, -base.index)
                 choices.append((rank, Pick(base, item, lower)))
-    if not choices:
-        return Choice(None, "surface", **flags)
-    return Choice(max(choices, key=lambda x: x[0])[1], "observed", **flags)
+        if choices:
+            return Choice(max(choices, key=lambda x: x[0])[1], "observed", **flags)
+    return Choice(None, "surface", **flags)

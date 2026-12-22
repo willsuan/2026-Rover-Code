@@ -34,11 +34,39 @@ def _filter(degrees, scale):
     return weights
 
 
-def align(raster):
+@lru_cache(maxsize=196)
+def _spectrum(n, degrees, scale):
+    template = _filter(degrees, scale)
+    padded = np.zeros((n, n), np.float32)
+    padded[: len(template), : len(template)] = template
+    return cv.dft(padded)
+
+
+def _shortlist(image, angles, scale):
+    """Share the image transform. Rescore close contenders using the reference matcher."""
+    n = cv.getOptimalDFTSize(max(image.shape))
+    h, w = image.shape
+    transform = cv.dft(cv.copyMakeBorder(image, 0, n - h, 0, n - w, cv.BORDER_CONSTANT))
+    last = 96 // scale - 1
+    values = []
+    for deg in angles:
+        product = cv.mulSpectrums(
+            transform, _spectrum(n, deg % 360, scale), 0, conjB=True
+        )
+        heat = cv.idft(product, flags=cv.DFT_SCALE)
+        # Restrict to the non-wrapping part of circular correlation.
+        values.append(cv.minMaxLoc(heat[: h - last, : w - last])[1])
+    floor = max(values) - 0.0001
+    return [a for a, v in zip(angles, values) if v >= floor]
+
+
+def align(raster, *, cached=True):
     if (
         raster.dtype != np.float32
         or raster.shape != (160, 160)
         or not np.isfinite(raster).all()
+        or raster.min() < 0
+        or raster.max() > 1.00001
     ):
         raise ValueError("registration_raster")
     half = cv.resize(raster, (80, 80), interpolation=cv.INTER_AREA)
@@ -48,15 +76,18 @@ def align(raster):
         _, strength, _, (x, y) = cv.minMaxLoc(heat)
         return strength, degrees, x, y
 
-    coarse = max(response(half, a, 2) for a in range(0, 360, 10))
+    def best(image, angles, scale):
+        if cached:
+            angles = _shortlist(image, angles, scale)
+        return max(response(image, a, scale) for a in angles)
+
+    coarse = best(half, range(0, 360, 10), 2)
     if coarse[0] < 0.32:
         return None
     _, angle, x, y = coarse
     r0, c0 = max(0, y * 2 - 7), max(0, x * 2 - 7)
     window = raster[r0 : 2 * y + 103, c0 : 2 * x + 103]
-    strength, degrees, col, row = max(
-        response(window, i, 1) for i in range(angle - 7, angle + 8)
-    )
+    strength, degrees, col, row = best(window, range(angle - 7, angle + 8), 1)
     if strength < 0.44:
         return None
     origin = np.array([(c0 + col - 32) * STEP, (32 - r0 - row) * STEP, 0.0])
@@ -64,7 +95,7 @@ def align(raster):
     return origin, yaw, strength
 
 
-def register(view, rig):
+def register(view, rig, *, cached=True):
     """Assume a level, surveyed table, a fixed work area and known shaft size."""
     z, f = view.depth, view.focal
     if (
@@ -110,7 +141,7 @@ def register(view, rig):
     py = (79.5 + f * camera(1) / depth).astype(np.float32)
     raised = ((height > 0.013) & (height < 0.058)).astype(np.float32)
     score = cv.remap(raised, px, py, cv.INTER_LINEAR)
-    matched = align(score)
+    matched = align(score, cached=cached)
     if matched is None:
         return rejected("shaft_support")
     center, angle, _ = matched
