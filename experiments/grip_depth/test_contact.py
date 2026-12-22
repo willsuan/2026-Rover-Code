@@ -82,3 +82,28 @@ class MultiView(unittest.TestCase):
         self.assertIsNone(choose((a, None, c), "best"))
         self.assertIsNone(choose((None, None, c), "two"))
         self.assertIsNone(choose((None, None, None), "best"))
+
+
+class Balance(unittest.TestCase):
+    def test_new_point_must_be_observed(self):
+        import dataclasses
+        import numpy as np
+        from .balance import offset_reading
+        from .multiview import Reading
+        from .center import recenter
+        from .proposal import propose
+
+        view, truth = make(73480, "pick", "clear")
+        rig = calibration(73480, "clear")
+        p = propose(view)
+        c = recenter(view, p)
+        xyz, angle = locate(rig, c.point_m, p.direction)
+        old = Reading(0, xyz, angle, 18.0, c.pixel)
+        found = offset_reading(view, rig, old, 0.024)
+        self.assertIsNotNone(found)
+        self.assertTrue(truth.hit(found.pixel))
+        self.assertGreater(math.dist(old.point, found.point), 0.010)
+        self.assertLess(math.dist(old.point, found.point), 0.035)
+        self.assertIsNone(offset_reading(view, rig, old, 0.05))
+        missing = dataclasses.replace(view, depth=np.full_like(view.depth, np.nan))
+        self.assertIsNone(offset_reading(missing, rig, old, 0.024))

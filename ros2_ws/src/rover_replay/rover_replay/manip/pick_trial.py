@@ -111,13 +111,21 @@ def transfer(
     speed=False,
     stabilize=False,
     stand=0.083,
+    placement_offset=(0.0, 0.0),
 ):
     """The planner receives only the estimate, its axis and a fixed destination.
 
     Item pose and actual dimensions enter the physics and evaluation only.
     """
     arm = calibrate(fixture(seed + 970)).arm
-    path = pickup_path(arm, estimate, target, direction, stand=stand)
+    if len(placement_offset) != 2 or not math.hypot(*placement_offset) <= 0.04:
+        raise ValueError("placement_offset")
+    release = (
+        target[0] + placement_offset[0],
+        target[1] + placement_offset[1],
+        target[2],
+    )
+    path = pickup_path(arm, estimate, release, direction, stand=stand)
     sim = Gripper(
         source, axis, path[0], mass=kg, width=gap, friction=mu, dt=dt, tool=tool
     )
@@ -280,6 +288,7 @@ def transfer(
         velocity_compensation=speed,
         roll_feedback=stabilize,
         final_error_m=math.dist(sim.load.xpos[:2], target[:2]),
+        placement_target=release,
         destination=target,
         source=source,
         inputs_sha256=digest(canonical(tape)),
