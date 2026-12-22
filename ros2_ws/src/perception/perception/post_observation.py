@@ -106,7 +106,7 @@ def _refine_edges(gray, corners):
     return refined
 
 
-def _marker(gray, marker_id):
+def _candidates(gray):
     aruco = cv.aruco
     dictionary = aruco.getPredefinedDictionary(aruco.DICT_4X4_50)
     normalized = cv.LUT(gray, _DECODE_LUT)
@@ -121,12 +121,21 @@ def _marker(gray, marker_id):
         corners, ids, _ = aruco.detectMarkers(normalized, dictionary)
     if ids is None:
         raise Rejected('no_marker')
+    return corners, np.asarray(ids).reshape(-1)
+
+
+def _marker(gray, marker_id):
+    corners, ids = _candidates(gray)
     if np.size(ids) != 1 or len(corners) != 1:
         raise Rejected('multiple_markers')
     # Python bindings return either (N, 1) or (N,) depending on the build.
     if int(np.asarray(ids).item()) != marker_id:
         raise Rejected('wrong_marker')
-    pixels = corners[0].reshape(4, 2).copy()
+    return _refined(gray, corners[0])
+
+
+def _refined(gray, candidate):
+    pixels = candidate.reshape(4, 2).copy()
     side = float(np.min(np.linalg.norm(pixels - np.roll(pixels, 1, axis=0), axis=1)))
     if side < 12:
         raise Rejected('undersampled')
@@ -172,9 +181,16 @@ def observe_post(gray, depth_m, camera, marker_id, edge_m):
     if depth_m.shape != gray.shape or depth_m.dtype not in (np.float32, np.float64):
         raise Rejected('depth_format')
 
-    k = camera.matrix()
     try:
         corners, side = _marker(gray, marker_id)
+    except cv.error as exc:
+        raise Rejected('vision_error') from exc
+    return _estimate(depth_m, camera, edge_m, corners, side)
+
+
+def _estimate(depth_m, camera, edge_m, corners, side):
+    k = camera.matrix()
+    try:
         a = edge_m / 2
         obj = np.array([[-a, a, 0], [a, a, 0], [a, -a, 0], [-a, -a, 0]], float)
         ok, rot, pos = cv.solvePnP(obj, corners.astype(float), k, None)

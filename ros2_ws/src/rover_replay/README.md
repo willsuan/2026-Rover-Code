@@ -63,3 +63,11 @@ python tools/terrain_native/compare.py /path/to/study/terrain
 ```
 
 The default automatically uses the compiled module when available. Pass `backend="python"` or `backend="native"` to `Terrain.solve` to force the comparison. The C++ version copies the cost raster before releasing the interpreter lock. The timing script alternates order and requires exact equality of paths, costs and node counts. Its resampling interval describes timing variation in those repeated paired solves only.
+
+## Practice post camera and local lock
+
+`python -m rover_replay prism --seed 260334 --scenes 500 --output views.json` runs six cases per randomized camera setup. The camera renders a vertical, equilateral three-face prism using projective texture mapping, axial depth, pixel coverage and a depth buffer. Its 20 cm face and 15 cm detected square are fixture dimensions. Verify the actual marker geometry, pose, lens mode, tag IDs and mount before evaluating any physical observations.
+
+The single-board baseline returns a **face** center. Its offset from the prism axis reflects the geometry as well as estimation error. The new [prism observer](../perception/perception/post_prism.py) checks the square, depth plane, inward normal and consistency of decoded faces. A second thin face must match the other face's predicted geometry and depth. It adds no independent position estimate. Different posts, conflicting roles, and unsupported range or depth are rejected. The level-camera assumption excludes general pitch and roll. The renderer shares the same pinhole and idealized shape assumptions. Subpixel synthetic results do not establish field accuracy.
+
+`PostLock` transforms observations through continuous odometry at capture. Three consistent frames in the live time window are required. The oldest observation limits eligibility. Negative evidence clears the lock. The terminal approach uses a nearest-body-point band and an uncertainty margin, with correlated terms supported in the projection Jacobian. Any deployment would need measured covariance, surveyed footprints, motion bounds and independent arrival evidence.

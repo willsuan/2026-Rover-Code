@@ -56,9 +56,24 @@ def main(argv=None):
     )
     terrain.add_argument("source", type=Path)
     terrain.add_argument("--output", type=Path)
+    prism = cmd.add_parser(
+        "prism", help="score single-board and three-face post estimators"
+    )
+    prism.add_argument("--seed", type=int, default=95331)
+    prism.add_argument("--scenes", type=int, default=100)
+    prism.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
+        if args.action == "prism":
+            from .prism_trial import prism_trial
+
+            result = prism_trial(args.seed, args.scenes)
+            if args.output:
+                seal(args.output, canonical(result) + b"\\n")
+            del result["rows"]
+            print(canonical(result).decode())
+            return 0
         if args.action == "terrain":
             from .terrain_trial import terrain_trial
 
