@@ -160,3 +160,18 @@ The optional `--effort-n 9.2` arm experiment runs a third simulation. It compare
 python -m grip_depth.clearance_trial "$out/head-net" "$out/surface-net" paired-solid.json \
   --physics --landing --turn --effort-n 9.2 --seed 41350000 --per-cell 20 --workers 2
 ```
+
+### Replay one whole two-camera transfer
+
+```sh
+python -m grip_depth.transfer_review record "$out/turn" "$out/head-net" "$out/surface-net"
+python -m grip_depth.transfer_review verify "$out/turn" "$out/head-net" "$out/surface-net"
+python -m grip_depth.transfer_review record "$out/pinched" "$out/head-net" "$out/surface-net" \
+  --case pinch --label pick --seed 900 --style clear
+```
+
+The trial stores the raw exposure arrays and camera record separately from the scenario recipe. The observer processes the saved capture and model bundles. It checks the finger corridors, then considers landing and wrist angle. Only after that decision does the scorer evaluate the selected pixel, attach solid geometry to the physics fixture and score the free load. The inspection uses the transfer ledger, jaw feedback and post-hold samples. A target rejection, a false selection, a model slip and a missing placement witness all have different outcomes.
+
+`verify` re-creates the recorded fixture and compares every file, including motion and action feedback, byte for byte. Repeat it in the same pinned numerical environment. It does not rewrite a receipt. A replay match can reproduce a failure. Check `score.verified` separately. For a second codec check, run `python -m rover_replay inspect-pickup TRANSFER/transfer.json --native` from the installed ROS environment. The ROS process only needs the saved transfer. Place any new report outside the sealed recording directory.
+
+For existing camera recordings use `grip_depth.pair_review inspect --swept` to inspect a point. The full transfer fixture only supports generated scenes. None of these commands control anything.

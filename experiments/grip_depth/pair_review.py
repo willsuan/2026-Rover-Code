@@ -171,14 +171,14 @@ def prepare(record, rgb, depth):
     return pair
 
 
-def inspect(folder, head_dir, surface_dir):
+def evaluate(folder, head_dir, surface_dir, *, swept=False):
     raw = (folder / "capture.json").read_bytes()
     record = parse(raw)
     rgb, depth = read_arrays(folder / "frames.npz", record["sha256"])
     pair = prepare(record, rgb, depth)
     observer = HeadObserver(head_dir)
     surface = Surface(surface_dir)
-    choice = decide(pair, observer, surface)
+    choice = decide(pair, observer, surface, swept=swept)
     result = dict(
         schema="paired-review-v1",
         scope="offline-synthetic-model",
@@ -208,10 +208,16 @@ def inspect(folder, head_dir, surface_dir):
             fused_axial_depth_m=float(pair[index].image.depth[y, x]),
             lower_surface_score=choice.pick.score,
         )
-    return result
+    if swept:
+        result["screen"] = "observed-finger-corridors-v1"
+    return result, pair, choice
 
 
-def fixture(folder, seed, style, label, cover):
+def inspect(folder, head_dir, surface_dir, *, swept=False):
+    return evaluate(folder, head_dir, surface_dir, swept=swept)[0]
+
+
+def encoded_fixture(seed, style, label, cover, *, barriers=None):
     from .scene import sequence, calibration
 
     cams = []
@@ -220,7 +226,14 @@ def fixture(folder, seed, style, label, cover):
     for i, look in enumerate(LOOKS):
         rig = calibration(seed, style, look=look)
         frames, _ = sequence(
-            seed, label, style, look=look, sample=1 + i * 8, count=5, cover=cover
+            seed,
+            label,
+            style,
+            look=look,
+            sample=1 + i * 8,
+            count=5,
+            cover=cover,
+            barriers=barriers,
         )
         name = f"fixture-{i}"
         key = f"static-{i}"
@@ -254,7 +267,6 @@ def fixture(folder, seed, style, label, cover):
     buf = io.BytesIO()
     np.savez(buf, rgb=np.array(rgb), depth=np.array(depth))
     raw = buf.getvalue()
-    seal(folder / "frames.npz", raw)
     info = dict(
         schema=FORMAT,
         source="synthetic",
@@ -267,6 +279,12 @@ def fixture(folder, seed, style, label, cover):
         frames=rows,
         sha256=digest(raw),
     )
+    return info, raw
+
+
+def fixture(folder, seed, style, label, cover, *, barriers=None):
+    info, raw = encoded_fixture(seed, style, label, cover, barriers=barriers)
+    seal(folder / "frames.npz", raw)
     seal(folder / "capture.json", canonical(info) + b"\n")
     return info
 
@@ -289,13 +307,18 @@ def main():
     for name in ("folder", "head", "surface"):
         read.add_argument(name, type=Path)
     read.add_argument("--output", type=Path)
+    read.add_argument(
+        "--swept",
+        action="store_true",
+        help="require visual clearance along both pad corridors",
+    )
     args = p.parse_args()
     cv.setNumThreads(1)
     if args.command == "fixture":
         info = fixture(args.folder, args.seed, args.style, args.label, args.cover)
         print(info["sha256"])
     else:
-        result = inspect(args.folder, args.head, args.surface)
+        result = inspect(args.folder, args.head, args.surface, swept=args.swept)
         if args.output:
             seal(args.output, canonical(result) + b"\n")
         print(canonical(result).decode())
