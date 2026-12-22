@@ -75,6 +75,12 @@ def main(argv=None):
     )
     replay.add_argument("tape", type=Path)
     replay.add_argument("--journal", type=Path)
+    arm = cmd.add_parser(
+        "fit-arm", help="estimate link lengths and joint offsets from a tip survey"
+    )
+    arm_input = arm.add_mutually_exclusive_group(required=True)
+    arm_input.add_argument("--csv", type=Path)
+    arm_input.add_argument("--fixture", type=Path)
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
@@ -122,6 +128,21 @@ def main(argv=None):
             from .fusion_trial import fusion_trial
 
             print(canonical(fusion_trial(args.seed)).decode())
+            return 0
+        if args.action == "fit-arm":
+            from .manip.calibration import describe, fixture
+
+            raw = fixture() if args.fixture else args.csv.read_bytes()
+            if args.fixture:
+                seal(args.fixture, raw)
+            print(
+                canonical(
+                    dict(
+                        scope="generated" if args.fixture else "provided-trace",
+                        **describe(raw),
+                    )
+                ).decode()
+            )
             return 0
         if args.action == "fit-drive":
             from .identification import describe, fixture

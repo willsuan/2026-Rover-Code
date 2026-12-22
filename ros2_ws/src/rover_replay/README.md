@@ -99,3 +99,20 @@ python tools/rover_lab/rehearse_routes.py --seed 357620 --count 200 --fault-seed
 ```
 
 This runs 200 independent synthetic approaches and injects each fault for five seeds. All attempts remain in the file, including failures to reach an injector. The script fails for missing injections, prohibited outcomes or less than 90% verified approaches. This is a regression screen for this model. The frame fallback searches additional adaptive threshold windows only when a prism result is ambiguous. It preserves the union of decoded candidates, rejects inconsistent IDs and applies the same geometry, depth and expiry gates.
+
+## Arm calibration and contact fixtures
+
+```sh
+python -m rover_replay fit-arm --fixture generated-arm.csv
+python -m rover_replay fit-arm --csv generated-arm.csv
+# Optional independent physics check with mujoco==3.3.7
+python tools/rover_lab/arm_physics.py --output arm-check.json --xml virtual-key.xml
+```
+
+The `arm-dev` snapshot (3268924a) integrates the requested joint rate on three axes. Its step and direction pins are unresolved. That state cannot establish measured position. The three-axis fixture tests what is reachable without a controlled wrist. The five-axis fixture adds hypothetical pitch and roll, with no independent tool yaw. All dimensions, joint limits, rates, hold assumptions, clearances and key travel are test parameters. There is no hardware controller here.
+
+A survey row uses a unique ID, a `fit` or `check` split, measured joint angles, an independent three-dimensional tip position and a positive survey uncertainty. The robust fit estimates three lengths, mounting height and four angle offsets. Roll about an axial tip is unobservable from position, so it is excluded. The reported parameter uncertainties are local linear approximations. A held-out pose, fitted residual or low condition number cannot establish payload deflection, backlash, gravity support or field accuracy.
+
+The analytic solver screens both elbow branches, approach direction, joint limits and singularity. The workspace contains simple conservative link envelopes, boxes and a floor. A recursive displacement bound tests intervening joint configurations. Plans include a reverse path to standoff and require fresh measured, referenced feedback and a stationary interlock. Any changed clearance needs revalidation. This fixture omits actual wiring, cable motion, chassis detail and load flex.
+
+The optional MuJoCo experiment compares the forward kinematics on 1,000 poses and exercises a single spring-loaded virtual key at two timesteps. The compensated case applies ideal bias forces and checks two trajectory durations. The uncompensated and laterally shifted cases expose failure modes. Only the finger and switch interact in the contact model. Joint response, masses, stiffness and the 0.012 rad tracking screen are illustrative.
