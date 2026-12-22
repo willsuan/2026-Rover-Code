@@ -153,3 +153,22 @@ The supplied profile names **synthetic** inputs only. To qualify a different rec
 The pairer keeps at most six received samples per input. Duplicate stamps, epoch resets, frame mismatch and mode changes require restarting with a new identity. Reject future or expired measurements at use. If a topic stops, there is no new result. The consumer must expire the old observation. The header is image capture time. TTL is shortened when depth is older than the image, and the consumer must also subtract clock uncertainty. The optical point is never an arrival claim. Ignore rotation and the generic detector score for this position-only geometry check. INVALID has no usable location.
 
 The observer handles only one marker in a calibrated station. A multi-marker scene, unknown 3D transforms, unbounded timing, motion, calibration drift and real obstacle clearance require separate validation.
+
+## Paced CPU fixture
+
+From the repository root, include `ros2_ws/src/rover_replay`, `ros2_ws/src/perception` and `experiments` on `PYTHONPATH`. Add the built extension from `tools/terrain_native` to exercise native A*. The optional grip worker needs the two frozen CPU bundles from `experiments/grip_depth`. Use a fresh local directory for each run.
+
+```sh
+python tools/rover_lab/load_replay.py --seconds 30 --mode process --wait staged --output trial
+python tools/rover_lab/check_load.py trial --ring --require-clean
+
+python tools/rover_lab/load_replay.py --seconds 3600 --mode process --wait staged \
+  --backend native --models "$out/edge" --guard "$out/surface-net" --output sustained
+python tools/rover_lab/check_load.py sustained --ring --output sustained-check.json
+```
+
+The test paces independent lease, camera, recorder and terrain jobs at 50, 20, 10 and 5 Hz. With weights, a fifth job exercises grip scoring at 4 Hz. Each worker processes generated inputs. The lease test repeats a virtual grant, command, coverage decision and expiry. It cannot measure physical stopping time. Camera and recording jobs use a bank of 16 observations. The recorder cycles through 16 fixed pages with JPEG previews and millimetre depth PNGs. It does not implement a flight recorder.
+
+`--mode thread` shares a process. `--mode process` isolates the interpreters. `--wait direct` waits to the scheduled start. The staged mode allows several shorter waits near the deadline without priority changes or busy spinning. The control variant uses tighter waits on the lease worker only. Jobs skip superseded slots. Raw NPY columns hold slot index, actual start and end in monotonic nanoseconds from the common origin and job-specific result. The last column counts eligible observations or successful lease checks, recorded bytes or expanded cells. Result differences on variable inputs need separate interpretation.
+
+Report dispatch delay, work and response time separately. A late completion still counts as a completed job. A skipped slot is an independent missing result. The checker recomputes counts and quantiles from all traces, lists exceptions and can decode the retained preview ring. CPU time divided by wall duration is an approximate core equivalent. Peak RSS uses process high-water marks. Do not sum thread RSS. This test omits physical sensor I/O, the DDS graph, GPU load, power, clock scaling, thermal measurements and the rover enclosure.
