@@ -66,3 +66,21 @@ build/link/legacy_trace
 ```
 
 The exercise splits client packets and telemetry into chunks from 1 to 64 bytes. It checks normalized values, mode changes, heartbeat-only expiry, fresh-mode requirements and release behavior. The final diagnostic delays the whole input before the receiver sees it. v2 has no sender timestamp. Clearing old receiver state cannot establish when a newly arrived request was created. Compare this with v3's explicit generation time. Never substitute v2 normalized fields for v3 SI-scaled fields. A successful core test does not validate the team's actual radio, GUI, ROS graph or physical outputs.
+
+## Compare CPU timing
+
+A shorter function can still wake too late. The [timing experiment](../rover_lab/native_timing.py) separates release, job duration and wall time between writes. On macOS or Linux, install pybind11 and the offline lab dependencies, then build in Release mode.
+
+```sh
+cmake -S tools/lease_v3 -B build/pulse -DROVER_TIMING=ON -DCMAKE_BUILD_TYPE=Release \
+  -DPython_EXECUTABLE="$(command -v python3)" -Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"
+cmake --build build/pulse
+export PYTHONPATH="$PWD/build/pulse:$PWD/experiments:$PWD/ros2_ws/src/rover_replay:$PWD/ros2_ws/src/perception:$PWD/tools/rover_lab:$PYTHONPATH"
+python3 tools/rover_lab/native_timing.py run/pulse --seconds 30 --backend python \
+  --models "$WEIGHTS/edge-center" --guard "$WEIGHTS/surface-net"
+python3 tools/rover_lab/native_timing.py run/pulse --verify --ring
+```
+
+Three isolated processes exercise a newly encoded ACK and DRIVE, window checks, one endpoint write and its expiry on each slot. They share one clock origin with four other processes (marker detection, preview compression and recording, route planning, grasp screening). The Python and C++ variants use 20 ms periods with staged sleeps. A second C++ variant uses 10 ms. The C++ clock must fall within the enclosing Python samples. Calibration is repeated at the end. There is no scheduler tuning, busy wait, serial port, motor, task selection or plant. Shared routes use Python above. For the optional native backend build [terrain_native](../terrain_native), add its module to `PYTHONPATH` and use `--backend native`.
+
+Each job is independent. The offline reviewer separately models an uninterrupted grant on the recorded clock with in-order hypothetical delays of 0, 2 and 5 ms. Later elapsed intervals are diagnostic only once a timeout trips. Omit `--ring` for packaged traces without preview pages. The verifier reconstructs timing statistics and modeled outcomes. It cannot establish machine provenance or absolute hardware limits. Compare language variants within the same timed trial. The earlier Python-only workload included additional task and plant work.

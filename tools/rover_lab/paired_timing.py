@@ -50,7 +50,7 @@ def compare_intervals(left, right, seconds):
     )
 
 
-def review(folder, seconds, ring=False):
+def review(folder, seconds, ring=False, *, variants=ARMS):
     natural(seconds, 2, 7200)
     common = folder / "shared"
     shared = load.review(common, seconds, load.JOBS[1:])
@@ -58,7 +58,7 @@ def review(folder, seconds, ring=False):
         raise ValueError("incomplete_ring")
     arms = {}
     records = {}
-    for name, wait, period in ARMS:
+    for name, wait, period in variants:
         job = load.Job("lease", period)
         stats = load.review(folder / name, seconds, (job,))["lease"]
         trace = np.load(folder / name / "lease.npy", allow_pickle=False)
@@ -72,9 +72,9 @@ def review(folder, seconds, ring=False):
             scenarios.append(r)
         arms[name] = dict(wait=wait, timing=stats, model=scenarios)
     paired = {
-        k: compare_intervals(records["staged50"], v, seconds)
+        k: compare_intervals(records[variants[0][0]], v, seconds)
         for k, v in records.items()
-        if k != "staged50"
+        if k != variants[0][0]
     }
     return dict(shared=shared, arms=arms, paired=paired)
 
