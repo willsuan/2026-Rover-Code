@@ -3,6 +3,7 @@
 import argparse
 from collections import deque
 from dataclasses import asdict
+from io import BytesIO
 import json
 from math import dist, hypot, isfinite
 from pathlib import Path
@@ -10,6 +11,7 @@ import sys
 from zipfile import BadZipFile
 
 import numpy as np
+from post_dataset import dataset
 from perception.post_observation import Camera, Rejected, observe_post
 
 MS = 1_000_000
@@ -31,11 +33,8 @@ def _require(ok, reason):
         raise Rejected(reason)
 
 
-def _load_pair(folder, name):
-    path = (folder / name).resolve()
-    if path.parent != folder or path.suffix != '.npz' or name != path.name:
-        raise ValueError('expected a local .npz filename')
-    with np.load(path, allow_pickle=False) as pair:
+def _load_pair(payload):
+    with np.load(BytesIO(payload), allow_pickle=False) as pair:
         return pair['gray'], pair['z_m']
 
 
@@ -155,33 +154,15 @@ class Replay:
         return result
 
 
-def _unique(items):
-    obj = dict(items)
-    if len(obj) != len(items):
-        raise ValueError('duplicate JSON key')
-    return obj
-
-
 def replay(folder):
     """Read one immutable directory. Survey labels are intentionally never loaded."""
-    root = Path(folder).resolve()
-    spec = json.loads((root / 'run.json').read_text(encoding='utf-8'), object_pairs_hook=_unique)
+    spec, run_sha, samples = dataset(folder)
     state = Replay(spec)
-    seen = set()
-    files = set()
-    rows = spec['observations']
-    if not isinstance(rows, list) or not rows:
-        raise ValueError('expected at least one observation')
     receipts = []
-    for row in rows:
-        sample = row['sample']
-        if not isinstance(sample, str) or not sample.strip() or sample in seen:
-            raise ValueError('invalid or repeated sample ID')
-        seen.add(sample)
-        if row['file'] in files:
-            raise ValueError('reused frame file')
-        files.add(row['file'])
-        receipts.append(state.step(row, lambda: _load_pair(root, row['file'])))
+    for row, payload, frame_sha in samples:
+        receipt = state.step(row, lambda data=payload: _load_pair(data))
+        receipt.update(run_sha256=run_sha, frame_sha256=frame_sha)
+        receipts.append(receipt)
     return receipts
 
 

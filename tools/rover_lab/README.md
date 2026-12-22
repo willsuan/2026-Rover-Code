@@ -38,6 +38,10 @@ Make a new folder containing `run.json` and one `.npz` per observation. Start fr
 
 Real recordings return only `OBSERVED` or `REFUSED`. `OBSERVED` establishes a candidate position, with no pose orientation, global coordinates, terminal goal or evidence of stopping. The input manifest supplies identity and clock claims. Verify them against independent records. Recorder time supports an acquisition check only. It excludes downstream inference and controller latency.
 
+## Compare with a survey
+
+Use the [independent survey scorer](survey.md) to count every positive, miss and false accept. Receipts include SHA-256 digests for the manifest and each image archive. Hashing and file I/O are outside the observer benchmark.
+
 ## Screening assumptions
 
 * All checks are provisional. Require exactly one decoded ID. Refuse small tags below 12 px, invalid projection, corner RMS over 2 px or nonpositive depth. Cross-check axial patch median with PnP within 8 cm. At least 80% of the patch must be finite and positive, with MAD at most 25 mm and p90 minus p10 at most 100 mm.
