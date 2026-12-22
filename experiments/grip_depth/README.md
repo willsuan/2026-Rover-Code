@@ -40,3 +40,9 @@ A real comparison needs a measured inventory, distinct training and held-out sit
 `python -m grip_depth.center_trial "$out/edge" "$out/cross_section" --workers 3` uses new scene keys and the frozen strict joint cutoff. The extra estimate fits the local upper surface from measured depth around the candidate. It assumes a flat supporting patch and a nominal 32 mm handle height. Visible strip accuracy can hide a large metric error. Compare perpendicular distance to the true axis for **the same accepted pairs**, and also report any additional abstentions and all off-strip points.
 
 The offline inspector reports both the original pixel and a separate `cross_section` result. A failed correction never silently becomes a corrected point. Neither estimate includes hand-eye calibration, approach clearance or grasp confirmation.
+
+## Free-tool simulation
+
+The separate contact study needs the `rover_replay` package on `PYTHONPATH`, OpenCV, NumPy and MuJoCo 3.3.7. Run `python -m grip_depth.contact "$out/edge" contacts.json --workers 4`. The original network and cutoffs stay frozen. The inspector consumes pixels and axial depth. A calibrated level support plane maps its point and axis to a hypothetical arm frame. The independent simulator supplies a free rigid handle, stem and approximate head. It estimates loads from contacts and requires a complete lift, carry, placement and release. Clearance is measured at the lowest part, including the head.
+
+This is a conditional simulation on positive detections. Each rejected target counts as a missed opportunity. Every paired negative is inspected and an accepted negative counts as a wrong tool. Negative contacts and surrounding clutter are not simulated. Rendered geometry and the three-box proxy differ. No link to an actual gripper or motor controller exists. The absolute rates are sensitive to friction, active force, proxy inertia and unobserved arm parameters.

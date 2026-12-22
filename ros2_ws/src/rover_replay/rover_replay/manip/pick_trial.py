@@ -76,9 +76,52 @@ def trial(
         source[1] + lateral * math.cos(axis),
         source[2],
     )
+    return transfer(
+        seed,
+        source,
+        axis,
+        gap,
+        kg,
+        mu,
+        estimate,
+        axis + yaw,
+        target,
+        detail=detail,
+        dt=dt,
+        fault=fault,
+        tool=False,
+    )
+
+
+def transfer(
+    seed,
+    source,
+    axis,
+    gap,
+    kg,
+    mu,
+    estimate,
+    direction,
+    target,
+    *,
+    detail=False,
+    dt=0.002,
+    fault="none",
+    tool=True,
+):
+    """The planner receives only the estimate, its axis and a fixed destination.
+
+    Item pose and actual dimensions enter the physics and evaluation only.
+    """
     arm = calibrate(fixture(seed + 970)).arm
-    path = pickup_path(arm, estimate, target, axis + yaw)
-    sim = Gripper(source, axis, path[0], mass=kg, width=gap, friction=mu, dt=dt)
+    path = pickup_path(arm, estimate, target, direction)
+    sim = Gripper(
+        source, axis, path[0], mass=kg, width=gap, friction=mu, dt=dt, tool=tool
+    )
+    lateral = -(estimate[0] - source[0]) * math.sin(axis) + (
+        estimate[1] - source[1]
+    ) * math.cos(axis)
+    yaw = math.remainder(direction - axis, math.pi)
     order = replace(FIRST, mass_kg=kg)
     run = Transfer(order, 1, capacity_kg=0.25, grip="parallel")
     tape = []
@@ -212,6 +255,7 @@ def trial(
         outcome=run.phase,
         reason=run.reason,
         possession=run.possession,
+        tool=tool,
         mass_kg=kg,
         width_m=gap,
         friction=mu,

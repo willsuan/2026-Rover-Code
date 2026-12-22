@@ -27,7 +27,7 @@ def _numbers(values):
     return " ".join(map(str, values))
 
 
-def fixture_xml(item, angle, mass, width, friction, dt):
+def fixture_xml(item, angle, mass, width, friction, dt, *, tool=False):
     arm = replace(hidden_model(), zero=(0.0,) * 4)
     root = ET.fromstring(xml(arm, 0.0, dt))
     root.set("model", "virtual-transfer")
@@ -80,7 +80,7 @@ def fixture_xml(item, angle, mass, width, friction, dt):
         "geom",
         name="table",
         type="box",
-        size=".255 .430 .017",
+        size=".430 .500 .017" if tool else ".255 .430 .017",
         pos=f".515 0 {TABLE - 0.017}",
         contype="4",
         conaffinity="3",
@@ -96,14 +96,35 @@ def fixture_xml(item, angle, mass, width, friction, dt):
         "geom",
         name="handle",
         type="box",
-        size=f".078 {width / 2} {HEIGHT}",
-        mass=str(mass),
+        size=f"{0.095 if tool else 0.078} {width / 2} {HEIGHT}",
+        mass=str(mass * (0.61 if tool else 1.0)),
         friction=f"{friction} .002 .0001",
         condim="4",
         contype="2",
         conaffinity="5",
         solref=".004 1",
     )
+    if tool:
+        # Inertia approximation to the rendered tool, including a short stem
+        # and an asymmetric block head. Both can hit the support or a pad.
+        for name, position, size, fraction in (
+            ("stem", ".134 0 -.0045", ".039 .009 .0115", 0.10),
+            ("head", ".197 -.012 .0025", ".0275 .085 .0185", 0.29),
+        ):
+            ET.SubElement(
+                block,
+                "geom",
+                name=name,
+                type="box",
+                pos=position,
+                size=size,
+                mass=str(mass * fraction),
+                friction=f"{friction} .002 .0001",
+                condim="4",
+                contype="2",
+                conaffinity="5",
+                solref=".004 1",
+            )
     return ET.tostring(root, encoding="unicode")
 
 
@@ -130,7 +151,7 @@ def pickup_path(arm, source, destination, angle, *, stand=0.083):
         step = options[0]
         if not workspace.sweep(arm, q, step):
             raise ValueError("blocked_fixture")
-        if not 0.40 <= x <= 0.59 or abs(y) > 0.23 or abs(z - TABLE - HEIGHT) > 0.002:
+        if not 0.36 <= x <= 0.64 or abs(y) > 0.24 or abs(z - TABLE - HEIGHT) > 0.002:
             raise ValueError("bench_bounds")
         path.append(step)
         q = step
@@ -139,14 +160,23 @@ def pickup_path(arm, source, destination, angle, *, stand=0.083):
 
 class Gripper:
     def __init__(
-        self, item, angle, q, *, mass=0.18, width=0.032, friction=0.8, dt=0.002
+        self,
+        item,
+        angle,
+        q,
+        *,
+        mass=0.18,
+        width=0.032,
+        friction=0.8,
+        dt=0.002,
+        tool=False,
     ):
         import mujoco as mj
 
         self.mj = mj
         self.dt = dt
         self.model = mj.MjModel.from_xml_string(
-            fixture_xml(item, angle, mass, width, friction, dt)
+            fixture_xml(item, angle, mass, width, friction, dt, tool=tool)
         )
         self.data = mj.MjData(self.model)
         self.offset = np.array((*hidden_model().zero, 0.0))
@@ -158,7 +188,11 @@ class Gripper:
         self.table = self.model.geom("table").id
         self.tip = self.data.site("tip")
         self.load = self.data.body("item")
-        self.half = self.model.geom("handle").size.copy()
+        self.parts = [
+            self.model.geom(name).id
+            for name in (("handle", "stem", "head") if tool else ("handle",))
+        ]
+        self.half = self.model.geom_size[self.parts].copy()
         self.peak_error = 0.0
         self.f = np.zeros(6)
         self.grasp = None
@@ -183,12 +217,15 @@ class Gripper:
         if not np.isfinite(d.qpos).all() or not math.isfinite(err) or err > 0.012:
             raise ValueError("tracking")
         for contact in d.contact:
-            if self.table in (contact.geom1, contact.geom2) and self.item not in (
-                contact.geom1,
-                contact.geom2,
-            ):
-                self.non_target_contact = True
-                raise ValueError("pad_hit_table")
+            ga, gb = contact.geom1, contact.geom2
+            if ga in self.pads or gb in self.pads:
+                if self.item not in (ga, gb):
+                    self.non_target_contact = True
+                    raise ValueError(
+                        "pad_hit_table"
+                        if self.table in (ga, gb)
+                        else "pad_hit_other_part"
+                    )
 
     def sense(self):
         touching = [False, False]
@@ -207,7 +244,11 @@ class Gripper:
             world = c.frame.reshape(3, 3).T @ self.f[:3]
             load_n += world[2] if b == self.item else -world[2]
         lower = float(
-            self.load.xpos[2] - abs(self.load.xmat.reshape(3, 3)[2]) @ self.half - TABLE
+            min(
+                d.geom_xpos[self.parts, 2]
+                - self.half @ abs(self.load.xmat.reshape(3, 3)[2])
+            )
+            - TABLE
         )
         delta = self.tip.xmat.reshape(3, 3).T @ (self.load.xpos - self.tip.xpos)
         drift = 0.0 if self.grasp is None else float(np.linalg.norm(delta - self.grasp))

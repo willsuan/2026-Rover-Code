@@ -34,6 +34,8 @@ class Truth:
     axis: tuple[float, float, float]
     center: tuple[float, float, float]
 
+    width_m: float = 0.032
+
     def hit(self, point):
         if point is None or not self.target:
             return False
@@ -143,12 +145,24 @@ def heads(label, seed):
     raise ValueError(label)
 
 
-def make(seed: int, label: str, style: str) -> tuple[View, Truth]:
+@dataclass(frozen=True)
+class Rig:
+    """Table calibration for the renderer. Contains no object pose."""
+
+    rotation: np.ndarray
+    depth_at_origin: float
+
+    def table_point(self, xyz):
+        return (np.asarray(xyz) - [0.0, 0.0, self.depth_at_origin]) @ self.rotation
+
+    def table_direction(self, axis):
+        return np.asarray(axis) @ self.rotation
+
+
+def _layout(seed, style):
     if style not in DISTORTIONS:
         raise ValueError(style)
     r = np.random.default_rng(seed)
-    rng = np.random.default_rng(seed + 73191)
-    noise = np.random.default_rng(seed + 107766)
     yaw = float(r.uniform(-math.pi, math.pi))
     z0 = float(r.uniform(0.61, 0.88))
     tilt = float(r.uniform(0.84, 1.04) if style == "steep" else r.uniform(0.06, 0.77))
@@ -156,6 +170,18 @@ def make(seed: int, label: str, style: str) -> tuple[View, Truth]:
     c, s = math.cos(tilt), math.sin(tilt)
     a, b = math.cos(yaw), math.sin(yaw)
     world_camera = np.array([[1.0, 0.0, 0.0], [0.0, -c, -s], [0.0, s, -c]])
+    return Rig(world_camera, z0), r, a, b, c, s, x0, y0
+
+
+def calibration(seed, style):
+    return _layout(seed, style)[0]
+
+
+def make(seed: int, label: str, style: str) -> tuple[View, Truth]:
+    rig, r, a, b, c, s, x0, y0 = _layout(seed, style)
+    world_camera, z0 = rig.rotation, rig.depth_at_origin
+    rng = np.random.default_rng(seed + 73191)
+    noise = np.random.default_rng(seed + 107766)
     rot = np.array([[a, -b, 0.0], [b, a, 0.0], [0.0, 0.0, 1.0]])
     base = rng.uniform(75.0, 190.0, 3)
     grip_color = rng.uniform(30.0, 222.0, 3)
@@ -280,5 +306,9 @@ def make(seed: int, label: str, style: str) -> tuple[View, Truth]:
         missing |= cv.resize(noise.random((18, 18)), (N, N)) < 0.15
     measured[missing] = np.nan
     return View(rgb, measured.astype(np.float32)), Truth(
-        strip, label == "pick", (-b, -c * a, s * a), tuple(map(float, center))
+        strip,
+        label == "pick",
+        (-b, -c * a, s * a),
+        tuple(map(float, center)),
+        float(2 * width),
     )
