@@ -73,14 +73,16 @@ def first_usable(seed, style, label, cover):
     return (raw, guarded), truth
 
 
-def simulate(seed, style, truth, pick, *, blocks=()):
+def simulate(seed, style, truth, pick, *, blocks=(), adjust=(0.0, 0.0)):
     """Score a frozen choice with the same sampled mechanics for each method."""
     r = pick.chosen
     rng = np.random.default_rng(1763 + seed)
     kg = float(rng.uniform(0.145, 0.222))
     mu = float(rng.uniform(0.58, 1.0))
     source, axis = locate(calibration(seed, style), truth.center, truth.axis)
-    off = tuple(a - b for a, b in zip(r.point[:2], pick.anchor.point[:2]))
+    off = tuple(
+        a - b + d for a, b, d in zip(r.point[:2], pick.anchor.point[:2], adjust)
+    )
     try:
         result = transfer(
             seed,

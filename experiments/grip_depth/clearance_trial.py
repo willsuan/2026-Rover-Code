@@ -17,7 +17,8 @@ from rover_replay.records import canonical, digest, seal
 from .active import decide
 from .barriers import CASES, layout, physical
 from .clearance import check, cloud
-from .contact import locate
+from .contact import locate, DESTINATION
+from .placement import plan
 from .guard_trial import simulate
 from .head_data import capture
 from .head_observer import HeadObserver
@@ -33,7 +34,8 @@ def init(head, surface):
 
 
 def trial(job):
-    seed, style, case, physics = job
+    seed, style, case, physics, landing = job
+    drop = None
     solid = case in CASES
     cover = case == "covered"
     bars = layout(seed, case) if solid else None
@@ -49,6 +51,8 @@ def trial(job):
     for name in ("point", "sweep") if seed % 2 else ("sweep", "point"):
         start = time.perf_counter_ns()
         outcomes[name] = decide(pair, observer, model, swept=name == "sweep")
+        if landing and name == "sweep" and outcomes[name].pick:
+            drop = plan(pair, outcomes[name].pick, DESTINATION)
         times[name] = (time.perf_counter_ns() - start) / 1e6
     # This adapter requires a reference at the original camera pose.
     # Only the independent scorer may consume it.
@@ -64,6 +68,13 @@ def trial(job):
         r[name] = row
         if not p:
             continue
+        adjustment = (0.0, 0.0)
+        if name == "sweep" and drop:
+            row["landing"] = asdict(drop)
+            if not drop.allowed:
+                row.update(reason="landing", accepted=False)
+                continue
+            adjustment = drop.offset_m
         reading = p.chosen
         dx, dy = np.subtract(reading.point[:2], p.anchor.point[:2])
         row.update(
@@ -75,9 +86,12 @@ def trial(job):
             sweep=asdict(check(points, reading)),
         )
         if physics:
-            if p not in contact:
-                contact[p] = simulate(seed, style, t, p, blocks=blocks)
-            sim = contact[p]
+            key = (p, adjustment)
+            if key not in contact:
+                contact[key] = simulate(
+                    seed, style, t, p, blocks=blocks, adjust=adjustment
+                )
+            sim = contact[key]
             row["physical"] = {
                 k: sim.get(k)
                 for k in (
@@ -160,11 +174,11 @@ def describe(rows):
     )
 
 
-def jobs(seed, reps, solid, physics):
+def jobs(seed, reps, solid, physics, landing=False):
     for k, case in enumerate(CASES if solid else ("ordinary", "covered")):
         for j, style in enumerate(DISTORTIONS):
             for i in range(reps):
-                yield seed + k * 10000 + j * 1000 + i, style, case, physics
+                yield seed + k * 10000 + j * 1000 + i, style, case, physics, landing
 
 
 def main():
@@ -181,11 +195,12 @@ def main():
         help="old image-only clutter, excluding contact evaluation",
     )
     p.add_argument("--physics", action="store_true")
+    p.add_argument("--landing", action="store_true")
     a = p.parse_args()
     if (
         not (0 < a.seed <= 2**31 and 1 <= a.per_cell <= 200 and 1 <= a.workers <= 16)
         or a.visual
-        and a.physics
+        and (a.physics or a.landing)
     ):
         p.error("choose a valid sweep")
     rows = []
@@ -193,7 +208,9 @@ def main():
         max_workers=a.workers, initializer=init, initargs=(a.head, a.surface)
     ) as pool:
         for row in pool.map(
-            trial, jobs(a.seed, a.per_cell, not a.visual, a.physics), chunksize=2
+            trial,
+            jobs(a.seed, a.per_cell, not a.visual, a.physics, a.landing),
+            chunksize=2,
         ):
             rows.append(row)
             if len(rows) % 36 == 0:
@@ -203,6 +220,7 @@ def main():
         scope="synthetic-finger-sweep",
         physics=a.physics,
         visual_only=a.visual,
+        landing=a.landing,
         seed=a.seed,
         head_sha256=digest((a.head / "head.json").read_bytes()),
         surface_sha256=digest((a.surface / "surface.json").read_bytes()),
