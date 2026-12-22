@@ -173,9 +173,14 @@ class Rig:
 
     rotation: np.ndarray
     depth_at_origin: float
+    offset_xy: tuple[float, float] = (0.0, 0.0)
+
+    @property
+    def translation(self):
+        return np.array((*self.offset_xy, self.depth_at_origin))
 
     def table_point(self, xyz):
-        return (np.asarray(xyz) - [0.0, 0.0, self.depth_at_origin]) @ self.rotation
+        return (np.asarray(xyz) - self.translation) @ self.rotation
 
     def table_direction(self, axis):
         return np.asarray(axis) @ self.rotation

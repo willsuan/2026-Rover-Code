@@ -80,15 +80,17 @@ def register(view, rig):
         r.shape != (3, 3)
         or not np.allclose(r.T @ r, np.eye(3), atol=1e-7, rtol=0.0)
         or np.linalg.det(r) < 0.99999
+        or rig.translation.shape != (3,)
+        or not np.isfinite(rig.translation).all()
+        or np.linalg.norm(rig.translation[:2]) > 0.08
         or not 0.50 <= rig.depth_at_origin <= 0.92
         or r[2, 2] > -0.70
     ):
         raise ValueError("table calibration")
     valid = np.isfinite(z) & (z > 0.2) & (z < 3.0)
-    height = (
-        np.where(valid, z, 0.0) * ((U * r[0, 2] + V * r[1, 2]) / f + r[2, 2])
-        - rig.depth_at_origin * r[2, 2]
-    )
+    height = np.where(valid, z, 0.0) * (
+        (U * r[0, 2] + V * r[1, 2]) / f + r[2, 2]
+    ) - float(rig.translation @ r[:, 2])
     height[~valid] = 0
     stable = valid & (np.abs(height) < 0.014)
     if (
@@ -101,9 +103,9 @@ def register(view, rig):
     u, v = U * STEP, -V * STEP
 
     def camera(i):
-        return r[i, 0] * u + r[i, 1] * v + 0.032 * r[i, 2]
+        return r[i, 0] * u + r[i, 1] * v + 0.032 * r[i, 2] + rig.translation[i]
 
-    depth = rig.depth_at_origin + camera(2)
+    depth = camera(2)
     px = (79.5 + f * camera(0) / depth).astype(np.float32)
     py = (79.5 + f * camera(1) / depth).astype(np.float32)
     raised = ((height > 0.013) & (height < 0.058)).astype(np.float32)
@@ -114,9 +116,5 @@ def register(view, rig):
     center, angle, _ = matched
     axis = np.array([math.cos(angle), math.sin(angle), 0.0])
     side = np.array([axis[1], -axis[0], 0.0])
-    ref = r @ (center - 0.175 * axis + [0.0, 0.0, 0.032]) + [
-        0.0,
-        0.0,
-        rig.depth_at_origin,
-    ]
+    ref = r @ (center - 0.175 * axis + [0.0, 0.0, 0.032]) + rig.translation
     return projected(view, r @ axis, r @ side, ref, height, valid)

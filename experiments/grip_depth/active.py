@@ -41,7 +41,7 @@ def _reading(obs):
 def _other_pixel(reading, other):
     # Table registration is part of the fixture and must be measured on a rig.
     table = np.array([reading.point[0] - 0.500, reading.point[1] - 0.083, 0.032])
-    q = other.rig.rotation @ table + [0.0, 0.0, other.rig.depth_at_origin]
+    q = other.rig.rotation @ table + other.rig.translation
     if not 0.2 < q[2] < 2.0:
         raise ValueError("projection")
     pix = tuple(int(round(79.5 + other.image.focal * v / q[2])) for v in q[:2])

@@ -117,3 +117,17 @@ python -m unittest grip_depth.test_register
 python -m grip_depth.head_trial "$out/edge-center" "$out/surface-net" "$out/head-net" independent.json \
   --registered --held --physics --seed 31174000 --per-style 100 --workers 4
 ```
+
+### Inspect saved exposures
+
+Use trusted local files only. The output reports the proposed pixel, measured depth and rejection reason. No command or transform into arm coordinates is exported. A score is uncalibrated. An acceptance is not permission to move.
+
+```sh
+python -m grip_depth.pair_review fixture "$out/example" --label pick
+python -m grip_depth.pair_review inspect "$out/example" "$out/head-net" "$out/surface-net" --output "$out/inspection.json"
+python -m unittest grip_depth.test_pair_review
+```
+
+Use the generated `capture.json` and `frames.npz` as the format example. A recorded example uses `source=recorded`, a distinct run identifier and calibration identifiers measured for the two stationary views. The two arrays share axes for view, capture, row and column. Each view has five 160 × 160 rectified samples. RGB is uint8 with a final channel axis. Registered axial depth is float32 in metres, with NaN for missing returns. The principal point is (79.5, 79.5) with one focal length in pixels after cropping. Rotations and translations map table coordinates into optical coordinates. The table origin must be within the small central work area. The optical Z axis points forward and image Y increases down.
+
+Image and depth captures share one translated clock epoch in milliseconds. Each sequence is contiguous, each exposure declares an error bound and both cameras cover the same interval. Supply the actual observation time in `now_ms`. The checks cover recorded input timing. They cannot verify that the calibration was measured, that the scene was stationary between sightings or that a later result was timely. The model is trained solely on synthetic examples. Preserve independent labels and review recorded false positives separately.
