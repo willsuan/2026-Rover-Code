@@ -11,6 +11,7 @@ from .records import Journal, identifier, natural
 # Atomic acquisitions, never waits. Each arm operation occupies the base.
 SKILLS = {
     "post": ("base", "front_camera"),
+    "retrace": ("base", "front_camera"),
     "follow": ("base", "front_camera"),
     "come": ("base", "front_camera", "load"),
     "stay": ("base",),
@@ -25,6 +26,7 @@ SKILLS = {
 }
 WITNESS = {
     "post": "clearance",
+    "retrace": "waypoint",
     "follow": "separation",
     "come": "separation",
     "stay": "hold",

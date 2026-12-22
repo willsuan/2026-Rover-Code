@@ -62,6 +62,10 @@ def task_records(journal, snapshots, spec, profile):
     run = Journal.check(journal, profile).run
     events = [parse(row) for row in journal.splitlines()[1:-1]]
     steps = [e for e in events if e["source"] == "executive"]
+    if any(e["data"]["skill"] != "post" for e in steps) or any(
+        e["source"] == "recall" for e in events
+    ):
+        raise ValueError("single post task required")
     witnesses = [e for e in events if e["source"] == "witness"]
     goal = dict(
         run_id=run.run_id,

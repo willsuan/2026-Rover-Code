@@ -82,6 +82,18 @@ def main(argv=None):
     route.add_argument(
         "--record", action="store_true", help="include lossless sensor inputs"
     )
+    recall = cmd.add_parser(
+        "recall", help="stop and retrace a recorded outbound centerline in simulation"
+    )
+    recall.add_argument("--seed", type=int, default=211)
+    recall.add_argument("--layout", default="none")
+    recall.add_argument("--at-ms", type=int, default=14000)
+    recall.add_argument(
+        "--metres", type=float, help="partial return in metres, default to start"
+    )
+    recall.add_argument("--fault", default="none")
+    recall.add_argument("--output", type=Path)
+    recall.add_argument("--record", action="store_true")
     replay = cmd.add_parser(
         "play", help="replay recorded sensors and check every decision"
     )
@@ -449,6 +461,26 @@ def main(argv=None):
                 mapping=args.mapping,
                 detour_weight=args.detour_weight,
                 supervision=args.supervision,
+            )
+            if args.output:
+                export_route(args.output, result, tape)
+            print(canonical(result.summary).decode())
+            return 0
+        if args.action == "recall":
+            from .recall_trial import run_recall
+            from .tape import Tape, export_route
+
+            if args.record and not args.output:
+                parser.error("--record requires --output")
+            tape = Tape() if args.record else None
+            result = run_recall(
+                args.seed,
+                layout=args.layout,
+                at_ms=args.at_ms,
+                metres=args.metres,
+                fault=args.fault,
+                capture=tape,
+                profile=profile,
             )
             if args.output:
                 export_route(args.output, result, tape)

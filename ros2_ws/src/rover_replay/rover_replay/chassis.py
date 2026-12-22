@@ -16,6 +16,7 @@ class Chassis:
         self.bus.arm(0, "base", policy.generation)
         self.geom = Geometry()
         self.interlocked = False
+        self._opened = 0
 
     def update(
         self,
@@ -54,7 +55,7 @@ class Chassis:
                         tuple(("sim", i, x / 1.2) for i, x in enumerate(values)),
                     ),
                 )
-            elif ms >= 40:
+            elif ms >= self._opened + 40:
                 self.bus.inhibit("base")
         readback = self.bus.read(ms)
         left, right = readback["sim", 0] * 1.2, readback["sim", 2] * 1.2

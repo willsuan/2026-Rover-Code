@@ -62,6 +62,7 @@ class Tape:
         mapping=False,
         detour_weight=10.0,
         segment=None,
+        recall=False,
     ):
         if self.lines:
             raise ValueError("single run per tape")
@@ -86,9 +87,14 @@ class Tape:
             head.update(
                 schema="rover-tape-v3-segment", mapping=mapping, segment=asdict(segment)
             )
+        self.recall = recall
+        if recall:
+            if self.monitored or type(recall) is not bool:
+                raise ValueError("invalid recall tape")
+            head.update(schema="rover-tape-v4-recall", mapping=mapping)
         self.lines = [canonical(head)]
 
-    def record(self, ms, data, suspended, injection):
+    def record(self, ms, data, suspended, injection, *, order=None):
         row = dict(
             ms=ms,
             suspended=suspended,
@@ -104,6 +110,10 @@ class Tape:
                 stamp=asdict(data.scan.stamp), rays=_pack(data.scan.metres, "<f8")
             ),
         )
+        if self.recall:
+            row["order"] = asdict(order) if order is not None else None
+        elif order is not None:
+            raise ValueError("unexpected order")
         if self.monitored:
             row["status"] = asdict(data.status) if data.status is not None else None
         elif data.status is not None:
@@ -248,7 +258,12 @@ def _replay(raw: bytes, profile: Profile, snapshots: list[Snapshot] | None) -> b
     run = Run(**h["run"])
     if (
         h["schema"]
-        not in ("rover-tape-v1", "rover-tape-v2-map", "rover-tape-v3-segment")
+        not in (
+            "rover-tape-v1",
+            "rover-tape-v2-map",
+            "rover-tape-v3-segment",
+            "rover-tape-v4-recall",
+        )
         or run.profile_sha256 != profile.sha256
     ):
         raise ValueError("unknown tape schema or profile")
@@ -267,7 +282,16 @@ def _replay(raw: bytes, profile: Profile, snapshots: list[Snapshot] | None) -> b
     monitored = h["schema"] == "rover-tape-v3-segment"
     mapping = h["schema"] == "rover-tape-v2-map"
     segment = None
-    if monitored:
+    recall = h["schema"] == "rover-tape-v4-recall"
+    policy_type, chassis_type = RoutePolicy, Chassis
+    if recall:
+        from .recall import Order, RecallPolicy, RecallChassis
+
+        if "segment" in h:
+            raise ValueError("recall supervision")
+        policy_type, chassis_type = RecallPolicy, RecallChassis
+        mapping = h["mapping"]
+    elif monitored:
         mapping = h["mapping"]
         part = h["segment"]
         segment = Segment(
@@ -275,7 +299,7 @@ def _replay(raw: bytes, profile: Profile, snapshots: list[Snapshot] | None) -> b
         )
     elif "segment" in h or "mapping" in h:
         raise ValueError("unknown supervision")
-    policy = RoutePolicy(
+    policy = policy_type(
         profile,
         j,
         grid,
@@ -287,7 +311,7 @@ def _replay(raw: bytes, profile: Profile, snapshots: list[Snapshot] | None) -> b
         segment=segment,
         detour_weight=h.get("detour_weight", 0.0),
     )
-    chassis = Chassis(policy)
+    chassis = chassis_type(policy)
     used_scan = None
     for tick, line in enumerate(lines[1:-1]):
         row = parse(line)
@@ -297,7 +321,17 @@ def _replay(raw: bytes, profile: Profile, snapshots: list[Snapshot] | None) -> b
             raise ValueError("missing or unexpected status")
         data = _decode(row)
         ms, suspended = row["ms"], row["suspended"]
-        report, left, right = chassis.update(ms, data, suspended, row["injection"])
+        if ("order" in row) != recall:
+            raise ValueError("missing or unexpected order")
+        extra = {}
+        if recall and row["order"] is not None:
+            instruction = row["order"]
+            extra["order"] = Order(
+                **{**instruction, "stamp": Stamp(**instruction["stamp"])}
+            )
+        report, left, right = chassis.update(
+            ms, data, suspended, row["injection"], **extra
+        )
         if snapshots is not None:
             sighting = None
             if not suspended and policy.sighting is not None:

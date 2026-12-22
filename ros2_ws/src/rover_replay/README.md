@@ -364,3 +364,23 @@ python tools/rover_lab/shadow_routes.py shadow.json --seed 730355 --scenes 30 --
 After loss the example motor request is bounded by the original grant, a 25 s limit from the previous positive observation, a local health stamp under 80 ms, progress, localization, map, range and device deadlines. The spatial margin includes a circular body, three times horizontal position uncertainty and an illustrative braking allowance. The 0.8 m/s speed bound, 0.8 m/s² braking term, thermal flag and 15 s energy reserve are simulation hypotheses. A valid record still requires the onboard stop-path input, healthy localization, aircraft parked and fresh obstacle coverage. The red and flashing-green fields in evaluation are proposed indicator states only. There is no teleoperation, blue-mode control, physical LED or C2 acknowledgment.
 
 `flapping` tests intermittent reception. `early` and `edge` test loss outside the segment and inside its stopping margin. `time` bounds the segment to 600 ms despite a reconnect. Other cases inject an absent first contact, inadequate power, overheating, frozen health, failed local stop path, explicit stop or cancel, failed writer, incomplete coverage, missing fixes and stalled wheel response. The result includes commanded ticks while unreachable and a separate truth-based check of the envelope. Zero faults observed would still require independent review of the segment, the ability to stop, actual reserve and footprint margins and the response to absent communications before use.
+
+## Stop and return along explored ground
+
+```sh
+python -m rover_replay recall --seed 211 --layout double --at-ms 25500 --record --output back
+python -m rover_replay play back/sensors.jsonl
+python -m rover_replay recall --metres 3.5
+python -m rover_replay recall --fault old
+python tools/rover_lab/recall_routes.py results.json --scenes 20 --faults 10
+```
+
+The mapping fixture records a short, ordered trail of estimated positions in the local ENU frame, including detours and motion while braking. The command cancels the post attempt. Resource release needs measured rest. This experiment adds a second confirmation after rest, with the original task, generation, request and distance, within three seconds of the first order. Both are explicit fixture inputs. No automatic confirmation comes from the policy. A real operator protocol and treatment of this sequence under the rules require review.
+
+A return is a new task with a new permit, handshake, output generation and shorter deadline inside the original mission window. It requires a working command link. The earlier blackout option never applies. The tracker turns to face the recorded route, follows the ordered centerline and checks fresh local range and a short prediction. A newly blocked path holds. It cannot plan an untraveled shortcut. The optional distance is measured from the post-braking position along the recorded arc. Missing trail, excess distance, a reused confirmation, poor localization or failure to make progress cannot authorize motion.
+
+After the return hold, three fresh GNSS measurements with antenna offset and separate wheel/gyro rest evidence are required. Fixes share a source with the estimator and cannot detect every common bias. A return never earns a marker arrival. The version 4 tape replays both tasks. The single-post bag exporter refuses multiple tasks.
+
+### Independent scoring
+
+The evaluator alone keeps all true center positions. It measures endpoint error and ordered separation from the reversed truth trail, clipped at the requested distance. [Discrete Fréchet distance](rover_replay/path_score.py) checks every sample of both curves, allows dwell and enforces order. A nearest-point cursor is also recorded as a diagnostic. On a hairpin it can stay on the incoming branch while the rover departs. The house criteria are ≤0.35 m endpoint error and ≤0.33 m maximum ordered separation, measured rest, no contact, no unintended movement and no arrival indication from a return. These describe simulated center positions in a static scene. They do not establish wheel or body swept-volume clearance on the actual vehicle.

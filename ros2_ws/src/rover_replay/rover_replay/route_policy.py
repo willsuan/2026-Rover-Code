@@ -157,7 +157,7 @@ class RoutePolicy:
 
     def _send(self, ms, proposal, scan, link, deadline):
         contract = self._contract
-        if ms == 20:
+        if ms == contract.opened + 20:
             ack = Frame(
                 Kind.ACK,
                 contract.session,
@@ -171,7 +171,7 @@ class RoutePolicy:
             self.gate.receive(ms, ack.encode())
         request = round(proposal.speed * 1000), round(proposal.yaw_rate * 1000)
         immediate = not any(request) and any(self._previous)
-        if ms >= 40 and (ms >= self._send_by or immediate):
+        if ms >= contract.opened + 40 and (ms >= self._send_by or immediate):
             self._seq += 1
             cmd = Frame(
                 Kind.DRIVE,
@@ -196,7 +196,7 @@ class RoutePolicy:
             link=link,
             prerequisite_until=deadline,
         )
-        if not result.eligible and ms >= 40:
+        if not result.eligible and ms >= contract.opened + 40:
             return self._abort(ms, result.reason)
         return result
 
@@ -300,6 +300,52 @@ class RoutePolicy:
             self._rest = 0
         return proposal
 
+    def _sense(self, ms, data):
+        data.graph.check("local-enu-v1")
+        if ms >= self.spec.deadline_ms:
+            raise ValueError("deadline")
+        if data.motion is None or data.motion.stamp.ms != ms:
+            raise ValueError("motion_age")
+        if ms > 0:
+            self.odom.motion(data.motion)
+        if data.fix is not None:
+            result = self.odom.fix(data.fix, ms)
+            self.rejected_fixes += int(not result.accepted)
+            if result.reason in ("datum", "clock"):
+                raise ValueError(result.reason)
+        health = self.odom.health(ms)
+        if health != "ok":
+            raise ValueError(health)
+        speed, _ = self.geom.twist(*wheel_sides(data.motion.rates))
+        turn = data.motion.gyro_radps
+        if not finite(turn):
+            raise ValueError("gyro")
+        scan = coverage(data.scan, self.body, speed, turn)
+        if data.scan.stamp.age(ms, self.epoch) >= self.profile.coverage_ms:
+            raise ValueError("coverage_age")
+        return scan, speed, turn
+
+    def _settle(self, ms, data):
+        if ms - self._phase_ms >= 2400:
+            return self._abort(ms, "rest_timeout")
+        if ms == self._phase_ms:
+            return held("settle")
+        target = self.lock.target(ms)
+        if not target or not in_band(target, self.odom.local, self.body):
+            return self._abort(ms, "arrival_band")
+        if (
+            data.scan.stamp.ms > self._last_scan_ms
+            and data.scan.stamp.ms > self._phase_ms
+        ):
+            self._last_scan_ms = data.scan.stamp.ms
+            relative = self.odom.local.local(*target.xy)
+            self._witness_count = (
+                self._witness_count + 1 if range_witness(data.scan, relative) else 0
+            )
+        if self._rest_sample(ms, data.motion) and self._witness_count >= 3:
+            return self._finish(ms, True)
+        return held("settle")
+
     def step(self, ms: int, data: Inputs) -> Report:
         self.sighting = None
         if self.outcome is not None:
@@ -320,25 +366,7 @@ class RoutePolicy:
                 return self._abort(ms, "cancel")
             if data.link is not True:
                 return self._abort(ms, "link_loss")
-            data.graph.check("local-enu-v1")
-            if ms >= self.spec.deadline_ms:
-                return self._abort(ms, "deadline")
-            if data.motion is None or data.motion.stamp.ms != ms:
-                return self._abort(ms, "motion_age")
-            if ms > 0:
-                self.odom.motion(data.motion)
-            if data.fix is not None:
-                result = self.odom.fix(data.fix, ms)
-                self.rejected_fixes += int(not result.accepted)
-                if result.reason in ("datum", "clock"):
-                    return self._abort(ms, result.reason)
-            health = self.odom.health(ms)
-            if health != "ok":
-                return self._abort(ms, health)
-            speed, _ = self.geom.twist(*wheel_sides(data.motion.rates))
-            turn = data.motion.gyro_radps
-            if not finite(turn):
-                return self._abort(ms, "gyro")
+            scan, speed, turn = self._sense(ms, data)
             limit = None
             if self.supervision is not None:
                 cov = self.odom.covariance
@@ -358,32 +386,9 @@ class RoutePolicy:
                     return self._abort(ms, "segment_speed")
             elif data.status is not None:
                 return self._abort(ms, "unexpected_status")
-            scan = coverage(data.scan, self.body, speed, turn)
-            if data.scan.stamp.age(ms, self.epoch) >= self.profile.coverage_ms:
-                return self._abort(ms, "coverage_age")
             proposal = self._propose(ms, data, speed, turn)
             if self.phase == "settle":
-                if ms - self._phase_ms >= 2400:
-                    return self._abort(ms, "rest_timeout")
-                if ms == self._phase_ms:
-                    return held("settle")
-                target = self.lock.target(ms)
-                if not target or not in_band(target, self.odom.local, self.body):
-                    return self._abort(ms, "arrival_band")
-                if (
-                    data.scan.stamp.ms > self._last_scan_ms
-                    and data.scan.stamp.ms > self._phase_ms
-                ):
-                    self._last_scan_ms = data.scan.stamp.ms
-                    relative = self.odom.local.local(*target.xy)
-                    self._witness_count = (
-                        self._witness_count + 1
-                        if range_witness(data.scan, relative)
-                        else 0
-                    )
-                if self._rest_sample(ms, data.motion) and self._witness_count >= 3:
-                    return self._finish(ms, True)
-                return held("settle")
+                return self._settle(ms, data)
             deadline = self.lock.expires if self.phase == "approach" else None
             if limit is not None:
                 deadline = min(limit, deadline) if deadline is not None else limit
