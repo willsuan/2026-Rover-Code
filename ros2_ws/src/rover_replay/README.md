@@ -178,3 +178,21 @@ python -m rover_replay service --control button --fault indicator
 The dry profile revokes the preceding generation before a tool and calibration change. Distinct fixture sources report rest, mounting, reference, calibration, stream and displayed mode. The synthetic clock rejects a changeover reaching ten minutes. A completed changeover is consumed by one exercise. A real changeover still needs independent timing.
 
 Fixture cases cover drawer opening and seating, a latch, a panel, a returning button, a toggle, a dial, a quarter-turn control and a connector. An assisted observation must stay within the specified profile, freshness, travel, contact, clearance and alignment limits. Each exercise waits for detachment and stable, independent indicator evidence. The drawer checks a separate occupancy state, including the seated case before closing. The force, torque and dwell limits are invented for these regression tests. Neither real latches, service hardware, actual insertion forces, people, nor lock operations are modeled.
+
+## Inert landscape records
+
+```sh
+python -m rover_replay site demo survey --seed 789
+python -m rover_replay site import archive survey/sources/station-1
+python -m rover_replay site import archive survey/sources/station-2
+python -m rover_replay site check archive virtual-789 station-1 station-2 --report review.html
+python tools/rover_lab/site_bench.py --output two-site.json
+```
+
+The demo writes two complete example source directories and an offline report. The inputs are generated terrain imagery, reference cards, a position message and an ambient temperature reading. The sample coordinates and weather have no field meaning. A real import reads only an explicitly selected visit directory. This package cannot acquire data from an instrument.
+
+Use the generated `site.json` as the schema example. Each run binds one epoch, profile and operator. A visit has a site, inert reference ID, positive revision, camera calibration and named captures. Use lowercase portable names for run, site, reference, captures and files. Each capture includes the same scope, a source, a unique ID, local milliseconds, bearing and separate reference bearing where applicable, a single filename and the SHA-256 of the original bytes. Use new capture IDs for changed observations and a new visit revision for an amendment. The fix and ambient JSON contain the same capture identity and raw values. Missing readings may be omitted, individual unknown values left null or absent. Unknown fields, a reused identity with other bytes and a mismatched scope fail the import.
+
+The report includes original digests, cardinal previews, a detail frame, calibration, position uncertainty and visible missing fields. Incomplete visits remain readable and the CLI returns 2. The optional panorama assumes level rectified frames at a shared optical center and independently checked headings. The focus and exposure screens are illustrative. Card scale applies only at the card plane.
+
+Publication uses immutable local files and a final manifest. Retry the same import after interruption. Partial assets and claims can remain but do not count as a committed visit. The store must support hard links and fsync. Keep the whole archive and compare the separately retained manifest digests on restore. File hashes detect changed contents. They cannot authenticate a sensor or operator.

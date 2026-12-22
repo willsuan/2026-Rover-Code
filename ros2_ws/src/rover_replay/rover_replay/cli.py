@@ -122,6 +122,9 @@ def main(argv=None):
     service.add_argument(
         "--output", type=Path, help="save detailed observations and evaluation"
     )
+    from .site.cli import configure, run as site
+
+    configure(cmd)
     args = parser.parse_args(argv)
     try:
         profile = Profile.read(args.profile.read_bytes() if args.profile else None)
@@ -204,6 +207,8 @@ def main(argv=None):
                 ).decode()
             )
             return 0
+        if args.action == "site":
+            return site(args)
         if args.action == "route":
             from .route_trial import run_route
             from .tape import Tape, export_route
