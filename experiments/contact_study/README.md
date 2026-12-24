@@ -40,6 +40,8 @@ Straight counts are out of 1,152 decisions. Offset counts are out of 4,608. Repe
 
 ## Screening before a drive
 
+[Results and failure cases](RESULTS.md) include missed events, declined starts and camera substitutions.
+
 [Protocol](PROTOCOL.md) describes an independent experiment with paired outcomes, learned first-contact predictions and separate calibration. The [frozen observation](evidence.py) takes only one history, one frame and the candidate commands. It projects both front links and keeps support separate from measured elevation. [The dataset builder](dataset.py) attaches outcomes after extracting observations.
 
 Use the [terrain environment](../terrain_forecast/README.md), including the compiled preview extension, and the sampler above. Use one BLAS thread. Paths below correspond to the terrain and mobility results under `$R`. No device or ROS graph is used.
