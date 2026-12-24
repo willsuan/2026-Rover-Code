@@ -9,7 +9,7 @@ from hazard_map import analytic, dataset
 from rover_replay.records import canonical, digest, parse, seal
 from single_survey import model as survey
 
-from . import cache, measure, model
+from . import measure, model
 
 
 def selection(folder, fit, dev, geometry, pilot):
@@ -43,6 +43,8 @@ def selection(folder, fit, dev, geometry, pilot):
 
 
 def choose(images, folder, *, pilot=False, verify=False):
+    from . import cache
+
     fit_spec, _, fit = cache.catalog(images, "fit", pilot)
     dev = cache.read(images, "dev", pilot=pilot)
     doc, models = selection(folder, fit, dev.identity, analytic.fit(dev), pilot)
