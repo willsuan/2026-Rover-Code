@@ -152,3 +152,17 @@ def test_no_lookahead_and_matched_fault_schedule():
         np.testing.assert_array_equal(a[:first], b[:first])
         info = T.observe(doc, late, k)[1]
         assert info["counts"]["expired"] == len(events) // 3
+
+
+def test_motion_diagnostic_excludes_designated_opportunities():
+    from . import outage
+
+    doc, held = fake()
+    ids = np.asarray(held["indices"])
+    truth = np.array(held["xy"])
+    stats, at = outage.indices(doc, ids, truth, 873733)
+    assert stats["first"] < stats["last"] and stats["seconds"] >= 90
+    assert not set(ids[list(at.values())]) & set(doc["given"]["indices"])
+    assert "10" in at and "25" not in at and "50" not in at
+    assert ids[at["last"]] == stats["last"]
+    assert 10 <= np.linalg.norm(truth[at["10"]] - truth[ids == stats["first"]]) < 10.11
