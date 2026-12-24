@@ -45,3 +45,25 @@ done
 ```
 
 Append `--verify` for independent deterministic CPU retraining in the same environment. The export contains numeric coefficients and the training history. It checks all development steps against a [NumPy implementation](predict.py), including the predicted encoder and yaw channels. Inference needs neither PyTorch nor the simulator. Use the same conventions for side order, wheel radius and timestamps as in training.
+
+## Compare transfer against retraining
+
+[The protocol](PROTOCOL.md) compares the two recurrent models, two analytic references, the frozen adaptive model, and the same adaptive architecture fitted on rolling histories. Save the earlier [adaptive model](../rover_dynamics/README.md) at `$R/mobility/adaptive`, and the new split and outputs at `$R/response` and `$R/response-models`.
+
+```sh
+python -m response_study.baseline "$R/response" "$R/response-models/refit"
+python -m response_study.evaluate "$R/response" "$R/response-models" "$R/mobility/adaptive" "$R/response-results"
+```
+
+Append `--verify` to each command in the same environment to verify the numeric export and score archives. Evaluation validates matching commands and a common training identity for the refitted models. Each conditions file contains the true path, estimated paths, excitation mask and selected endpoints under two feedback faults.
+
+## Apply the terrain correction to the new base
+
+A correction trained on the errors of the earlier model must not silently carry over to a different motion predictor. Recompute the predicted tire tracks in the [terrain fit partition](../terrain_forecast/README.md), then refit its height-informed ridge regression. Use only that fitting split. No controller or evaluation course is required here.
+
+```sh
+python -m response_study.terrain "$R/terrain" "$R/response-models/hybrid" "$R/response-height" "$R/response-models/height"
+python -m response_study.terrain "$R/terrain" "$R/response-models/hybrid" "$R/response-height" "$R/response-models/height" --verify
+```
+
+The model loader checks the motion identity recorded with the correction. The second pass rebuilds every feature and compares the complete coefficient export in a fresh directory.
