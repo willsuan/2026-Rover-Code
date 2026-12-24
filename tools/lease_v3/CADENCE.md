@@ -44,3 +44,41 @@ The [checker](../rover_lab/cadence_review.py) reconstructs the original sample b
 ## Short fault trials
 
 In the two-second Apple arm64 pilot, fresh 20 Hz forwarding lost eligibility on its second write. The local 50 and 100 Hz views stayed current to the end of the clean trial. Both withheld eligibility on each of the six interrupted trials. During a receiving process stall the local ready views both reached two seconds, while both receiving views expired. Neither stop nor invalid records allowed further renewals. Fault injection checks semantics and is too short for a reliability estimate.
+
+## Four hours under shared CPU load
+
+The local 100 Hz check improved the opportunity spacing. **The final endpoint still expired**. This Apple M4 host was also running training, image replay and physics jobs with a changing load. The capture used the `clean` mode, with no scheduled interruptions. The independent native and Python endpoint reconstructions agreed. A second reconstruction produced an identical report.
+
+Over 14,400 s the broker emitted 1,439,951 of 1,440,000 nominal reviews. It skipped 49 slots. The producer skipped 6 of 288,000 nominal intent opportunities and 28 of 720,000 clearance opportunities. Neither pipe reported a dropped write. At the first device expiry the 100 Hz broker was barely on time and the receiving process was late.
+
+| Slot | Intent index | Support index | Local ready, ms | Child receipt, ms | Consequence for the 100 Hz chain |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 50275 | 50275 | 50274 | 502755.455 | 502755.537 | Next exclusive deadline 502795 |
+| 50276–50277 | | | | | Missed reviews |
+| 50278 | 50275 | 50274 | 502794.693 | 502810.899 | Only 0.307 ms left locally, 15.899 ms late on receipt |
+| 50280 | 50275 | 50274 | 502810.907 | 502836.046 | Already inhibited at the child |
+| 50282 | 50275 | 50274 | 502834.727 | 502836.047 | Local eligibility bounded by support expiry 502840 |
+| 50284 | 50275 | 50274 | 502852.887 | 502857.778 | Local veto, old clearance |
+
+The wait between local readiness and receipt on the first failing review was 16.206 ms. The previous review already had a 39.238 ms local gap behind it when this one became ready. Eliminating the entire handoff would still leave the next clearance lapse. The 50 Hz chain lost its prior deadline of 502785 ms before review 50278 even began.
+
+| View | Accepted before first failure | First reason | Late pairs over full capture | Merged intervals | Longest late interval, ms |
+| --- | ---: | --- | ---: | ---: | ---: |
+| New intent, ready | 1 | Expired | 287,990 | 287,989 | 110.215 |
+| New intent, receipt | 1 | Expired | 287,991 | 287,990 | 110.722 |
+| 50 Hz, ready | 25,138 | Expired | 15 | 14 | 60.164 |
+| 50 Hz, receipt | 25,138 | Expired | 22 | 21 | 60.172 |
+| 100 Hz, ready | 50,279 | Veto | 8 | 6 | 27.531 |
+| 100 Hz, receipt | 50,276 | Expired | 15 | 13 | 32.609 |
+
+The receipt gap at 100 Hz had median 10.000 ms, p99 11.209 ms, p99.9 13.693 ms and maximum 72.461 ms. Of 15 diagnostic late pairs, seven were already late by wake, one crossed the deadline during input draining, and seven crossed it after local readiness. There were also three pairs issued in the same millisecond. Receipt-time support age peaked at 127.389 ms. The measurement after the first loss describes clock behavior only. There was one grant, with no automatic recovery.
+
+**Integration decision.** Keep freshness enforcement independent of the general host workload. Measure the issue-to-application path and the actual sensor availability together on the intended hardware. Re-run with synchronized samples from the camera and drive system at target load and with controlled stalls. A low median and a clean transport loss counter miss this failure. Reusing the previous support observation or extending a timeout to hide the delay would change the contract.
+
+Reproduce the capture with `"$B/cadence" 14400 clean > cadence-shared.csv`. The measured timing will differ. The local 3,743,878-line capture and report have these SHA-256 identities.
+
+| Item | Identity |
+| --- | --- |
+| Host executable | `173208bc407e55b4ebd243ed2b43f14266f9dae4bc100d44bc3c219e8a5527ff` |
+| CSV | `100ee1c33e44bfe82af5b901485cbd1504fbb7213fecd6a5b1ff754718173ef6` |
+| Report | `322ccc1833776c336718214193b097304b8a26edefcf6a0163c4c1d014db4d1d` |
