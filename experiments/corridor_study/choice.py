@@ -57,7 +57,7 @@ class Proposal:
         return bool(self.knots is not None and any(self.knots))
 
 
-def resolve(name, route, measured, preview, cfg=Settings()):
+def resolve(name, route, measured, preview, cfg=Settings(), *, contour=None):
     if name not in POLICIES or not isinstance(route, Route):
         raise ValueError("route or policy")
     if name == "original":
@@ -76,7 +76,7 @@ def resolve(name, route, measured, preview, cfg=Settings()):
             (0.0, 0.0, 0.0),
             0,
         )
-    seen = survey(preview, height=cfg.threshold)
+    seen = survey(preview, height=cfg.threshold, contour=contour)
     raised = int(seen.raised.sum())
     if seen.reason:
         return Proposal(None, seen.reason, 0, 0, None, None, None, None, None, raised)

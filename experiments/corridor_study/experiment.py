@@ -13,7 +13,7 @@ from trajectory_study.route import INTERVALS, MOVING, LENGTH, MAX_SPEED, Observa
 from trajectory_study.simulate import Event, Rollout, history, TICKS, TILT_LIMIT
 from trajectory_study import planner, trials
 
-from . import choice
+from . import choice, preflight
 
 
 @dataclass(frozen=True)
@@ -25,6 +25,7 @@ class Run:
     contact_summary: dict
     initial_image: np.ndarray
     measured: np.ndarray
+    survey: preflight.Map | None = None
 
     def summary(self):
         trace = self.physical.trace
@@ -71,11 +72,22 @@ def desired(command, requested):
 
 
 def attempt(
-    course, policy, bank, *, cfg=choice.Settings(), controller="height", retain=False
+    course,
+    policy,
+    bank,
+    *,
+    cfg=choice.Settings(),
+    controller="height",
+    retain=False,
+    mapper=None,
+    session="fixture",
 ):
     """The pre-departure planner cannot see the simulator or true trajectory."""
     if controller not in (*planner.VISUAL, "adaptive"):
         raise ValueError("unsupported trial controller")
+    if mapper is not None and policy not in ("detour", "veto"):
+        raise ValueError("survey requires a terrain-aware policy")
+    recorder = preflight.Recorder(session) if mapper is not None else None
     rig = Inspector(course.ground, Motor(**course.motor))
     commands = np.zeros((LENGTH + 20, 2), np.float32)
     signals = np.empty((LENGTH + 20, 7), np.float32)
@@ -83,10 +95,30 @@ def attempt(
     def sense(slot, state):
         signals[slot] = np.append(state.rates, state.twist[2]) + course.sensors[slot]
 
+    if recorder is not None:
+        from hazard_map import world
+
+        key = int(course.images[0])
+        extra = np.random.default_rng([key, 2710]).normal(size=(world.FRAMES, 7)) * (
+            [0.04] * 6 + [0.01]
+        )
     for k in range(HISTORY):
         state = Rig.tick(rig, 0.0, 0.0)
         if (k + 1) % BLOCK == 0:
             sense(k // BLOCK, state)
+        slot = HISTORY - 1 - k
+        if recorder is not None and 0 < slot < world.FRAMES:
+            frame = (
+                np.zeros(sensor.SHAPE, np.uint16)
+                if course.outages[0]
+                else sensor.disparity(
+                    sensor.ideal(rig, course.camera),
+                    world.generator(key, slot),
+                    course.camera,
+                )
+            )
+            feedback = np.append(state.rates, state.twist[2]) + extra[slot]
+            recorder.capture(k + 1, frame, feedback)
 
     def image(i):
         if course.outages[i]:
@@ -95,8 +127,17 @@ def attempt(
 
     first = state.pose + course.poses[0]
     initial = image(0)
-    preview = bank.backend.project(initial)
-    proposal = choice.resolve(policy, course.route, first, preview, cfg)
+    mapping = None
+    if recorder is None:
+        preview = bank.backend.project(initial)
+        contour = None
+    else:
+        recorder.capture(HISTORY, initial, signals[19])
+        mapping = recorder.finish(mapper, HISTORY)
+        preview, contour = mapping.preview, mapping.contour
+    proposal = choice.resolve(
+        policy, course.route, first, preview, cfg, contour=contour
+    )
     target = course.route.sample(np.arange(TICKS + 1) / BLOCK)[0]
     desired_path = desired(proposal.command, target)
     states = [state]
@@ -152,4 +193,5 @@ def attempt(
         contact.summary(rig.model),
         initial,
         first,
+        mapping,
     )

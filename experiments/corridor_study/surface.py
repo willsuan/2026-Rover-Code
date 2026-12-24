@@ -21,7 +21,7 @@ class Survey:
     reason: str
 
 
-def survey(preview: Preview, *, height=0.082, minimum=4):
+def survey(preview: Preview, *, height=0.082, minimum=4, contour=None):
     """Two levels distinguish supported ledges from isolated high returns."""
     import cv2
 
@@ -46,6 +46,16 @@ def survey(preview: Preview, *, height=0.082, minimum=4):
     seed = above & (count >= minimum)
     near = cv2.dilate(seed.astype("u1"), np.ones((3, 3), "u1")) > 0
     raised = seed | (near & measured & (z >= height * 0.72))
+    if contour is not None:
+        if (
+            not isinstance(contour, np.ndarray)
+            or contour.shape != measured.shape
+            or contour.dtype != np.bool_
+        ):
+            raise ValueError("elevation contour")
+        # The contour may infer extent beyond a visible ledge. It cannot
+        # create a single additional observed ray for the coverage test.
+        raised = contour.copy()
     valid = measured.astype("f4")
     support = cv2.boxFilter(
         valid, -1, (3, 3), normalize=True, borderType=cv2.BORDER_CONSTANT
