@@ -1,6 +1,6 @@
 # Better outlines prevented strikes, mostly by declining to drive
 
-[Protocol](PROTOCOL.md) · [Reproduction](README.md) · [Acceleration and numerical checks](../../tools/survey_native/RESULTS.md) · [Starting from two grayscale images](../stereo_height/README.md)
+[Protocol](PROTOCOL.md) · [Contact diagnosis](IMPACT.md) · [Reproduction](README.md) · [Acceleration and numerical checks](../../tools/survey_native/RESULTS.md) · [Starting from two grayscale images](../stereo_height/README.md)
 
 **Keep the tuned geometry as the driving reference.** The learned one-frame detector raised obstacle overlap from 58.54% to 80.77%. The primary arrival improvement on combined roads remained inconclusive. Several trajectories hit geometry despite positive planned clearance. All data below are simulated.
 
