@@ -26,3 +26,5 @@ python -m view_synthesis.dataset "$DATA" "$R/conditions" "$R/points" fit dev
 python -m view_synthesis.conditions "$DATA" "$R/conditions" fit dev --verify
 python -m view_synthesis.dataset "$DATA" "$R/conditions" "$R/points" fit dev --verify
 ```
+
+See the [learning, export and evaluation protocol](PROTOCOL.md) for the remaining commands. Run `python -m pytest -q experiments/view_synthesis` in the training environment to exercise all comparisons.
