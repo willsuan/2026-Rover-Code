@@ -62,3 +62,5 @@ Nine training fits, selection, point scores and intervals repeated exactly. The 
 * Selection and calibration `d9b3403f9fb6b4b70d9e8ed49913274d8ec7c83c3f71585a7d756b2d12d5a3e1`
 * Held evaluation `71881a30c33b6483a873c6bc6bd4d0862d6ccae33775232fddb9122600178844`
 * Numerical file `bea69e7232751d2e416ed73cb221669d788bb36dd789c40ef0659b2e3726fa6a`
+
+The underlying 32,768 mechanical searches and all 33 [camera groups](../slip_recovery/RESULTS.md) were regenerated on the same host. The [offline observation tool](../../tools/rover_lab/low_progress.md) also checked two ROS 2 bag imports and twelve native recording layouts with independent trajectory references. Portable and accelerated results agreed except for the implementation flag.
