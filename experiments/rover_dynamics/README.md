@@ -1,0 +1,53 @@
+# Six-wheel mobility laboratory
+
+This independent contact simulator reuses the team's **placeholder** geometry. Its purpose is to test assumptions about turning, response delay, load transfer and control performance before using a rover. It has no actuator, radio, motor bus or ROS endpoint.
+
+## What came from the team
+
+[The parameter snapshot](placeholder.json) preserves the joint tree, axes, damping, limits, centre of mass, inertia tensors, wheel size and rocker differential from `sim-dev` at `9cb190e44cbf6a16f991964972748a74277fcf3a`. The original model is generated from `tools/rover_cad/placeholder_export`. These are design inputs, **not surveyed vehicle measurements**.
+
+* A free base, two rockers, two bogies and six independent wheels give 16 velocity degrees of freedom. The placeholder has a mass of 36.9693 kg, wheel radius of 0.14 m, wheel width of 0.09 m and track of 0.93 m. The left and right pivot offsets differ slightly.
+* A fixed tendon represents right rocker angle plus the scaled left angle. A force-limited spring and damper couple them, with a separate backup spring at each pivot. The [MuJoCo actuator model](https://mujoco.readthedocs.io/en/3.3.7/XMLreference.html#actuator-general) implements the same algebraic force law as `simulation/src/RockerDifferential.cc`. A test checks stiffness, sign, damping and saturation independently of contact.
+* Collisions use cylindrical wheels, a simplified hull and linkage capsules. Self-collisions are excluded. The optional payload, torque limits, sensor availability, servo type, gain, lag, delay, contact compliance and terrain patches are experimental assumptions. The rigid-ground model does not describe deformable soil or tread wear. The two side requests drive four logical groups, with a shared target for the front and middle on each side. Each wheel has its own simulated velocity servo and contact load. This does not reproduce electrical current sharing.
+* The commands here are requested side speeds in m/s. Converting to virtual setpoints uses the placeholder radius. Do not treat controller duty as m/s. Zero demand leaves the virtual velocity servo active. It does not simulate a power disconnect.
+
+## Reproduce
+
+Use Python 3.11, NumPy 1.26.4, MuJoCo 3.3.7 and pytest. From the repository root, in a separate environment, set the search path and run the study. No display server or training runtime is needed.
+
+```sh
+export PYTHONPATH="$PWD/experiments:$PWD/ros2_ws/src/rover_replay"
+python -m pytest -q experiments/rover_dynamics
+python -m rover_dynamics.convergence run/solver.json
+python -m rover_dynamics.convergence run/solver.json --verify
+```
+
+To audit the transform from the original files, read the pinned blobs from Git without checking out a separate branch. The extractor validates both hashes before parsing and compares the encoded snapshot to the reviewed digest.
+
+```sh
+mkdir -p run
+git show 9cb190e4:ros2_ws/src/rover_description/urdf/rover.urdf >run/chassis.urdf
+git show 9cb190e4:ros2_ws/src/simulation/urdf/rover_gazebo.xacro >run/additions.xacro
+python -m rover_dynamics.snapshot run/chassis.urdf run/additions.xacro
+```
+
+## Time and units
+
+[The simulator](run.py) settles for 1.2 seconds and checks that all six tires carry load. Each side request is held for 20 ms. At the end of a tick, the logger recomputes forces at the integrated state, projects the floating base onto its horizontal heading and records independent ground motion, six wheel rates, four suspension angles, tilt, joint torque and contact loads. Raw state arrays include the initial state. Index `i + 1` follows command `i`. The velocity-only `Trace.as_csv()` adapter matches the [drive identification contract](../../ros2_ws/src/rover_replay/README.md#drive-model-and-identification). It omits lateral velocity and is unsuitable for estimating lateral skid by itself.
+
+## Numerical checks
+
+The [solver study](convergence.py) compares nine fixed seven-second sequences at 1, 2 and 4 ms using four contact variants, 108 runs in total. Each sequence has 5.6 s of demand followed by 1.4 s of zero request. Peak discrepancies below use every 20 ms state, with each trial's starting translation and heading subtracted. The complete score file was reproduced byte for byte on the same machine.
+
+| Contact variant | Max translation, 2 vs 1 ms | Max yaw, 2 vs 1 ms | Max translation vs default at 2 ms | Max yaw vs default at 2 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Cylinder, default solver | 0.99 mm | 0.00099 rad | — | — |
+| Cylinder, alternative compliance | 1.33 mm | 0.00066 rad | 7.91 cm | 0.080 rad |
+| Sphere proxy | 3.72 mm | 0.00366 rad | 25.39 cm | 0.236 rad |
+| Stiff contact diagnostic | 101.28 mm | 0.13891 rad | 140.53 cm | 1.349 rad |
+
+The first stiff trial created large [contact oscillations](https://mujoco.readthedocs.io/en/3.3.7/modeling.html#unstable-behavior). The standard deviation of summed tire load divided by its mean was 0.50 in steady pivoting. The default solver was selected for repeatability under step refinement, stable load and limited settling displacement on this fixture. The other settings deliberately expose model sensitivity. Numerical agreement within one contact law cannot identify the correct friction law.
+
+On the 75 mm one-sided curb, coupling the rockers reduced peak absolute angle sum from 2.315° to 0.037° and peak base tilt from 4.99° to 4.39°. On flat ground a 0.42 m/s counter-rotation in each direction produced about 2.45 radians over the full trial. A no-slip model integrating the requested speeds predicts 5.06 radians. Use independent, timestamped pose and encoder measurements to check this discrepancy on the actual vehicle.
+
+All forces are snapshots at 50 Hz. A load under 1 N is a diagnostic sample. It cannot by itself establish wheel lift, missed impacts, stopping distance or a safe terrain limit.
