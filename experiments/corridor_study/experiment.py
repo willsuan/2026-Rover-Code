@@ -81,11 +81,16 @@ def attempt(
     retain=False,
     mapper=None,
     session="fixture",
+    region=None,
 ):
     """The pre-departure planner cannot see the simulator or true trajectory."""
     if controller not in (*planner.VISUAL, "adaptive"):
         raise ValueError("unsupported trial controller")
-    if mapper is not None and policy not in ("detour", "veto"):
+    if (region is not None) != (policy == "region") or (
+        region is not None and mapper is None
+    ):
+        raise ValueError("region planner requires a distinct study and survey")
+    if mapper is not None and policy not in ("detour", "veto", "region"):
         raise ValueError("survey requires a terrain-aware policy")
     recorder = preflight.Recorder(session) if mapper is not None else None
     rig = Inspector(course.ground, Motor(**course.motor))
@@ -135,9 +140,16 @@ def attempt(
         recorder.capture(HISTORY, initial, signals[19])
         mapping = recorder.finish(mapper, HISTORY)
         preview, contour = mapping.preview, mapping.contour
-    proposal = choice.resolve(
-        policy, course.route, first, preview, cfg, contour=contour
-    )
+    if region is None:
+        proposal = choice.resolve(
+            policy, course.route, first, preview, cfg, contour=contour
+        )
+    else:
+        proposal = region(course.route, first.copy(), mapping, cfg)
+        if not isinstance(proposal, choice.Proposal) or (
+            preview.reason and not proposal.held
+        ):
+            raise ValueError("invalid region proposal or missing stereo evidence")
     target = course.route.sample(np.arange(TICKS + 1) / BLOCK)[0]
     desired_path = desired(proposal.command, target)
     states = [state]

@@ -110,3 +110,19 @@ def test_component_rule_covers_edges_only_with_a_coherent_peak():
         connected(z, z, 0.09)
     with pytest.raises(ValueError):
         Mapper("fused", elevation=0.09)
+
+
+def test_region_callback_has_measurements_and_cannot_override_a_rejected_burst():
+    c = trials.course(161309, "combined", 9)
+
+    def bypass(request, pose, evidence, cfg):
+        assert pose.shape == (3,) and evidence.preview.reason
+        return choice.resolve("original", request, pose, evidence.preview, cfg)
+
+    bad = replace(c, outages=np.ones_like(c.outages))
+    with pytest.raises(ValueError, match="missing stereo"):
+        experiment.attempt(bad, "region", Fake(), mapper=Mapper("fused"), region=bypass)
+    with pytest.raises(ValueError, match="region planner"):
+        experiment.attempt(c, "detour", Fake(), mapper=Mapper("fused"), region=bypass)
+    with pytest.raises(ValueError, match="region planner"):
+        experiment.attempt(c, "region", Fake(), region=bypass)
