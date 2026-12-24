@@ -44,3 +44,12 @@ done
 Read the [frozen comparison](PROTOCOL.md) for the sample counts and choices. Each simulation records every requested wheel speed pair and true planar pose. The per-run digest also covers all mechanical states and selected forecasts. Interrupted trials resume from complete blocks in the same directory. Change the settings only in a new directory. Append `--verify` to recompute the physical runs and compare the archived commands, paths, digests and summary bytes. The same build, CPU settings, packages and input models are necessary for a bitwise comparison. Omit `--native` to make a separate NumPy run. Small numerical differences between implementations can propagate through feedback.
 
 The saved addresses are local files. Nothing invokes a device, opens a network port or issues a request to a vehicle.
+
+[Independent aggregation](aggregate.py) recomputes position, heading and command-change metrics from the saved numerical trajectories, checks the hold latch, verifies the 100 ms action cadence and audits which courses are matched. The binary contact and velocity records are checked by full physical replay. The camera-only shift must preserve the complete non-camera records.
+
+```sh
+python -m trajectory_study.aggregate run/courses run/aggregate.json
+python -m trajectory_study.aggregate run/courses run/aggregate.json --verify
+```
+
+Use the same environment and complete trial folders. The summary reports paired differences as first method minus second. Negative errors favor the first and positive success differences favor the first. Every stopped course remains in the calculation.
