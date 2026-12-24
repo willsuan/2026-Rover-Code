@@ -6,7 +6,7 @@ The original observer can pass a narrow path with a shallow block in it. Here th
 
 ## Reproduce the study
 
-Use the [numerical environment and thread limits](../visual_motion/README.md#reproduce) and ONNX Runtime from the [grasp study](../grip_depth/README.md). Start at the repository root. Set `out` to the directory containing the frozen `head-net` and `surface-net` subdirectories. The commands below train both models from scratch and score the independent occupancy test.
+Use the [numerical environment and thread limits](../visual_motion/README.md#reproduce) and the previously exported ONNX files from the [grasp study](../grip_depth/README.md). OpenCV loads these through its DNN module. Start at the repository root. Set `out` to the directory containing the frozen `head-net` and `surface-net` subdirectories. The commands below train both models from scratch and score the independent occupancy test.
 
 ```sh
 export PYTHONPATH="$PWD/experiments:$PWD/ros2_ws/src/rover_replay:$PWD/ros2_ws/src/perception"
