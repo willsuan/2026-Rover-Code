@@ -4,6 +4,7 @@ These paths use prepared images and recorded data. Keep hardware disconnected. U
 
 | What to check | Entry point | Evidence |
 | --- | --- | --- |
+| Wheel feedback, clock and drift | [Rate review](rates.md) | Compare startup direction, estimated motion and independent poses |
 | Calibration, geometry and refusal | [Stationary replay](#stationary-post-replay) | One receipt for each image pair, including every miss |
 | Existing recorded data | [Bag import](#import-a-recorded-ros-2-bag) and [survey scoring](survey.md) | Immutable inputs, capture stamps and held-out measurements |
 | Hammer model | [Pinned ONNX replay and timings](hammer.md) | Actual model output, a selected fixture and a blank image |
