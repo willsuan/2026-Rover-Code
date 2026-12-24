@@ -47,3 +47,17 @@ On taller obstacles, height recorded 37 stops and paired 36. Combined stress pro
 For protecting the mechanism the highest priority is an independent check **before** the hazardous approach. The original stop rule observes a failure after it happens. A low predicted trajectory error, a successful terminal score or a lack of sampled forces cannot establish clearance.
 
 All intervals here are descriptive percentiles of 4,000 paired resamples of course IDs, conditional on fitted models and settings. Related contrasts share cases. The observations provide no evidence about the actual onboard clock, camera registration, actuator gains, unobserved terrain, structural tolerances or independent stopping authority.
+
+## Reproduction and finer timing
+
+Re-running the full panel reproduced all 7,168 trajectories and record digests. A separate [solver audit](../contact_study/trajectory_audit.py) replayed the archived controls at 20 ms, checking all saved poses, the original hold tick and the endpoint-derived outcomes. It inspected the forces already computed at the intermediate 2 ms solver steps as well.
+
+| Condition | Runs | Any contact, 20 ms | Any contact, fine | First detected earlier | Maximum observed lag |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standard | 3,072 | 0 | 0 | 0 | — |
+| Lag | 1,024 | 0 | 0 | 0 | — |
+| Higher | 1,024 | 305 | 305 | 266 | 748 ms |
+| Poor camera | 1,024 | 0 | 0 | 0 | — |
+| Combined | 1,024 | 345 | 345 | 310 | 658 ms |
+
+For these particular closed-loop runs, no additional trajectory became a contact failure. Among the 650 runs with a measured impact, 576 showed one sooner. A delayed reading can be a second contact after a missed transient. The peak involved a front link in 604 runs, a middle link in 30 and a rear link in 16. The original reaction remained unchanged. This says nothing about reaction timing on a real device. Compare the [different open-loop result](../contact_study/README.md#higher-rate-recount), where five entire contact cases were missed by the slower sampling rule.
