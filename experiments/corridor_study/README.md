@@ -51,3 +51,5 @@ All three support `--verify`. Independent runs can generate different partitions
 The robot starts with a stationary two-second history. The runtime performs one local plan, then tracks it at 200 ms intervals. An offline software check holds simulated requests after observed tilt or non-tire contact. The first survey is hashed and checked across all arms. The journal retains the original target parameters, requested detour, poses and velocities, near-rest measurements, wheel demand, fine contact peaks and ground-contact flags. A SHA-256 per trajectory also covers measured states, applied actions, forecasts and the original target.
 
 The scorer first verifies the dataset metadata, hashes and pairing. It reconstructs the intended reference and checks hold and request timing, terminal error, travel, contact times and the complete score. A missing or changed observation, model or result should fail verification. A manifest cannot guarantee the physical source of a sensor reading.
+
+See [the matched results and post hoc miss diagnosis](RESULTS.md) for per-condition completion, body strikes and the remaining wheel-interaction failures.
