@@ -28,3 +28,20 @@ python -m pytest -q experiments/response_study
 ```
 
 The full run uses 24,576 fit windows and 2,048 development windows. In four matched evaluation conditions, 2,048 independent request histories share the same draws for conditions that should stay fixed. Repeat those histories under longer actuator delay, lower grip and both changes together. Because training includes a broad range of lag and friction, these are held-out windows inside the modeled operating range. Keep the earlier narrow-training stress results intact.
+
+## Two learned predictors
+
+A history encoder summarizes 20 measured steps using a gated recurrent unit. A second recurrent model evolves a latent state from a proposed trajectory's successive inputs. It predicts the wheel rates, yaw-rate measurement and mean body motion at each interval. Integrate the predicted body twist on SE(2). A loss on the complete path, terminal error and per-interval rates supervises both the moving and coasting periods.
+
+The **direct** version starts from the sensor history and learns the motion fields from scratch. The **hybrid** version also receives the inferred response statistics and causal predictions of the filter mixture. It learns corrections to these estimates. A smooth activity factor suppresses model bias near equilibrium. From exactly zero measured rates and no pending or new demand the predictor stays at rest. This convention cannot rule out external forces or an undetected slide.
+
+Use one shared model across the original and left-right reflected inputs. Reflecting the chassis exchanges both wheel groups and negates the yaw rate. The mean longitudinal output is symmetric. Lateral and yaw outputs use the antisymmetric part. This guarantees reflection equivariance of the predictor up to numerical roundoff. The simulator has small mechanical asymmetries that the model may consequently miss.
+
+```sh
+for k in hybrid direct
+do
+  python -m response_study.train run/response "run/response-models/$k" "$k"
+done
+```
+
+Append `--verify` for independent deterministic CPU retraining in the same environment. The export contains numeric coefficients and the training history. It checks all development steps against a [NumPy implementation](predict.py), including the predicted encoder and yaw channels. Inference needs neither PyTorch nor the simulator. Use the same conventions for side order, wheel radius and timestamps as in training.
