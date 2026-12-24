@@ -1,6 +1,6 @@
 # Fast camera response on the CPU
 
-[Comparison protocol](PROTOCOL.md) · [Array boundary](../../experiments/visual_response/native.py) · [Frozen weights](../../experiments/visual_response/profile.py) · [Planner replay](../../experiments/camera_tracking/native_bench.py)
+[Measured performance and parity](RESULTS.md) · [Comparison protocol](PROTOCOL.md) · [Array boundary](../../experiments/visual_response/native.py) · [Frozen weights](../../experiments/visual_response/profile.py) · [Planner replay](../../experiments/camera_tracking/native_bench.py)
 
 This optional C++17 decoder predicts how a simulated chassis responds to proposed left and right speeds. The caller supplies a single two-second history of issued requests and observed motion in 100 ms blocks. A conditioned decoder can evaluate up to 256 plans of at most 30 blocks each. The default camera tracking experiment continues to use the original numerical model. This is an offline comparison with no actuator interface.
 
