@@ -49,3 +49,20 @@ The fixed radius for dual was 65.1 mm. The pooled ratio scales each predicted er
 These failures rule out using the estimated radius as a drive permit. A mismatch between the declared camera and reality can preserve the appearance of a good match. Run the [stationary check](../../tools/rover_lab/camera_setup.md) before interpreting any measured displacement. Confirm the floor assumptions and verify against an independent reference on the actual machine.
 
 The two trained networks, development choice and scored report were regenerated on the same CPU stack. Choice SHA-256 `60892cf6667d5456fd5278c828d35a0e0d4e4be18e1360160a1342bd905470bd`. Score SHA-256 `355fdd310ada69bfd68fb26d897e6a37f188c7586d74cc99c9cb3027252d0a10`.
+
+## Streaming time and numerical agreement
+
+[The benchmark](bench.py) rerendered 16 drives in each of 11 conditions. Four online readers processed the same 8,800 intervals, with balanced order and each reader retaining its own history. Stereo uses the earlier stereo model. Mono uses the new single-camera model. Native puts the C++ alignment in the same mono path. Dual combines native ground alignment and stereo. Wall times include gyro integration and processing of in-memory pixels. They exclude image delivery, rendering, planning, middleware and actuation. This Apple M4 laptop was running other training and simulation work during both passes. The two timing runs had changing load. Use the distributions as host measurements only.
+
+The table covers 7,856 intervals with both consecutive exposures present. Times are milliseconds. The overrun count compares each update with a 100 ms interval.
+
+| Path | Median | p95 | p99 | Max | Over 100 ms | Repeat median | Repeat p95 | Repeat over 100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stereo | 35.10 | 64.63 | 78.05 | 127.98 | 2 | 30.22 | 55.68 | 3 |
+| Mono | 4.53 | 30.00 | 44.96 | 87.51 | 0 | 3.95 | 24.44 | 0 |
+| Native | 2.98 | 24.56 | 37.94 | 90.92 | 0 | 2.77 | 21.68 | 0 |
+| Dual | 40.95 | 72.47 | 86.73 | 133.64 | 15 | 35.45 | 61.57 | 1 |
+
+The median ratio of mono time to native time on the **same** updates was 1.47× and 1.43× on the two runs. A further 944 intervals included missing inputs. No path exceeded 100 ms on those intervals. A fast fallback can still miss actual translation. Even the fastest measured processing path needs a new timing test with physical cameras, clock uncertainty, target load and a separate delivery budget.
+
+Native and portable mono paths gave identical streamed output digests for all drives. All online estimates had the same availability flags as their batch references. Across all four paths the largest discrepancy was below 1.21 × 10⁻⁷ in any pose component, 3.28 × 10⁻⁷ in velocity and 1.61 × 10⁻⁶ in the weights. The second run exactly reproduced the numerical report. SHA-256 `67ebd20011b0d55d15c6cd4fdef577ad201fb6acf84fa9280f7e0d802ddae1e2`.
