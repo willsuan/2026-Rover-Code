@@ -33,3 +33,35 @@ python -m post_approach.camera_trial run/eyes wide crop --verify
 ```
 
 The camera recipe stores the source and calibration identities. Independent replay regenerates every observation and compares the per-placement records and aggregate statistics byte for byte.
+
+## Frozen first result
+
+Both observations and reports reproduced byte for byte. Each row uses 1,024 placements. The number is the count producing an axis within 50 mm. The percentiles apply to accepted observations only. The difference in all-request success uses the same placements, in percentage points with a paired 95% interval.
+
+| Case | Original | Joint | Original p95 | Joint p95 | Difference |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Crop, ordinary | 119 | **1,017** | 13.80 mm | 10.72 mm | +87.70 [85.64, 89.65] |
+| Wide, ordinary | 999 | **1,020** | 5.10 mm | 4.26 mm | +2.05 [1.17, 3.03] |
+| Crop, tilt and noise | 1 | 952 | 13.74 mm | 21.96 mm | +92.87 [91.31, 94.43] |
+| Wide, tilt and noise | 514 | 996 | 8.89 mm | 8.49 mm | +47.07 [44.04, 50.00] |
+| Crop, +1% drift | 109 | 946 | 50.90 mm | 51.23 mm | +81.74 [79.39, 84.08] |
+| Wide, +1% drift | 998 | 1,016 | 15.84 mm | 14.55 mm | +1.76 [0.88, 2.73] |
+
+The long-range improvement comes with a cost. There were **six** accepted repeated-ID images on the crop versus one with the original method. Four picked the wrong post about 0.49 m away. With a different second ID the joint fit accepted three images versus one. It also accepted one +3.5% depth shift with a 141 mm error, versus four for the original method. In the +1% drift case 69 of 1,015 accepted crop results exceeded 50 mm. A check on residuals alone cannot rule out a common scale error.
+
+The joint fit refused all eight negative controls on the wide view. The original method accepted one repeated ID, one conflicting ID and 11 positive depth shifts. Neither method accepted a wrong single ID, the negative depth shift, either wrong face width or striped corruption on either camera. These cases share geometry and cannot be treated as independent safety trials.
+
+The wide report SHA-256 is `d35a73c488dd65f5199338976e26ffc16ba87db1db8009b21c5210e4b81dd7f6`. The crop report is `922163b3938494540c4f583e7f74f9cbe4f9be73dad3621bcebe2eb4bcb7bb4e`.
+
+## Second experiment
+
+Keep the preceding study intact. An [additional image check](../../ros2_ws/src/perception/perception/post_check.py) can only withhold an estimate. It looks for an unexplained square with a bright quiet zone, dark rim and plausible interior even if the detector never decoded a second ID. It separately remeasures the upper and lower contrast steps on the projected dominant face. The ten adverse crop results above are now **development regressions**.
+
+Repeat the paired comparison with 1,024 unseen placements, seed 753499. Compare the frozen joint estimate with the same result after the veto. Count all refusals, recovered negative controls and lost ordinary matches. In addition to the eleven cases above, test a single target, an additional identical ID, an additional distinct ID and an additional partially obscured same-ID marker over a measured brightness pattern. The second post can have an independent yaw, depth offset and 0.34–0.65 m lateral separation. Partial occlusion removes 42% of the extra post's visible horizontal extent on the left. Count the whole ambiguous scene as a desired refusal even if the reported coordinate belongs to the original.
+
+Use one left image per placement from [Devon Island section 08](https://asrl.utias.utoronto.ca/datasets/devon-island-rover-navigation/rover-traverse.html), spanning the sequence. Source verification uses [the pinned archive digest](../stereo_odometry/devon.py). Development used section 22 with seed 670427. Images in this one traverse are correlated. The background tests visual distraction only. Its texture is resized into sensor coordinates before leveling, without background depth, measured scene illumination at the marker or physically matched camera geometry. All post imagery and depth remain synthetic. Do not redistribute the source frames. The partially visible case was difficult on development and is retained.
+
+```sh
+python -m post_approach.guard_trial "$DEVON" run/screen wide crop
+python -m post_approach.guard_trial "$DEVON" run/screen wide crop --verify
+```
