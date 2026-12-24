@@ -48,4 +48,4 @@ Do not use a simulated error percentile as a stopping distance. The hardware che
 
 ## Reproduction record
 
-The same environment regenerated the evaluated path and fault archives, summary and refitted terrain correction byte for byte. Report SHA-256 is `08cce916e2ec63acb190b446c7aa2fcec7ded8f52988251c9a7450e456a52924`. The report records the simulation manifests, evaluation code and four fitted model identities. Fixed-model replay cannot quantify variation across training seeds.
+The same environment reproduced the refit, direct and hybrid exports by training from scratch, then regenerated the evaluated path and fault archives, summary and refitted terrain correction byte for byte. Report SHA-256 is `08cce916e2ec63acb190b446c7aa2fcec7ded8f52988251c9a7450e456a52924`. The report records the simulation manifests, evaluation code and four fitted model identities. Fixed-model replay cannot quantify variation across training seeds.
