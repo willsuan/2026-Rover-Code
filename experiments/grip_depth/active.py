@@ -81,7 +81,32 @@ def blunt_end(patch):
     )
 
 
-def decide(pair, identifier, surface, *, swept=False):
+def shifts(swept, refine):
+    """All offsets must be remeasured within the original 32 mm limit."""
+    if refine:
+        if not swept:
+            raise ValueError("refinement requires observed pad corridors")
+        return (
+            0.024,
+            0.0,
+            0.032,
+            0.016,
+            0.012,
+            0.028,
+            0.020,
+            -0.010,
+            -0.014,
+            -0.016,
+            -0.020,
+            -0.024,
+            -0.028,
+            -0.032,
+        )
+    return (0.024, 0.0, 0.032, -0.016, -0.032) if swept else (0.024, 0.0)
+
+
+def decide(pair, identifier, surface, *, swept=False, refine=False):
+    offsets = shifts(swept, refine)
     patch = extract(pair)
     if patch is None:
         return Choice(None, "missing_geometry")
@@ -105,15 +130,14 @@ def decide(pair, identifier, surface, *, swept=False):
     flags.update(axis_error=abs(diff), cross_error=float(across), gap=gap)
     if abs(diff) > 0.11 or across > 0.0075 or gap > 0.035:
         return Choice(None, "geometry_disagreement", **flags)
-    # A valid shifted point always outranks an unshifted one. Resolve both
-    # shifted alternatives first, and only pay for the fallback if necessary.
+    # Resolve both views for each preference before trying another section.
     points = clearance.cloud(pair) if swept else None
     blocked = False
 
     def contact(patch):
         return clearance.supported(surface, patch) if swept else surface.score(patch)
 
-    for shift in (0.024, 0.0, 0.032, -0.016, -0.032) if swept else (0.024, 0.0):
+    for shift in offsets:
         choices = []
         for k, base in enumerate(readings):
             now, other = pair[k], pair[1 - k]

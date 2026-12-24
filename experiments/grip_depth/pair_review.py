@@ -32,6 +32,7 @@ from .scene import Rig, View
 from .surface import Surface
 
 FORMAT = "paired-rectified-v1"
+EXTENDED = "paired-rectified-nine-v1"
 AXES = "table_to_optical_m"
 INPUT = "rgb8_axial_float32_m"
 FILES = {"rgb.npy", "depth.npy"}
@@ -42,8 +43,9 @@ def fields(value, names):
         raise ValueError("unexpected fields")
 
 
-def read_arrays(path, expected):
-    if path.stat().st_size > 2_500_000:
+def read_arrays(path, expected, *, extended=False):
+    count = 9 if extended else 5
+    if path.stat().st_size > 500_000 * count:
         raise ValueError("recording size")
     data = path.read_bytes()
     if digest(data) != expected:
@@ -52,15 +54,15 @@ def read_arrays(path, expected):
         if (
             len(archive.infolist()) != 2
             or set(archive.namelist()) != FILES
-            or any(m.file_size > 1_025_000 for m in archive.infolist())
+            or any(m.file_size > 205_000 * count for m in archive.infolist())
         ):
             raise ValueError("capture members")
     with np.load(io.BytesIO(data), allow_pickle=False) as packed:
         rgb, depth = packed["rgb"], packed["depth"]
         if (
-            rgb.shape != (2, 5, 160, 160, 3)
+            rgb.shape != (2, count, 160, 160, 3)
             or rgb.dtype != np.uint8
-            or depth.shape != (2, 5, 160, 160)
+            or depth.shape != (2, count, 160, 160)
             or depth.dtype != np.float32
             or np.any(np.isinf(depth))
             or np.any(depth <= 0)
@@ -96,13 +98,16 @@ def geometry(camera):
     )
 
 
-def prepare(record, rgb, depth):
+def prepare(record, rgb, depth, *, extended=False):
+    count = 9 if extended else 5
+    if rgb.shape != (2, count, 160, 160, 3) or depth.shape != (2, count, 160, 160):
+        raise ValueError("wrong burst size")
     fields(
         record,
         "schema source run_id epoch now_ms channels transform cameras frames sha256",
     )
     if (
-        record["schema"] != FORMAT
+        record["schema"] != (EXTENDED if extended else FORMAT)
         or record["source"] not in ("synthetic", "recorded")
         or record["channels"] != INPUT
         or record["transform"] != AXES
@@ -119,7 +124,7 @@ def prepare(record, rgb, depth):
     # Identical raw payloads copied under new stamps cannot add support.
     observed = set()
     for i in range(2):
-        for j in range(5):
+        for j in range(count):
             fingerprint = digest(rgb[i, j].tobytes() + depth[i, j].tobytes())
             if fingerprint in observed:
                 raise ValueError("repeated frame")
@@ -134,7 +139,7 @@ def prepare(record, rgb, depth):
     times = []
     for index, (sensor, key, f, rig) in enumerate(cameras):
         rows = record["frames"][index]
-        if type(rows) is not list or len(rows) != 5:
+        if type(rows) is not list or len(rows) != count:
             raise ValueError("frame count")
         exposures = []
         stamps = []
@@ -217,7 +222,7 @@ def inspect(folder, head_dir, surface_dir, *, swept=False):
     return evaluate(folder, head_dir, surface_dir, swept=swept)[0]
 
 
-def encoded_fixture(seed, style, label, cover, *, barriers=None):
+def encoded_fixture(seed, style, label, cover, *, barriers=None, extended=False):
     from .scene import sequence, calibration
 
     cams = []
@@ -235,6 +240,18 @@ def encoded_fixture(seed, style, label, cover, *, barriers=None):
             cover=cover,
             barriers=barriers,
         )
+        if extended:
+            more, _ = sequence(
+                seed,
+                label,
+                style,
+                look=look,
+                sample=17 + 4 * i,
+                count=4,
+                cover=cover,
+                barriers=barriers,
+            )
+            frames = frames + more
         name = f"fixture-{i}"
         key = f"static-{i}"
         cams.append(
@@ -259,7 +276,7 @@ def encoded_fixture(seed, style, label, cover, *, barriers=None):
                     error_ms=1,
                     settled=True,
                 )
-                for j in range(5)
+                for j in range(len(frames))
             ]
         )
         rgb.append([f.rgb for f in frames])
@@ -268,11 +285,11 @@ def encoded_fixture(seed, style, label, cover, *, barriers=None):
     np.savez(buf, rgb=np.array(rgb), depth=np.array(depth))
     raw = buf.getvalue()
     info = dict(
-        schema=FORMAT,
+        schema=EXTENDED if extended else FORMAT,
         source="synthetic",
         run_id=f"inspection-{seed}",
         epoch=1,
-        now_ms=90,
+        now_ms=170 if extended else 90,
         channels=INPUT,
         transform=AXES,
         cameras=cams,
