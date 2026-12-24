@@ -51,3 +51,19 @@ python -m contact_study.dataset "$R/contacts" "$R/mobility/adaptive" "$R/wheels/
 ```
 
 Add `--verify` to compare a second computation against every source and cache file. The capture can resume from checked chunks. `--workers 2` parallelizes alternative simulation paths within each scene. Use `--serial-reference` to run the Python reference instead.
+
+## Fit before calibration
+
+Use the same PyTorch and CPU environment as the [mobility study](../rover_dynamics/PROTOCOL.md). Only fitting needs PyTorch. The logistic comparator standardizes all 16 summaries using fit data only. Its intercept is unpenalized. Choose among six penalties by development Brier loss.
+
+The neural model shares its weights across the two sides. At each interval a 24-unit layer embeds the height, support and dynamics. A second layer looks at five intervals on the same side and the other side's current embedding. This is valid for the current frame and proposed actions, which are known together. A residual layer and one scalar output per side give nonnegative increments to negative log survival. The sum over both sides gives each interval's total increment. The event probability over any prefix is one minus the exponential of the negative accumulated increment.
+
+Supervise the combined risk. There are no per-side labels. The two outputs cannot establish which physical component was hit. Minimize the discrete first-event loss plus half the loss of any event within the horizon. The paired configuration adds 0.08 times a logistic ranking loss on differences in log cumulative risk among discordant siblings. Average within each contributing scene before averaging across them. The blind model gets zero for all image heights and support. Selection uses development Brier loss of the entire horizon.
+
+```sh
+models="ridge blind temporal paired paired_b paired_c"
+python -m contact_study.train "$R/contact-cache" "$R/contact-models" $models
+python -m contact_study.train "$R/contact-cache" "$R/contact-models" $models --verify
+```
+
+The default is 36 epochs of AdamW with an initial step of 0.003 and cosine decay, batch size 64 scenes, one CPU thread and a fixed seed per model. The last two models repeat the paired setup with different seeds. `--device cuda` is an alternative for an allocated GPU. Use a separate output directory and validate tolerance there. The reference byte check is for the same deterministic CPU setup. Export only numeric arrays, a manifest with the source and split hashes, and the selection curve. Verify each exported model on all development intervals with an independent NumPy implementation.
