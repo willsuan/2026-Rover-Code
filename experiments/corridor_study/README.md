@@ -34,3 +34,20 @@ python -m corridor_study.runtime "$R/hazards-cache" "$R/hazards-models/context" 
 The reference evaluates the original coarse lattice. The pruned variant tests the nominal route first. If that fails, bound wheel demand at 13 of the 97 stations. The length and total heading variation of a subsequence are lower bounds by the triangle inequality. Recheck every survivor at full resolution. The native variant also uses the C++ reduction. Each arm receives identical pose, route and measured inputs. The number of evaluated candidates can differ. The selected offsets, poses, feedforward requests, support, hold reason and decisions must agree. Clearance tolerance is one micrometre for interpolation roundoff.
 
 The comparison rotates order after a warm-up. It includes contour distance generation, candidate checks, selection and scheduling. It excludes capture, computing the contour, tracking and execution. Development scenes are paired with independent synthetic routes for timing only. A verification run checks all decisions again, then recomputes the statistics from the saved durations. Timing samples cannot be recovered by rerunning the benchmark.
+
+## Closed-loop comparison
+
+See the [matched comparison](PROTOCOL.md) for the nine methods and success criterion. Set `R` to the root containing the previous [motion](../rover_dynamics/README.md) and [height](../terrain_forecast/README.md) models, the [rolling predictors and associated correction](../response_study/README.md), and the [stationary height network](../hazard_map/README.md). Use single-thread numerical libraries. Build the native projection and corridor extension for the reference run.
+
+```sh
+python -m corridor_study.models "$R/hazards-cache" "$R/hazards-models/geometry.json"
+parts="test lag higher poor_view combined"
+python -m corridor_study.panel "$R/mobility/adaptive" "$R/wheels" "$R/response-models" "$R/hazards-models" "$R/fixed" $parts
+python -m corridor_study.score "$R/fixed" "$R/fixed-results.json"
+```
+
+All three support `--verify`. Independent runs can generate different partitions in parallel in the same study root. Do not write one partition concurrently. The geometry export only reads the development set. Use `--portable` for the NumPy projection and OpenCV sweep in a **separate** output directory. For a short pipeline check, run all five partitions with `--seed 518021 --count 3 --chunk 2` and a fresh destination.
+
+The robot starts with a stationary two-second history. The runtime performs one local plan, then tracks it at 200 ms intervals. An offline software check holds simulated requests after observed tilt or non-tire contact. The first survey is hashed and checked across all arms. The journal retains the original target parameters, requested detour, poses and velocities, near-rest measurements, wheel demand, fine contact peaks and ground-contact flags. A SHA-256 per trajectory also covers measured states, applied actions, forecasts and the original target.
+
+The scorer first verifies the dataset metadata, hashes and pairing. It reconstructs the intended reference and checks hold and request timing, terminal error, travel, contact times and the complete score. A missing or changed observation, model or result should fail verification. A manifest cannot guarantee the physical source of a sensor reading.
