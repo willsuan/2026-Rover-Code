@@ -74,8 +74,8 @@ def attempt(
     course, policy, bank, *, cfg=choice.Settings(), controller="height", retain=False
 ):
     """The pre-departure planner cannot see the simulator or true trajectory."""
-    if controller not in planner.VISUAL:
-        raise ValueError("camera controller required")
+    if controller not in (*planner.VISUAL, "adaptive"):
+        raise ValueError("unsupported trial controller")
     rig = Inspector(course.ground, Motor(**course.motor))
     commands = np.zeros((LENGTH + 20, 2), np.float32)
     signals = np.empty((LENGTH + 20, 7), np.float32)
@@ -109,7 +109,11 @@ def attempt(
         if held_at is None and at < MOVING and at % INTERVALS == 0:
             i = at // INTERVALS
             measured = state.pose + course.poses[i]
-            frame = initial if not i else image(i)
+            frame = (
+                (initial if not i else image(i))
+                if controller in planner.VISUAL
+                else None
+            )
             query = Observation(
                 history(commands, signals, at),
                 proposal.command.target(at, measured),
