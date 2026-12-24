@@ -31,3 +31,33 @@ python -m pytest -q experiments/near_surface
 ```
 
 The last review reads a previously saved burst. `attempts` counts inspected alternatives per detector. A zero can mean the original passed, no alternative was available or the original failed before the veto. Read the parent status and decisions with the counts. An observed site does not describe a safe arm motion. There are no height recommendations in a capture report.
+
+## Results
+
+On 720 new small-block scenes the color and range search verified **621 deliveries** versus **497** when the original two vetoes could only cancel the pickup. The paired gain was 17.22 percentage points (95% interval 14.58 to 20.00). It preserved all 497 verified outcomes. In these scenes neither version made unintended contact. Search also created four additional lost grips. Zero contacts in one sample is insufficient evidence for a physical arm.
+
+| Small-block approach | Proposed | Reached physics | Verified | Unintended contact | Lost grip |
+|---|---:|---:|---:|---:|---:|
+| Color and range, landing only | 648 | 647 | 628 | 12 | 7 |
+| Both vetoes | 503 | 502 | 497 | 0 | 5 |
+| Both vetoes and another observed site | 635 | 630 | 621 | 0 | 9 |
+| Landing only, raised 1.75 mm | 648 | 647 | 637 | 0 | 10 |
+| Both and another site, raised 1.75 mm | 635 | 630 | 616 | 0 | 14 |
+| Range only, both vetoes | 539 | 538 | 528 | 4 | 6 |
+| Range only, both and another site | 641 | 637 | 624 | 4 | 9 |
+| Temporal statistic, both vetoes | 355 | 354 | 342 | 9 | 3 |
+| Temporal statistic, both and another site | 614 | 609 | 582 | 9 | 18 |
+
+The color and range check vetoed 145 of 648 possible pickups. It inspected 457 other sites on those 145 scenes. Of 132 new proposals, four failed the bench envelope, four more lost the object and 124 met independent placement checks. The 95th percentile error across the 621 verified placements was 17.7 mm, with a maximum of 39.6 mm. Equal count of lost grips for range and color search conceals one change in each direction. Range alone verified three additional deliveries in total but caused four pad contacts. The temporal statistic caused eight pad contacts and one stem contact.
+
+Raising the grip and release together lost another five of the 621 verified deliveries (−0.69 percentage points, interval −1.39 to −0.14). The apparently strong raised landing-only result is fragile. When the same vertical change was applied to three earlier color-veto failures, scenes 84538261 and 84540309 still had unintended contact. Only 84540014 cleared. Keep both vetoes and the nominal height for the next fixture test.
+
+| Other scenes | Count | Verified with both vetoes | With another site | With another site raised | Search losses at nominal / raised height |
+|---|---:|---:|---:|---:|---:|
+| Thin or low | 384 | 254 | 280 | 274 | 9 / 15 |
+| Solid | 432 | 304 | 307 | 305 | 5 / 7 |
+| Wrong object | 432 | 0 | 0 | 0 | 0 / 0 |
+
+All methods declined the 432 wrong-object scenes before motion. None made unintended contact on the thin or low and solid cohorts. Missing pixels still dominate the small-block failures. With search, 49 of 120 deliveries passed under holes versus 111 to 116 of 120 for each of the other appearances. The 17 additional verified deliveries on the holes subset leave 71 unresolved.
+
+All five archives covering 1,968 scenes and the paired scorer replayed exactly on this host. The score digest is `65d1d1d7fe6bc2ffec8e71621ae164f31092cd5567b66bbbb5106e2f9c283123`. The models, cameras, blockage dimensions, limits, forces and tool are simulated. Before interpreting the difference as a hardware improvement, measure the mount and jaw geometry, exposure gaps, feedback and collision instrumentation with the arm and science teams.
