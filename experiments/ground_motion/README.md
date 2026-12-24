@@ -1,6 +1,6 @@
 # Motion from one downward-looking crop
 
-[Design and primary comparison](PROTOCOL.md) · [Native sampler](../../tools/ground_alignment/README.md) · [Earlier stereo observer](../visual_motion/README.md)
+[Recorded input](../../tools/rover_lab/floor_motion.md) · [Mount check](../../tools/rover_lab/camera_setup.md) · [Design and primary comparison](PROTOCOL.md) · [Native sampler](../../tools/ground_alignment/README.md) · [Earlier stereo observer](../visual_motion/README.md)
 
 When repeated stripes make optical flow ambiguous, try estimating translation directly by aligning the texture against the expected floor plane. A calibrated gyro supplies rotation. Camera height supplies the distance scale. The [geometry](plane.py) can run alone. It needs neither encoder speeds nor motor requests. The [observer](observer.py) carries a short displacement prior, clears it on a lost measurement and emits a cause when a pair cannot be used.
 

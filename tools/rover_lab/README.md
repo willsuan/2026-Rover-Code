@@ -5,6 +5,8 @@ These paths use prepared images and recorded data. Keep hardware disconnected. U
 | What to check | Entry point | Evidence |
 | --- | --- | --- |
 | Wheel feedback, clock and drift | [Rate review](rates.md) | Compare startup direction, estimated motion and independent poses |
+| Camera mount across two checks | [Setup review](camera_setup.md) | Distributed texture, horizontal plane and an independent survey |
+| Camera motion and slip | [Stereo](visual.md) and [floor alignment](floor_motion.md) | Displacement, explicit losses, predictive uncertainty and separate reference scores |
 | Calibration, geometry and refusal | [Stationary replay](#stationary-post-replay) | One receipt for each image pair, including every miss |
 | Existing recorded data | [Bag import](#import-a-recorded-ros-2-bag) and [survey scoring](survey.md) | Immutable inputs, capture stamps and held-out measurements |
 | Hammer model | [Pinned ONNX replay and timings](hammer.md) | Actual model output, a selected fixture and a blank image |
@@ -24,7 +26,7 @@ python3 -m venv /tmp/rover-post-env
 . /tmp/rover-post-env/bin/activate
 python -m pip install -r tools/rover_lab/requirements.txt
 export PYTHONPATH="$PWD/ros2_ws/src/perception"
-python -m unittest discover -s tools/rover_lab -v
+python -m unittest discover -s tools/rover_lab -p test_post_replay.py -v
 run_dir="$(mktemp -d)"
 python tools/rover_lab/make_post_fixture.py "$run_dir/fixture"
 python tools/rover_lab/post_replay.py "$run_dir/fixture" > "$run_dir/receipts.jsonl"
