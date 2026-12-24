@@ -29,3 +29,22 @@ The adaptive version regresses a small change in the coefficients for each train
 A separate 1,536-drive pilot fit (seed 731) and the ordinary development split compared lag counts 4–10, ranks 2–32 and several regularizers. The chosen filter uses seven lags, rank 24, per-drive regression penalty 1.5 and context penalty 4. The rank-32 filter reduced pilot development mean endpoint error by 0.19 mm with 0.00004 rad lower heading error. Keep the smaller solve. The test comparison refits on the full training set. A learned model must beat the adaptive filter to earn its cost.
 
 For each metric the [score code](scores.py) compares matching windows. After the zero request, report both absolute endpoint error and runout error. Runout subtracts the displacement at the start of the zero interval on each trajectory. Final speed and turn-rate errors compare average motion over the last 100 ms. None is a physical stopping bound.
+
+## Learned alternatives
+
+[The training code](network.py) differentiates through local identification. Each basis direction changes a linear response filter. A regularized least-squares solve estimates how much of each direction is supported by recent encoder and yaw observations. A second pass reduces the influence of large residuals. The learned parameters affect both how the model interprets the past and how it rolls forward. An optional two-layer nonlinear residual corrects each interval from its action prefix, linear forecast and inferred context. The residual decays to zero as the last seven actions vanish. This is an explicit finite-memory assumption.
+
+Train the following variants to isolate contributions.
+
+| Variant | Sensor history used for the path | Local filter | Nonlinear residual |
+| --- | --- | --- | --- |
+| `blind` | No | Shared coefficients only | Learned |
+| `fixed` | Yes | Frozen population identification | Learned |
+| `linear` | Yes | Learned identification | None |
+| `adaptive` | Yes | Learned identification | Learned |
+
+All use 100 ms samples and the same observation boundary. All fit only on training simulations. The development score is mean two-second position error in metres plus one metre per radian times heading error plus one quarter of mean displacement error over the preceding steps. Its weights are engineering choices. Report separate physical units in the final comparison. Train with a left-right reflection option and measured-history noise. At unit noise scale, use independent perturbations of 0.004 m/s on each side estimate and 0.009 rad/s on yaw rate, plus a per-drive offset at 40% of those scales. Nominal scoring uses unperturbed observations. The training noise is an assumption.
+
+Use the [generation commands](README.md#generate-training-and-evaluation-drives), PyTorch 2.8.0 and a new training directory. The export has numeric arrays and a manifest. [NumPy replay](predict.py) loads no training framework. For a single shared history, `Model.load(directory).condition(history).predict(plans)` reuses the local solve across independent plans. Returned paths start 100 ms ahead. The measured-output estimates are two nominal tangential side speeds and yaw rate. Continuous pose is integrated by a separate body twist.
+
+An initial pilot on independent synthetic data (1,536 fit and 384 development, seed 731) determined viable batch sizes and was compared on the main development split. Pilot results are outside final scoring. No comparison on the shifted or main test cases chooses a training recipe.
