@@ -7,6 +7,7 @@ These paths use prepared images and recorded data. Keep hardware disconnected. U
 | Stereo and IMU recordings | [ROS 2 bag review](sensor_bag.md) | Inspect exposure timing, import camera data and join independently logged drive readings |
 | Wheel feedback, clock and drift | [Rate review](rates.md) | Compare startup direction, estimated motion and independent poses |
 | Camera mount across two checks | [Setup review](camera_setup.md) | Distributed texture, horizontal plane and an independent survey |
+| Motion and forecast failures | [Low progress](low_progress.md) | Compare past tracking, future motion and camera loss in a single offline pass |
 | Camera motion and slip | [Stereo](visual.md) and [floor alignment](floor_motion.md) | Displacement, explicit losses, predictive uncertainty and separate reference scores |
 | Calibration, geometry and refusal | [Stationary replay](#stationary-post-replay) | One receipt for each image pair, including every miss |
 | Existing recorded data | [Bag import](#import-a-recorded-ros-2-bag) and [survey scoring](survey.md) | Immutable inputs, capture stamps and held-out measurements |

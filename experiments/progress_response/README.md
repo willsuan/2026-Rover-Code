@@ -1,6 +1,6 @@
 # Forecasting recovery after low progress
 
-[Design and comparisons](PROTOCOL.md) · [Input controls](../slip_recovery/README.md) · [Frozen response](../visual_response/README.md)
+[Results](RESULTS.md) · [Design and comparisons](PROTOCOL.md) · [Input controls](../slip_recovery/README.md) · [Frozen response](../visual_response/README.md)
 
 A request for more forward motion can outlive the terrain assumption behind it. The model here keeps the earlier response prediction, then estimates what fraction of its positive longitudinal velocity may be lost. It cannot create new controls. Output is for offline error analysis.
 
@@ -27,7 +27,7 @@ parts=$(python -c 'from progress_response.capture import PARTS; print(" ".join(P
 python -m progress_response.capture "$r/slip-search" "$r/slip-views" "$r/ground-motion" "$a" $parts
 python -m progress_response.train "$a" "$m" direct persistence ground
 python -m progress_response.evaluate "$a" "$m" "$c"
-python -m progress_response.evaluate "$a" "$m" "$c" --score "$r/progress-results.json"
+python -m progress_response.evaluate "$a" "$m" "$c" --score "$r/progress-response-results.json"
 python -m pytest -q experiments/progress_response
 ```
 
@@ -39,3 +39,11 @@ These examples assume POSIX shell word splitting. For separate workers partition
 * The final point comparison averages errors over initializations. The band comparison uses only the single preselected fit, which avoids the cost of a three-model ensemble. Each result lists the per-seed scores as well.
 * The bootstrap unit is a physical drive. Observe the number of complete trajectories covered alongside the average width. A 95% band that always exceeds the positional tolerance provides little help in choosing a horizon. Prefix duration stops at the first exceedance, including an over-wide initial sample.
 * Visual, calibration and motor changes outside the study remain open. These tests describe errors on proposals known to have been applied. No observation certifies the outcome of a different control, and a forecast cannot supply a missing sensor.
+
+## Portable profile
+
+[The recording review](../../tools/rover_lab/low_progress.md) includes a 233,258-byte [numerical export](low-progress-1.json). To rebuild, complete the two independent selection steps in this study and in [the tracker study](../slip_recovery/README.md) first. The export recomputes both selections and the calibration records. It never reads final scores.
+
+```sh
+python -m progress_response.profile "$r/slip-search" "$r/slip-views" "$r/ground-motion" "$r/slip-models" "$r/slip-results" "$a" "$m" "$c" experiments/progress_response/low-progress-1.json --verify
+```

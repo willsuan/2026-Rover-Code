@@ -1,6 +1,6 @@
 # Train on rare failures without using simulator labels at inference
 
-[Study design](PROTOCOL.md) · [Original training recipe](../ground_motion/README.md) · [Example failure](../../tools/rover_lab/floor_motion.md)
+[Results](RESULTS.md) · [Study design](PROTOCOL.md) · [Original training recipe](../ground_motion/README.md) · [Example failure](../../tools/rover_lab/floor_motion.md)
 
 The question is whether spending the same camera budget on less common drives improves motion estimation. [Search](screen.py) ranks physics-only runs on the amount of commanded wheel travel lost and time with almost no translation. [Rendering](render.py) gives each training drive one appearance, reproduces the original measured controls and checks pose agreement to 1 μm in the simulated coordinates. [Dataset construction](dataset.py) verifies group assignments, checks matching physical histories, strips wheel rates and keeps pose labels separate.
 
