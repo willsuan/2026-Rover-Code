@@ -1,0 +1,7 @@
+# Motion while a receiver is silent
+
+This is an additional diagnostic after the [selection](SELECTION.md) and the exploratory test on section 20. The last designated position opportunity in sections 22 and 20 was 38.69 and 34.62 seconds before the end. The remaining GPS arc lengths were only 38 and 39 millimeters. Both endpoints reflect long pauses. Keep the published endpoint rule but do not interpret it as forward travel.
+
+Use the existing **central 90 seconds** of suppressed messages in the disturbance trial. Compare the previously frozen estimators, unchanged and with no new driving decisions. Define the blind span after receipt of the last available pre-outage fix and before receipt of the next one. Exclude all designated slots from the error calculation, including suppressed position opportunities. Report the number of genuinely withheld samples, their duration, the distance along this path, the final pre-return horizontal error and error at the first withheld point at least 10, 25 and 50 m beyond the first withheld point. Keep the absence of a long enough run explicit. Also compare each with ordinary deliveries at exactly those same points.
+
+Use only as an evaluation flag. The estimator never receives the window boundaries, path length or reference schedule. These are simulated delays and losses over one recorded trajectory per section. Even a very small error relative to this reference says nothing about datum error shared by the source and score.
