@@ -114,10 +114,12 @@ class Swept:
     exposure: np.ndarray  # fraction of local path samples with support
     pressure: np.ndarray  # mean quadratic proximity cost over all points
 
+    radius: float = 0.045
+
     def clearance(self):
         # Nominal capsule radius and half tire width. The residual reserve
         # also needs to cover discretization, registration and tracking error.
-        return np.minimum(self.link - 0.025, self.tire - 0.045)
+        return np.minimum(self.link - 0.025, self.tire - self.radius)
 
 
 def footprint(paths, measured):
@@ -129,14 +131,34 @@ def footprint(paths, measured):
     return x + c * u - s * v, y + s * u + c * v
 
 
-def sweep(surface, path, measured):
+def sweep(surface, path, measured, *, tire="hub", native=False):
     """Measure proximity to the observed features, never extrapolating support."""
     import cv2
 
+    if tire not in ("hub", "tread", "round", "mixed"):
+        raise ValueError("wheel footprint")
+    radius = {"hub": 0.045, "tread": 0.045, "mixed": 0.072, "round": 0.14}[tire]
+    if native:
+        import _corridor_sweep
+
+        pose = camera_frame(path, measured)
+        axes = np.empty((*pose.shape[:2], 4), dtype=np.float64)
+        axes[:, :, :2] = pose[:, :, :2]
+        axes[:, :, 2] = np.cos(pose[:, :, 2])
+        axes[:, :, 3] = np.sin(pose[:, :, 2])
+        result = _corridor_sweep.sweep(
+            axes,
+            chassis(),
+            surface.distance,
+            surface.support,
+            tire in ("tread", "mixed"),
+        )
+        return Swept(*result, radius)
     x, y = footprint(path, measured)
     col, row = index(x, y)
 
-    def sample(raster, pad=0, fill=0.0):
+    def sample(raster, pad=0, fill=0.0, coords=(col, row)):
+        col, row = coords
         # One row per candidate and a flattened station-by-component dimension.
         u = (col.reshape(len(x), -1) + pad).astype("f4")
         v = (row.reshape(len(x), -1) + pad).astype("f4")
@@ -147,7 +169,7 @@ def sweep(surface, path, measured):
             cv2.INTER_LINEAR,
             borderMode=cv2.BORDER_CONSTANT,
             borderValue=fill,
-        ).reshape(x.shape)
+        ).reshape(col.shape)
 
     distance = sample(surface.distance, MARGIN_CELLS)
     observed = sample(surface.support)
@@ -155,10 +177,26 @@ def sweep(surface, path, measured):
     rich = observed >= 0.22
     total = np.maximum(1, band.sum((1, 2)))
     coverage = (rich & band).sum((1, 2)) / total
+    if tire in ("tread", "mixed"):
+        # Additional stations near the leading and trailing edges of each
+        # tire. Retain the same coverage test for a matched comparison.
+        yaw = path[:, :, 2] - measured[2]
+        cs = np.cos(yaw)[..., None] * 0.115 / RES
+        sn = np.sin(yaw)[..., None] * 0.115 / RES
+        inner = distance[:, :, 6:]
+        a, b = col[:, :, 6:], row[:, :, 6:]
+        for direction in (-1, 1):
+            edge = sample(
+                surface.distance,
+                MARGIN_CELLS,
+                coords=(a + direction * cs, b + direction * sn),
+            )
+            np.minimum(inner, edge, out=inner)
     proximity = np.maximum(0.16 - distance, 0.0) / 0.16
     return Swept(
         distance[:, :, :6].min(axis=(1, 2)),
         distance[:, :, 6:].min(axis=(1, 2)),
         coverage,
         (proximity**2).mean((1, 2)),
+        radius,
     )

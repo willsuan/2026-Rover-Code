@@ -63,7 +63,7 @@ class Geometry:
         return self.steps.sum(1)
 
 
-def geometry(route: Route, controls=None):
+def geometry(route: Route, controls=None, *, stride=1):
     controls = candidates() if controls is None else np.asarray(controls)
     if (
         controls.ndim != 2
@@ -73,8 +73,10 @@ def geometry(route: Route, controls=None):
         or np.max(abs(controls)) > 1
     ):
         raise ValueError("route offsets")
+    if type(stride) is not int or stride < 1 or (SAMPLES - 1) % stride:
+        raise ValueError("subsampled route must include both endpoints")
     length = route.length
-    u, base, slope = basis()
+    u, base, slope = (values[::stride] for values in basis())
     q = u * np.pi
     y = 0.5 * route.offset * (1 - np.cos(q)) + route.bow * np.sin(q) ** 2
     dy = np.pi * (0.5 * route.offset * np.sin(q) + route.bow * np.sin(2 * q))
@@ -128,6 +130,8 @@ def ramp(taper):
 
 
 def schedule(curves, index, *, taper=10):
+    if curves.path.shape[1] != SAMPLES:
+        raise ValueError("schedule requires full curve")
     if type(index) is not int or not 0 <= index < len(curves.path):
         raise ValueError("path index")
     path = curves.path[index]
@@ -140,3 +144,16 @@ def schedule(curves, index, *, taper=10):
     steps = np.diff(poses, axis=0)
     velocity = np.column_stack((np.hypot(steps[:, 0], steps[:, 1]), steps[:, 2])) / DT
     return Scheduled(poses, velocity)
+
+
+def attainable(route, budget):
+    """Prune at 13 stations by triangle inequalities in distance and yaw.
+
+    A subsequence of the exact sampled path has no more translation or
+    total turn than the full sequence. Re-evaluate every survivor at the
+    full 97 stations before scoring, retaining index zero for diagnosis.
+    """
+    rough = geometry(route, stride=8)
+    keep = rough.demand <= budget + 1e-9
+    keep[0] = True
+    return geometry(route, rough.controls[keep])
