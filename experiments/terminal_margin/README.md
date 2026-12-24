@@ -1,6 +1,6 @@
 # Choosing a measurable stopping point
 
-[Comparison protocol](PROTOCOL.md) · [Post geometry and imaging](../post_approach/PROTOCOL.md) · [Projection bounds](../clearance_study/README.md)
+[Matched stop results](RESULTS.md) · [Comparison protocol](PROTOCOL.md) · [Post geometry and imaging](../post_approach/PROTOCOL.md) · [Projection bounds](../clearance_study/README.md)
 
 ## Reproduction
 
