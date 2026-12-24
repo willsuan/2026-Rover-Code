@@ -2,7 +2,7 @@
 
 Forecast the next two seconds of motion under alternative left and right wheel-rate requests. This small, action-conditioned model evolves a latent state and a planar body pose. It predicts motion and encoder response. It does not synthesize photographs, infer goals, or send commands. It is an offline research tool trained on **other vehicles**.
 
-Read the [experiment protocol](PROTOCOL.md) before interpreting a score. The [DRIVE authors](https://github.com/norlab-ulaval/Norlab_wiki/wiki/DRIVE-datasets) provide six tables. Download them under their original `*_dataframe.pkl` names in a directory outside the repository. The loader accepts the specific archived file hashes only. It extracts the numeric buffers directly and never calls a pickle loader. New releases require a new layout audit.
+Read the [experiment protocol](PROTOCOL.md) and [held-out results](RESULTS.md) before interpreting a score. The [DRIVE authors](https://github.com/norlab-ulaval/Norlab_wiki/wiki/DRIVE-datasets) provide six tables. Download them under their original `*_dataframe.pkl` names in a directory outside the repository. The loader accepts the specific archived file hashes only. It extracts the numeric buffers directly and never calls a pickle loader. New releases require a new layout audit.
 
 ## Run locally
 
