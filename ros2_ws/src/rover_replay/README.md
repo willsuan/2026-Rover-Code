@@ -193,6 +193,8 @@ python -m rover_replay site check archive virtual-789 station-1 station-2 --repo
 python tools/rover_lab/site_bench.py --output two-site.json
 ```
 
+Use [the calibrated logger example](rover_replay/site/AMBIENT.md) to recompute the ambient value from counts and before/after references. The original demo still accepts a supplied ambient value. Both paths remain read-only.
+
 The demo writes two complete example source directories and an offline report. The inputs are generated terrain imagery, reference cards, a position message and an ambient temperature reading. The sample coordinates and weather have no field meaning. A real import reads only an explicitly selected visit directory. This package cannot acquire data from an instrument.
 
 Use the generated `site.json` as the schema example. Each run binds one epoch, profile and operator. A visit has a site, inert reference ID, positive revision, camera calibration and named captures. Use lowercase portable names for run, site, reference, captures and files. Each capture includes the same scope, a source, a unique ID, local milliseconds, bearing and separate reference bearing where applicable, a single filename and the SHA-256 of the original bytes. Use new capture IDs for changed observations and a new visit revision for an amendment. The fix and ambient JSON contain the same capture identity and raw values. Missing readings may be omitted, individual unknown values left null or absent. Unknown fields, a reused identity with other bytes and a mismatched scope fail the import.
