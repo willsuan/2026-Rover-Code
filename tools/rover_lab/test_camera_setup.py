@@ -1,5 +1,7 @@
 """A matching floor plane cannot validate the full mount transform."""
 
+import io
+import numpy as np
 import sys
 from pathlib import Path
 import subprocess
@@ -150,3 +152,35 @@ def test_bad_check_group_never_refits_mount(tmp_path, hidden):
     assert nominal["declared_to_survey"] == missing["declared_to_survey"]
     assert not missing["survey"]["reviewable"]
     assert "depth_coverage" in missing["survey"]["holds"]
+
+
+@pytest.mark.parametrize("pattern", ["constant", "edge", "noise", "left_only"])
+def test_missing_ground_texture_is_explicitly_unknown(tmp_path, hidden, pattern):
+    body = parse(hidden["body.json"])
+    path = "frames/" + parse(hidden["frames/run.json"])["observations"][0]["file"]
+    rng = np.random.default_rng(1084)
+    with np.load(io.BytesIO(hidden[path])) as pair:
+        left, right = pair["left"], pair["right"]
+    for image in [right] if pattern == "left_only" else (left, right):
+        image[:] = 123
+        if pattern == "edge":
+            image[62:] = 160
+        if pattern == "noise":
+            image[:] = np.round(rng.normal(123.0, 4.0, image.shape)).astype(np.uint8)
+    buf = io.BytesIO()
+    np.savez_compressed(buf, left=left, right=right)
+    body["pairs"][0]["sha256"] = digest(buf.getvalue())
+    frames.write(
+        tmp_path, {**hidden, path: buf.getvalue(), "body.json": canonical(body)}
+    )
+    v = C.review(
+        tmp_path,
+        level=True,
+        survey_data=hidden["mount.json"],
+        left_frame="left-optical",
+    )
+    assert v["surface_support"]["informative"] is False
+    assert v["unavailable"] == "insufficient distributed texture"
+    assert v["plane"] is None
+    assert v["independent_survey"]["survey"]["reviewable"]
+    assert not v["hardware_authorized"]

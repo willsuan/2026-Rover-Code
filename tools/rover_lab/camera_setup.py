@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 
 import visual_review as visual
-from ground_motion import rig_check, consensus, rig_profile
+from ground_motion import rig_check, consensus, rig_profile, visibility
 from rover_replay import mount, rate_stream
 from rover_replay.records import digest, identifier
 from visual_motion import imu, profile
@@ -137,6 +137,7 @@ def review(root, *, level=False, survey_data=None, left_frame=None):
     first = next(stream)
     delivered = int(first is not None) + sum(image is not None for image in stream)
     matched = visual.compatible(rec.mount, profile.load()[1])
+    support = None
     if not level:
         reason = "no horizontal surface attestation"
     elif not matched:
@@ -144,9 +145,11 @@ def review(root, *, level=False, survey_data=None, left_frame=None):
     elif first is None:
         reason = "missing stationary pair"
     else:
-        reason = ""
+        support = visibility.inspect(first)
+        reason = "" if support.informative else "insufficient distributed texture"
     return dict(
-        format="stationary-review-1",
+        format="stationary-review-2",
+        surface_support=None if support is None else asdict(support),
         scope="offline-diagnostic",
         origin=rec.origin,
         key=rec.launch.key,
