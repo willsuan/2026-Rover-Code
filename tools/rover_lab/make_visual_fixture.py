@@ -20,7 +20,12 @@ import visual_review as review
 VARIANTS = ("clean", "gap", "blind", "bands", "soft", "dust")
 
 
-def specimen(index, variant, layout, *, blocks=50):
+def scene_case(index, variant):
+    case = V.draw(A.SEED, "compound" if variant == "clean" else variant, index)
+    return replace(case, seed=T.FRESH)
+
+
+def specimen(index, variant, layout, *, blocks=50, simulated_mount=None):
     natural(index, 0, 1023)
     natural(blocks, 1, V.COUNT)
     if variant not in VARIANTS or layout not in ("none", "six"):
@@ -31,8 +36,10 @@ def specimen(index, variant, layout, *, blocks=50):
     rates["readings"] = rates["readings"][: R.ZERO + 1 + R.BLOCK * blocks]
     reference["readings"] = reference["readings"][:blocks]
     p = R.Launch(**rates["launch"])
-    case = V.draw(A.SEED, "compound" if variant == "clean" else variant, index)
-    case = replace(case, seed=T.FRESH)
+    case = scene_case(index, variant)
+    if simulated_mount is not None:
+        # Deliberate hidden perturbation. Metadata retains the reference transform.
+        case = replace(case, optical=replace(case.optical, mount=simulated_mount))
     signals, _ = V.acquire(case)
     if not np.array_equal(
         signals.command[: blocks * R.BLOCK],

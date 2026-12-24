@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from zipfile import BadZipFile
 
@@ -193,7 +193,34 @@ def compatible(mount, nominal):
     )
 
 
-def review(root):
+@dataclass(frozen=True)
+class Recording:
+    """Checked rate, inertial and camera manifests. Each frame is verified on read."""
+
+    root: Path
+    origin: str
+    launch: R.Launch
+    rows: list
+    rates: bytes
+    rate_report: dict
+    blob: bytes
+    body: dict
+    mount: G.Mount
+    spec: dict
+    gyro: np.ndarray
+    bias: np.ndarray
+    up: np.ndarray
+
+    def frames(self):
+        return exposures(
+            self.root / "frames", self.mount, self.spec, self.body, self.rows
+        )
+
+    def requests(self):
+        return np.array([x.request for x in self.rows[R.ZERO + 1 :]])
+
+
+def open_recording(root):
     cv2.setNumThreads(1)
     cv2.setRNGSeed(30)
     rates = drive.read(root / "rates.json")
@@ -205,7 +232,33 @@ def review(root):
     mount, spec = binding(folder, body, launch, origin, digest(rates), rows)
     gyro, bias = validate_imu(body, launch, rows)
     up = vector(body["up_at_rest"], 3)
-    frames = exposures(folder, mount, spec, body, rows)
+    return Recording(
+        root,
+        origin,
+        launch,
+        rows,
+        rates,
+        rate_report,
+        blob,
+        body,
+        mount,
+        spec,
+        gyro,
+        bias,
+        up,
+    )
+
+
+def review(root):
+    rec = open_recording(root)
+    launch, rows, gyro, body, mount = (
+        rec.launch,
+        rec.rows,
+        rec.gyro,
+        rec.body,
+        rec.mount,
+    )
+    frames = rec.frames()
     gate, nominal = P.load()
     matched = compatible(mount, nominal)
     main = F.PRIMARY if matched else "guard"
@@ -215,9 +268,9 @@ def review(root):
         if name != main
     }
     stream = O.Track(
-        launch.layout, main, mount, up, next(frames), gate if matched else None
+        launch.layout, main, mount, rec.up, next(frames), gate if matched else None
     )
-    requests = np.array([x.request for x in rows[R.ZERO + 1 :]])
+    requests = rec.requests()
     wheel = None
     if launch.layout == "six":
         samples = np.array([x.rates for x in rows])
@@ -256,7 +309,7 @@ def review(root):
                 observer=methods,
                 reasons=dict(zip(E.OPTICAL, image.refusals, strict=True)),
                 turn_difference_radps=float(
-                    q[-1] - rate_report["blocks"][i - 1]["heading_radps"]
+                    q[-1] - rec.rate_report["blocks"][i - 1]["heading_radps"]
                 ),
                 quality=image.quality.tolist(),
                 solutions=image.solutions.tolist(),
@@ -264,20 +317,20 @@ def review(root):
         )
     return dict(
         format="body-camera-review-1",
-        origin=origin,
+        origin=rec.origin,
         scope="passive-diagnostic",
         launch=asdict(launch),
         key=launch.key,
-        input_sha256=digest(blob),
-        rates_sha256=digest(rates),
+        input_sha256=digest(rec.blob),
+        rates_sha256=digest(rec.rates),
         camera_sha256=body["camera_sha256"],
-        camera=spec["serial"],
+        camera=rec.spec["serial"],
         imu=body["source"],
-        gyro_bias_radps=bias.tolist(),
+        gyro_bias_radps=rec.bias.tolist(),
         camera_profile=P.PROFILE if matched else None,
         method=main,
         layout=launch.layout,
-        first_direction_conflict_ms=rate_report["first_direction_conflict_ms"],
+        first_direction_conflict_ms=rec.rate_report["first_direction_conflict_ms"],
         intervals=len(blocks),
         missing=sum(not any(x["observer"][main]["available"]) for x in blocks),
         blocks=blocks,
@@ -288,6 +341,11 @@ def score(root, report, ref):
     actual = review(root)
     if canonical(actual) + b"\n" != report:
         raise ValueError("changed visual review")
+    return compare(actual, report, ref, "visual-score-1")
+
+
+def compare(actual, report, ref, score_format):
+    """Called with an independently regenerated report, never a saved estimate alone."""
     doc = parse(ref)
     if (
         type(doc) is not dict
@@ -330,7 +388,7 @@ def score(root, report, ref):
             ),
         )
     return dict(
-        format="visual-score-1",
+        format=score_format,
         key=actual["key"],
         origin=actual["origin"],
         review=digest(report),
