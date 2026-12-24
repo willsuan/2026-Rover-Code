@@ -81,3 +81,25 @@ Fit, development, error calibration and test use disjoint random streams. Comman
 Stress sets use a **paired** design. For every index, `reference` approaches a raised patch. The other four rolls repeat its commands, motor gains, geometry, payload and collision representation. `lag` changes delay and response together, `slippery` changes friction, `curbs` changes the heights, and `compound` changes all three. Do not pool these five rollouts as independent vehicles. They can isolate interventions on a simulator. They cannot determine actual material properties.
 
 Each compressed NumPy chunk includes six signed encoder rates, pose, body velocity and heading rate, suspension angles, tilt, normal forces, non-tire contact flags and the side requests. Ground truth, solver settings and the chosen parameter draws are for diagnosis. Future measurements, future pose, hidden physics parameters and split identifiers must stay out of the forecast input.
+
+## Import a synchronized passive recording
+
+[recording.py](recording.py) reads the same 50 Hz CSV as the existing [identification tool](../../ros2_ws/src/rover_replay/rover_replay/identification.py). For this experiment each group of five ticks must have constant left/right requests, including the recorded history. Keep other data for a separate cadence analysis. Neither resampling nor silently dropping intermediate requests preserves the dynamics.
+
+```python
+from pathlib import Path
+from rover_dynamics.recording import import_capture
+
+record = import_capture(
+    Path("trace.csv").read_bytes(),
+    source="bench",
+    pose=Path("pose.csv").read_bytes(),
+)
+query = record.query
+```
+
+The CSV time names the **start** of the command tick. The six signed rates, external speed and external yaw rate in its row are measured at tick end. Supply synchronized, independently observed yaw rate. Estimated or requested velocity is not an independent measurement. Do not insert zero encoder values when sensing is absent. The source classification is a caller declaration, not proof of physical origin.
+
+The optional sidecar has the exact header `end_ms,x_m,y_m,yaw_rad`. Each row is a local planar reference pose at the corresponding tick's end, exactly 20 ms after the CSV time. The parser requires one row per tick including any final remainder. It checks discontinuities and unwraps yaw before taking differences. The forecast starts at the boundary after 100 ticks of history. The first predicted state is 100 ms later. The reference is transformed to the body frame at the boundary. Omitting the sidecar keeps encoder and yaw-rate evaluation available and leaves `path` absent. Integrating a forward speed cannot recover independent lateral slip.
+
+Each full four-second window contains two seconds of observed requests, encoders and yaw rates, followed by two seconds of requested actions. Windows do not overlap. Any incomplete trailing ticks are counted. [Observation construction](observations.py) and the prediction API keep future sensor results and all pose labels separate. Splitting complete sessions by date, surface and load before fitting remains necessary. Neither a matching timestamp nor a good synthetic score establishes a calibrated clock or reliable hardware.
