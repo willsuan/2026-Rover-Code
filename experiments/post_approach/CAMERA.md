@@ -65,3 +65,23 @@ Use one left image per placement from [Devon Island section 08](https://asrl.uti
 python -m post_approach.guard_trial "$DEVON" run/screen wide crop
 python -m post_approach.guard_trial "$DEVON" run/screen wide crop --verify
 ```
+
+### Fresh screening result
+
+Each cell counts accepted images out of 1,024. The high counts in the last row are failures of the requested ambiguity veto. The measured landscape is a distractor throughout the background rows.
+
+| Input | Crop fit | Crop checked | Wide fit | Wide checked |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary | 1,018 | 1,018 | 1,016 | 1,013 |
+| Tilt and noise | 948 | 948 | 990 | 989 |
+| +1% common drift | 1,018 | 992 | 1,017 | 994 |
+| Repeated ID | 8 | 0 | 0 | 0 |
+| Other second ID | 3 | 0 | 0 | 0 |
+| Background with one post | 1,016 | 1,016 | 1,018 | 1,017 |
+| Background with repeated ID | 8 | 0 | 0 | 0 |
+| Background with other second ID | 4 | 0 | 2 | 0 |
+| Background with partially hidden repeat | **816** | **626** | **806** | **653** |
+
+The observers rejected all other negative cases. The check removed three estimates of the wrong post beyond 50 mm from the repeated-ID crop in each background condition. All accepted partial-repeat estimates were within 50 mm of the intended post. These successes at localization do not establish uniqueness. Require additional sight lines when the scene can contain duplicate IDs, and retain the absolute location check. Repeated observations with the same occlusion cannot resolve that ambiguity.
+
+Accepted ordinary p95 errors were 10.69 mm on the crop and 4.17 mm on the wide view with the extra checks. Under +1% drift, 941 checked crops met the 50 mm requirement versus 949 before screening. Fifty-one retained crop estimates still exceeded 50 mm. Both runs and reports reproduced exactly, including background selection. SHA-256 for the wide report is `bd7484847b46cb12dfc3a25bc27cfb6f3cfcddc4d7bf308bbf2b233c7a2e6e11`. For the crop it is `d941baff98b5e9e55423770940d7951a9f60beb0aae7e4f2cc64b17d1daff3c4`.
