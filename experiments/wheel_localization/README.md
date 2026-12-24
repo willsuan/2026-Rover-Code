@@ -1,6 +1,6 @@
 # Wheel and yaw replay
 
-[Question and design](PROTOCOL.md) · [Results](RESULTS.md) · [Closed-loop experiment](../feedback_study/PROTOCOL.md) · [Portable reader](../../ros2_ws/src/rover_replay/rover_replay/local_motion.py) · [Receipt checks](../../ros2_ws/src/rover_replay/rover_replay/rate_stream.py)
+[Question and design](PROTOCOL.md) · [Results](RESULTS.md) · [Direction disagreement](POLARITY.md) · [Review a recording](../../tools/rover_lab/rates.md) · [Closed-loop experiment](../feedback_study/PROTOCOL.md) · [Portable reader](../../ros2_ws/src/rover_replay/rover_replay/local_motion.py) · [Receipt checks](../../ros2_ws/src/rover_replay/rover_replay/rate_stream.py)
 
 How far did the chassis travel when a wheel was spinning? The estimator starts at a known local origin and uses only the previous requests and available measured rates. It predicts forward and lateral horizontal velocity in the middle heading of each completed 100 ms block. A separate horizontal gyro estimate supplies heading. Predictions evolve a continuous pose in the original frame. The model cannot recover a global heading, register a map or supply independent evidence of a target or a stop.
 

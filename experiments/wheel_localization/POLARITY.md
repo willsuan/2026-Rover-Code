@@ -23,3 +23,38 @@ The **entire-side** test broke this approach. The peer check saw one apparent co
 For a second comparison, exploit a condition available only from a known stationary start. Before the first change of direction on a given side, once the request reaches 0.08 m/s, flag a measured **mean** rim speed beyond 0.08 m/s in the opposite direction. If there has been any request in the opposite direction since launch, retire this additional test for that side. Maintain the peer and command checks unchanged. One wheel per side is permitted for the new check. No wheel measurement means no direction evidence.
 
 The new 0.08 m/s threshold comes from examining six thresholds between 0.025 and 0.12 on the original recordings. Confirm with a separate set of 2,048 ordinary drives and five paired 512-drive approach conditions with seed 462539. Keep the old injected channel-selection rule and seeds. Primary comparison is the difference between old and extended warnings **strictly before** the first 80 mm crossing on all ordinary six-channel drives with an entire side reversed. Report clean alarms, missed reversals and weaker layouts. The thresholds describe these fixtures only. A backdriven wheel, towing, a slope, controller braking, incorrect initial rest or a legitimate motor inversion can all violate the assumed sign.
+
+## Confirmation
+
+With every channel on one side reversed, 2,019 of 2,048 ordinary six-channel drives exceeded 80 mm of instantaneous error. Adding the initial-direction check increased warnings **strictly before** that crossing from 375 to 1,927. The paired difference was +76.87 percentage points [74.99, 78.75]. Median warning time among alerted drives moved from 500 to 200 ms. Of the 92 remaining cases, 31 warned on the same 100 ms block and 61 missed that deadline. No warning identified the opposite side alone. In this simulation there was no need to turn an uncertain warning into an automatic sign correction.
+
+| Layout and fault, ordinary | Crossed 80 mm | Earlier, previous checks | Earlier, extended | Earlier or same block, extended | Any warning, extended / 2,048 |
+|---|---:|---:|---:|---:|---:|
+| Six, one reversal | 1,971 | 1,971 | 1,971 | 1,971 | 2,034 |
+| Six, whole side | 2,019 | 375 | 1,927 | 1,958 | 2,025 |
+| Six, one reversal at 2 s | 1,846 | 1,813 | 1,813 | 1,846 | 2,022 |
+| Four, one reversal | 1,982 | 1,982 | 1,982 | 1,982 | 2,034 |
+| Four, whole side | 2,018 | 372 | 1,928 | 1,958 | 2,025 |
+| Rear, one reversal | 2,016 | 378 | 1,926 | 1,955 | 2,025 |
+| Rear, one reversal at 2 s | 1,953 | 794 | 1,439 | 1,606 | 1,945 |
+
+There were zero direction warnings in the 2,048 clean ordinary drives with any tested layout. There were still 20, 21 and 135 clean drives with large pose errors for six, four and two channels respectively. In each matched six-channel condition the extended test preceded all 512 whole-side crossings. The previous counts were 2 on reference, 459 on lag, 3 on low grip, 2 on tall steps and 464 on combined. A reduced mechanical speed can leave more time before a given position error. The current benchmark excludes transport, computation and intervention delay. These are **sample-time** results.
+
+The second score reproduced with SHA-256 `84f5a58fd32e6089d2c3363d31c3ddb6ff0f43aec34b68565a1bd811c8d48de5`. No field-rate or physical false-alarm limit follows from the observed counts.
+
+### Reproduce
+
+Use the [wheel environment and observer](README.md) and the [health recordings](../motion_health/README.md). Set `r` to the experiment root. Generate these separate confirmation traces, then replay both panels. All commands support `--verify`. The [recording reader](../../tools/rover_lab/rates.md) checks the same direction signals one block at a time.
+
+```sh
+parts="reference lag slippery curbs compound"
+python -m wheel_localization.tapes "$r/health" "$r/health-tapes" test $parts
+python -m wheel_localization.directions "$r/health-tapes" "$r/wheel-net" "$r/wheel-direction.json"
+python -m rover_dynamics.episodes "$r/wheel-confirm/test" test 2048 --seed 462539
+for p in $parts
+do
+  python -m rover_dynamics.episodes "$r/wheel-confirm/$p" "$p" 512 --seed 462539
+done
+python -m wheel_localization.tapes "$r/wheel-confirm" "$r/wheel-confirm-tapes" test $parts
+python -m wheel_localization.confirmation "$r/wheel-confirm-tapes" "$r/wheel-net" "$r/wheel-confirmation.json"
+```
