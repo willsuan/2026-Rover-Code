@@ -17,3 +17,17 @@ The three remaining collisions are particularly instructive. On 84538261 and 845
 5. The primary comparison is verified delivery with the color search minus the color combined veto on all 720 small blocks. Report both new and prevented contacts and any losses on each cohort. The secondary height contrast is color search with raised centers minus the same search with nominal centers. Resample 4,000 paired whole scenes. The controls test whether the network is necessary. Report any remaining contact and deterioration under the height change even if the overall count improves. No aggregate improvement establishes an acceptable collision rate.
 
 The evaluator alone has access to the known object and hidden obstacles. The image reader is a separate command using saved observations. It has no actuator endpoint or simulated labels.
+
+## Reproduce
+
+Use the [same setup and variable names](README.md#reproduce) with the full frozen readers. `--pilot` selects different scenes while preserving the deployed models. A second invocation with `--verify` repeats the complete calculation. The [motion trials](height_trial.py) call the original stationary physics with changed wrist targets. The [site selector](sites.py) never reads the reference mechanics.
+
+```sh
+sites="$r/site-actions"
+python -m near_surface.site_archive "$out/head-net" "$out/surface-net" "$m" "$t" "$w" "$cut" "$sites" small0 small1 stress solid negative
+python -m near_surface.site_results "$out/head-net" "$out/surface-net" "$m" "$t" "$w" "$cut" "$sites" "$r/site-results.json"
+python -m near_surface.sites "$out/head-net" "$out/surface-net" "$m" "$t" "$w" "$cut" "$capture" "$r/observed-sites.json"
+python -m pytest -q experiments/near_surface
+```
+
+The last review reads a previously saved burst. `attempts` counts inspected alternatives per detector. A zero can mean the original passed, no alternative was available or the original failed before the veto. Read the parent status and decisions with the counts. An observed site does not describe a safe arm motion. There are no height recommendations in a capture report.
