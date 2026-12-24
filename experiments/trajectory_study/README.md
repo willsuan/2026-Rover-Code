@@ -27,3 +27,20 @@ All speed limits, weights and stopping thresholds here are research settings. Pa
 The optional damped least-squares search uses the same tracking objective and starting plan as sampling. It optimizes ten local variables, one common and one differential speed correction at each of five knots. Each round evaluates a central forecast and 20 two-sided probes in one batch. The resulting finite differences approximate the Jacobian of time-weighted tracking and control-change residuals. Solve a damped normal system, limit the update by the allowed search radius and evaluate three alternatives along the proposed direction. Reserve one first-round alternative for the original feedback request.
 
 Keep the lowest actual forecast cost among all evaluated options, including probes. Repeat around that candidate. Both search methods can use 48 forecasts per decision. Their numbers of calls differ because the local update requires a second batch. The finite differences query the predictor only. The actual plant advances only after selection. A discontinuity in projected terrain or saturation can make the local approximation inaccurate. There is no assertion of global optimality.
+
+## Reproduce the panel
+
+Use the [fixed mobility study](../rover_dynamics/PROTOCOL.md), the [fixed terrain study](../terrain_forecast/PROTOCOL.md) and the [C++ stereo build](../../tools/stereo_preview/README.md). Include both Python source roots for the camera, the experiments directory and the native extension in `PYTHONPATH`. Export the linear correction with `python -m terrain_forecast.observer run/preview run/wheels/height` once if needed. The trial harness does not need PyTorch or a display.
+
+```sh
+export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+python -m pytest -q experiments/trajectory_study
+for split in test lag higher poor_view combined
+do
+  python -m trajectory_study.trials run/mobility/adaptive run/wheels run/courses "$split" --native
+done
+```
+
+Read the [frozen comparison](PROTOCOL.md) for the sample counts and choices. Each simulation records every requested wheel speed pair and true planar pose. The per-run digest also covers all mechanical states and selected forecasts. Interrupted trials resume from complete blocks in the same directory. Change the settings only in a new directory. Append `--verify` to recompute the physical runs and compare the archived commands, paths, digests and summary bytes. The same build, CPU settings, packages and input models are necessary for a bitwise comparison. Omit `--native` to make a separate NumPy run. Small numerical differences between implementations can propagate through feedback.
+
+The saved addresses are local files. Nothing invokes a device, opens a network port or issues a request to a vehicle.
