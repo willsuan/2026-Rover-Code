@@ -59,3 +59,5 @@ Two errors can cancel. The wheel mean overestimates distance in this subset whil
 ## Reproduction keys
 
 Score `64b7cdc1c493ff346c54095e53c30ec89e4611716bcd8cda93379aa3969b152d`. Overrun audit `0bf501906ad2be11859795e552b1071fd6b162dfc71217b5a41c4d2919724a89`. Contact inputs `58168f531da603737e497a9a08c80576e229f7c18c76fcf4ae492bbb7b4bd80f`. Each score and diagnostic was regenerated from the archived observations, and all nine action logs matched the recorded forces and poses.
+
+A separate full replay regenerated the contact simulations, departure surveys, sensor estimates and applied plan histories for all 26,624 drives in both families. Every group and manifest matched exactly on the same build. That validates reproducibility conditional on this fixture, code and library environment. Timing was excluded.
