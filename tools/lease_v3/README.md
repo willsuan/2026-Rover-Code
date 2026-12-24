@@ -92,3 +92,25 @@ Run `python3 tools/rover_lab/lease_gaps.py run/pulse --output run/gaps.json` wit
 For each arm, the recorded starts and completions bound an extra constant delivery delay. With an unknown millisecond clock phase, a 39 ms interval always spans at most 39 ticks. A 39.1 ms interval can span 40. `guaranteed_gap_budget_ns` is 39 ms minus the worst next completion time measured from the previous start, before adding delivery. A negative number means the observed intervals already exceed the phase-independent bound. Check `issue_separation_ns` independently. Less than 1 ms can create duplicate issue ticks at another clock phase. Neither budget checks source lifetime, startup, final silence or physical stopping.
 
 The overlap table intersects inclusive integer intervals from expiry through late arrival. Equality at expiry is one failing tick. Multiple overlapping misses in one writer are counted once at that tick. Coincidence can reveal a shared timing problem but cannot establish its cause. After the first rejected update all subsequent pairs are hypothetical. None of these measurements permits re-arming.
+
+## Import a passive timing capture
+
+Run `python3 tools/rover_lab/receipt_timing.py capture.txt --strict --output timing.json` on a disconnected log. This checks a single uninterrupted grant from arm time zero. It never issues a command. No motion, position, stop distance, controller authorization or device output can be inferred from the file. The small example below is a timing fixture. All rows use ASCII with a terminating newline.
+
+```text
+{"format":"receipt-v1","run":"example","epoch":1,"period_ms":20,"duration_ms":60,"first_by_ms":100,"clock":"common","rate_ppm":0}
+S,0,0,100,40
+S,1,20000000,20000100,60
+S,2,40000000,40000100,80
+R,0,1000000
+R,1,21000000
+R,2,41000000
+E,3,3,0
+```
+
+* `S,slot,issued_ns,ready_ns,expires_ms` records the sender immediately before policy work and immediately before handoff. Preserve the actual exclusive deadline, including shorter limits from sensors or intent. Its ceiling is the issue tick plus 40 ms. Slot zero starts at arming. Do not renumber skipped slots. One sender, strictly ordered, no overlapping work.
+* `R,slot,observed_ns` records each observation in receiver order, including repeats. The timestamp belongs at the boundary under test. Keep missing and reordered events visible. A timestamp after parsing measures a different interval from the start of a serial transfer.
+* `E,sends,observations,brackets` ends the file. Counts protect against truncation. Keep the original report digest with the test notes. Counts and a digest cannot establish provenance.
+* Use `common` only for one shared monotonic clock and origin. Otherwise use `bracketed` and supply at least two `T,device_ns,host_earliest_ns,host_latest_ns` records spanning every receiver observation. The simultaneous host time for the device stamp must lie inside the given bounds. Include quantization and latch uncertainty. `rate_ppm` bounds the instantaneous host/device rate ratio around one. Obtain this bound independently. Equal path delays are unnecessary. The [clock envelope](../../ros2_ws/src/rover_replay/rover_replay/brackets.py) intersects constraints from both directions. It will not extrapolate. Start a separate capture on any reset, grant or discontinuity.
+
+Arming has its own exclusive initial deadline `first_by_ms`. For each observed slot the review takes the earliest of the preceding expiry, its own expiry and the end of the requested interval. A reception that could reach the limit is ambiguous. A reception whose entire possible interval reaches or exceeds the limit is a miss. The admitted count stops at the first problem. All subsequent rows are diagnostics. Receipt upper bounds include time in transit and any receiving work up to the timestamp. The first receipt starts the covered interval and the last expiry must reach the requested end. A strict pass additionally requires every scheduled slot to be sent and seen once, in order, with no uncertainty crossing a deadline. Without `--strict` the program still reports problems, returning success for a well-formed diagnosis.
