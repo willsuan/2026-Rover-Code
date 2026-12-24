@@ -1,6 +1,6 @@
 # Choosing a route from a single depth image
 
-[Study design](PROTOCOL.md) · [Fast projection and inference](../../tools/survey_native/README.md) · [Controller](../camera_tracking/README.md)
+[Results](RESULTS.md) · [Study design](PROTOCOL.md) · [Fast projection and inference](../../tools/survey_native/README.md) · [Controller](../camera_tracking/README.md)
 
 The test asks two different questions. Does looking back along rays improve the inferred outline of a low obstacle? Does that outline help a simulated rover reach a goal without hitting anything? A larger outline can prevent a collision or cause a needless refusal. Compare both endpoints.
 
