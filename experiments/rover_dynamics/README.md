@@ -100,6 +100,12 @@ query = record.query
 
 The CSV time names the **start** of the command tick. The six signed rates, external speed and external yaw rate in its row are measured at tick end. Supply synchronized, independently observed yaw rate. Estimated or requested velocity is not an independent measurement. Do not insert zero encoder values when sensing is absent. The source classification is a caller declaration, not proof of physical origin.
 
+If no independent external speed is available, use the sensor-only header below. The timestamps and command semantics are the same. The last column is an independently measured, aligned yaw rate in rad/s. Verify the sensor frame and compensate its mounting orientation before export. A raw sensor-axis rate on a tilted body can differ from heading rate. The adapter does not estimate this transform.
+
+```csv
+ms,left_request_mps,right_request_mps,left_front_radps,left_middle_radps,left_rear_radps,right_front_radps,right_middle_radps,right_rear_radps,gyro_radps
+```
+
 The optional sidecar has the exact header `end_ms,x_m,y_m,yaw_rad`. Each row is a local planar reference pose at the corresponding tick's end, exactly 20 ms after the CSV time. The parser requires one row per tick including any final remainder. It checks discontinuities and unwraps yaw before taking differences. The forecast starts at the boundary after 100 ticks of history. The first predicted state is 100 ms later. The reference is transformed to the body frame at the boundary. Omitting the sidecar keeps encoder and yaw-rate evaluation available and leaves `path` absent. Integrating a forward speed cannot recover independent lateral slip.
 
 Each full four-second window contains two seconds of observed requests, encoders and yaw rates, followed by two seconds of requested actions. Windows do not overlap. Any incomplete trailing ticks are counted. [Observation construction](observations.py) and the prediction API keep future sensor results and all pose labels separate. Splitting complete sessions by date, surface and load before fitting remains necessary. Neither a matching timestamp nor a good synthetic score establishes a calibrated clock or reliable hardware.

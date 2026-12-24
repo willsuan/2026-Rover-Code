@@ -12,13 +12,44 @@ import io
 
 import numpy as np
 
-from rover_replay.identification import load_trace
+from rover_replay.identification import COLUMNS, load_trace
 from rover_replay.records import digest
 
 from .episodes import BLOCK, END, HISTORY
 from .observations import Query, observed, block_commands, relative
 
 POSE_HEADER = ("end_ms", "x_m", "y_m", "yaw_rad")
+SENSOR_HEADER = (*COLUMNS[:9], "gyro_radps")
+
+
+def sensor_rows(raw: bytes):
+    """Accept aligned speed requests and wheel/yaw observations without XY truth.
+
+    The original identification format contains external speed, which is
+    deliberately unused here. Do not require it from a sensor-only capture.
+    """
+    rows = csv.reader(io.StringIO(raw.decode("utf-8")), strict=True)
+    header = tuple(next(rows, ()))
+    if header == COLUMNS:
+        full = load_trace(raw)
+        data = np.column_stack((full[:, :9], full[:, 10]))
+    elif header == SENSOR_HEADER:
+        data = np.asarray([[float(x) for x in row] for row in rows], dtype=float)
+    else:
+        raise ValueError("sensor header or units")
+    if (
+        data.ndim != 2
+        or data.shape[1] != len(SENSOR_HEADER)
+        or not len(data)
+        or not np.isfinite(data).all()
+        or data[0, 0] < 0
+        or not np.equal(data[:, 0], np.floor(data[:, 0])).all()
+        or np.max(abs(data[:, 1:3])) > 1.200001
+        or np.max(abs(data[:, 3:9])) > 20
+        or np.max(abs(data[:, 9])) > 8
+    ):
+        raise ValueError("invalid sensor timestamp or rate")
+    return data
 
 
 def pose_reference(raw, ticks):
@@ -62,14 +93,14 @@ def import_capture(raw: bytes, *, source: str, pose: bytes | None = None):
     """Extract consecutive disjoint four-second windows with known requests."""
     if source not in ("synthetic", "bench", "field"):
         raise ValueError("declare recording provenance")
-    rows = load_trace(raw)
+    rows = sensor_rows(raw)
     if len(rows) < END or not (np.diff(rows[:, 0]) == 20).all() or rows[-1, 0] > 2**52:
         raise ValueError("need at least four seconds at 50 Hz")
     n = len(rows) // END
     cut = n * END
     ticks = rows[:cut].reshape(n, END, -1)
     history = observed(
-        ticks[:, :HISTORY, 1:3], ticks[:, :HISTORY, 3:9], ticks[:, :HISTORY, 10]
+        ticks[:, :HISTORY, 1:3], ticks[:, :HISTORY, 3:9], ticks[:, :HISTORY, 9]
     )
     q = Query(history, block_commands(ticks[:, HISTORY:, 1:3]))
     q.validate()
@@ -86,7 +117,7 @@ def import_capture(raw: bytes, *, source: str, pose: bytes | None = None):
         q,
         path,
         ticks[:, end, 3:9].copy(),
-        ticks[:, end, 10].copy(),
+        ticks[:, end, 9].copy(),
         len(rows) - cut,
     )
 

@@ -77,3 +77,41 @@ def test_simulated_recording_roundtrip():
     np.testing.assert_array_equal(record.heldout_rates, labels.encoder[:, :20])
     np.testing.assert_array_equal(record.query.history.gyro, expected.history.gyro)
     np.testing.assert_array_equal(record.query.plan, expected.plan)
+
+
+def test_only_measured_sensor_channels_required():
+    from .recording import SENSOR_HEADER
+
+    raw = fixture(rows=450)
+    lines = raw.decode().splitlines()
+
+    def signals():
+        return (
+            "\n".join(
+                [",".join(SENSOR_HEADER)]
+                + [
+                    ",".join([*row.split(",")[:9], row.split(",")[10]])
+                    for row in lines[1:]
+                ]
+            )
+            + "\n"
+        ).encode()
+
+    a = import_capture(raw, source="bench")
+    b = import_capture(signals(), source="bench")
+    assert b.path is None
+    np.testing.assert_array_equal(a.query.history.encoder, b.query.history.encoder)
+    np.testing.assert_array_equal(a.query.history.gyro, b.query.history.gyro)
+    np.testing.assert_array_equal(a.heldout_yaw_rate, b.heldout_yaw_rate)
+    np.testing.assert_array_equal(a.heldout_rates, b.heldout_rates)
+    with pytest.raises(ValueError):
+        import_capture(signals().replace(b"gyro_radps", b"yaw_dps"), source="bench")
+    for index in (1, 167, 420):
+        for column, value in ((0, "12.5"), (4, "21"), (7, "nan"), (10, "-8.01")):
+            saved = lines[index]
+            row = saved.split(",")
+            row[column] = value
+            lines[index] = ",".join(row)
+            with pytest.raises(ValueError):
+                import_capture(signals(), source="field")
+            lines[index] = saved
