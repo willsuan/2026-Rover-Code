@@ -1,0 +1,30 @@
+# How much response delay can be learned from the drive itself?
+
+In the [first motion study](../rover_dynamics/RESULTS.md) a learned predictor reduced error on typical drives and struggled with changed actuator response. The [tracking study](../trajectory_study/RESULTS.md) found distinct failures on delayed, low-grip and stepped terrain. This experiment varies actuator and surface response independently on a flat surface. It asks how far recent wheel and yaw feedback can take us before the next approach.
+
+## Observation contract
+
+[The generator](drives.py) applies commands to the same articulated suspension and contact simulator for seven seconds. It drops two seconds of warmup to avoid giving the learner a known stationary state at every query. Next come two seconds of requested side velocities and measured end-of-interval angular rates from six virtual encoders and one virtual yaw-rate sensor. A candidate contains two more seconds of known side requests followed by one second at zero. A 100 ms request spans five 20 ms control ticks. A controller can also query a shorter horizon.
+
+The only inference inputs are the two seconds of history and the candidate controls. At time zero the prior can use all observations through that instant. Each future pose must depend only on the candidate's prefix. Future end rates, body motion, coordinates, motor gains, time constants, transport delays and surface parameters stay outside the inference interface. The fixture uses no actual vehicle sensor. These are hypotheses about effective response, not identification of the CU motors.
+
+## Physics comparator
+
+For each side consider 121 pairs of transport delay and first-order time constant. [The kernel](kernels.py) integrates a delayed piecewise-constant request exactly over each block. The initial state is observed. Two past requests account for the part of the delayed signal still in flight. Subtract the already-realized initial contribution from their response. Preserve separate estimates of end velocity and block mean.
+
+[The estimator](estimate.py) compares the predicted side speed to the median of three nominal tire surface speeds on that side. Use one- and four-interval predictions anchored in past measurements. Fit one regularized gain per grid point. Moderate the effect of large residuals and mix the modes using their fit and a broad common prior. An unexcited history retains a spread of possibilities. These weights are heuristic and cannot be interpreted as calibrated coverage. Estimate turn rate per unit side speed difference from the recent gyro with shrinkage and integrate body motion in the plane. The entire identification is reused across the action search.
+
+## Reproduction
+
+Use the [same pinned environment](../rover_dynamics/PROTOCOL.md) and one BLAS thread. From the repository root run the following. Exact byte replay is intended for the same CPU environment.
+
+```sh
+export PYTHONPATH="$PWD/experiments:$PWD/ros2_ws/src/rover_replay"
+export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+parts="fit dev reference lag slippery combined"
+python -m response_study.catalog run/response $parts
+python -m response_study.catalog run/response $parts --verify
+python -m pytest -q experiments/response_study
+```
+
+The full run uses 24,576 fit windows and 2,048 development windows. In four matched evaluation conditions, 2,048 independent request histories share the same draws for conditions that should stay fixed. Repeat those histories under longer actuator delay, lower grip and both changes together. Because training includes a broad range of lag and friction, these are held-out windows inside the modeled operating range. Keep the earlier narrow-training stress results intact.
