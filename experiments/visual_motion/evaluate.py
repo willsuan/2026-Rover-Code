@@ -208,14 +208,24 @@ def held_out(root, models, previous, selection_key, *, pilot=False):
     panels = {}
     sources = dict(cal.identities)
     reference = None
+    commands = None
     for name in C.EVAL:
         panel = T.load(root, (name,), pilot=pilot)
         if name in C.EXTRA:
             if reference is None:
                 raise ValueError("missing mechanical reference")
             A.paired(reference.as_archive(), panel.as_archive())
-        else:
+        elif name == "test":
             independent.append(panel)
+        else:
+            # The five mechanical conditions deliberately reuse command seeds.
+            # A change in a step can leave dynamics identical if it was missed.
+            T.independent([*independent, panel])
+            u = panel.measurements["raw"][..., :2]
+            if commands is None:
+                commands = u
+            elif not np.array_equal(u, commands):
+                raise ValueError("unpaired mechanical actions")
         if name == "compound":
             reference = panel
         sources.update(panel.identities)
