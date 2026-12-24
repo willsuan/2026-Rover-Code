@@ -1,6 +1,6 @@
 # Checking low obstacles at the fingers
 
-[Experiment design](PROTOCOL.md) · [Previous transfer comparison](../grasp_revisit/README.md) · [Mechanical witness](../../ros2_ws/src/rover_replay/rover_replay/manip_exchange.py)
+[Results](RESULTS.md) · [Experiment design](PROTOCOL.md) · [Previous transfer comparison](../grasp_revisit/README.md) · [Mechanical witness](../../ros2_ws/src/rover_replay/rover_replay/manip_exchange.py)
 
 The original observer can pass a narrow path with a shallow block in it. Here the robot gets one more reason to abstain. It can accumulate spatial evidence from two cameras or use a small convolutional model of obstacle occupancy. Neither gets object poses, dimensions or simulated joint state. The controller, camera calibration assumptions, geometric interlocks, footprint and transfer witness are unchanged.
 
