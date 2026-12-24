@@ -31,3 +31,20 @@ Use all three nominal two-second rows in every retained six-second interval, in 
 Report planar endpoint distance in metres, absolute wrapped heading in radians, average planar error along the trajectory, p95 endpoint errors and counts. Separate the transition from steady cases. The primary scalar is the norm of planar distance and half the nominal track width times absolute heading error, divided by the nominal distance at top speed over two seconds. Average rows within an interval and average the three vehicle means with equal weight. Also show each vehicle separately. This scalar is a comparison scale, with no relationship to permissible clearance.
 
 The primary zero-shot contrast is recurrent residual minus identified dynamics on the new surfaces. The main adaptation contrast is the change for that recurrent predictor after 24 complete intervals. Report the same adaptation for the conventional alternatives, and compare against the kernel model. Use 4,000 paired circular moving-block bootstrap draws of eight whole intervals within each vehicle, with independent draws across recordings. Give percentile intervals, data counts and the number of independent platforms. These describe variation along the recordings, not the population of all possible vehicles or surfaces. Retain all predictions for independent recomputation. Report runtime separately from accuracy.
+
+## Frozen implementations
+
+The source-only lag search initially ended at 0.20 s. That value won for all three vehicles. Before measuring either evaluation split, extend it through 1.00 s. Keep both the pure delay and a separate fitted exponential response time. The [training audit](lag_audit.py) distinguishes commands by whether the magnitude of the requested wheel-speed difference is at least the mean linear speed, using the bounded turn rate and nominal width. Its purpose is to expose model sensitivity. The all-command fit predicts every test row. An effective delay can absorb upstream timing errors, labeling, smoothing, errors in the response equation and slip.
+
+| Predictor | How it works |
+|---|---|
+| Ideal | Convert the two bounded requests to forward and turn rates. Use the planar exponential over each held interval. |
+| Identified | Fit 13 parameters for acceleration, initial state scale, nonlinear slip, cross coupling and lateral velocity. Use a robust damped Gauss–Newton fit to training poses. Select a delay by training objective. |
+| Kernel | Correct that fitted path using a separate Gaussian kernel ridge regression per horizon. Select a width and penalty on the source development examples. |
+| Direct | A 24-state recurrent model maps the offered commands and initial telemetry directly to body velocities. |
+| Residual | The same neural architecture models a correction to the identified velocities. The gate bounds the correction as commanded and initial motion go to zero. |
+| Blind | Apply the residual training recipe with the initial measurement replaced by zero throughout. This ablation still uses fixed source calibration but receives no current telemetry. |
+
+The three recurrent fits per architecture use seeds 21737, 37171 and 72931, one vehicle at a time. Use a batch of 64, 96 epochs of AdamW and cosine rate decay. Select each epoch by the lowest normalized source development score. Average the three estimated velocities before integration. Keep all three individual scores on every evaluation split. Fit the common adaptation layer to the predicted local x and y errors and sine and cosine of the heading error. Use one Gaussian kernel per horizon with width 1.0 and ridge penalty 0.35. Its features include the bounded prefix mean, current command, initial telemetry and initial mismatch. Retain the zero-start input for the blind ablation. Even the ideal baseline gets this adaptation with telemetry for a strong comparison. Report the original uncorrected ideal result separately.
+
+The four-epoch pilot tests numerical plumbing on the fit and development partitions only. None of its weights or scores enter the final evaluation.
