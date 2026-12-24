@@ -48,3 +48,26 @@ All use 100 ms samples and the same observation boundary. All fit only on traini
 Use the [generation commands](README.md#generate-training-and-evaluation-drives), PyTorch 2.8.0 and a new training directory. The export has numeric arrays and a manifest. [NumPy replay](predict.py) loads no training framework. For a single shared history, `Model.load(directory).condition(history).predict(plans)` reuses the local solve across independent plans. Returned paths start 100 ms ahead. The measured-output estimates are two nominal tangential side speeds and yaw rate. Continuous pose is integrated by a separate body twist.
 
 An initial pilot on independent synthetic data (1,536 fit and 384 development, seed 731) determined viable batch sizes and was compared on the main development split. Pilot results are outside final scoring. No comparison on the shifted or main test cases chooses a training recipe.
+
+## Final panel fixed before evaluation
+
+Use a common seed (457), batch size 256 and learning rate 0.004 with cosine decay. The residual width is 96 where applicable. Use half-scale synthetic reading noise during training. Select the lowest development objective among 64 epochs separately per variant. This common comparison follows the width-96 pilot. Only `adaptive` is the primary candidate. A comparison of additional seeds must preserve that distinction. Use a new directory for every training or evaluation run.
+
+```sh
+export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+d=run/mobility
+for kind in blind fixed linear adaptive
+do
+  python -m rover_dynamics.train run/drives "$d/$kind" --kind "$kind" --width 96 --epochs 64 --noise 0.5
+done
+python -m rover_dynamics.evaluate run/drives "$d/score" "$d/blind" "$d/fixed" "$d/linear" "$d/adaptive"
+python -m rover_dynamics.evaluate run/drives "$d/score" "$d/blind" "$d/fixed" "$d/linear" "$d/adaptive" --verify
+```
+
+[Evaluation](evaluate.py) verifies the four training manifests and shared population. It also checks that the corpus was generated with the same seed and simulator settings, that the paired series have equal sizes, and that their command arrays are identical. The output includes every time step of each local path and its reference. All primary comparisons use the same 4,096 test cases. Bootstrap each reported mean difference with 4,000 paired resamples. The repeated interventions are analysed separately. These numerical comparisons concern short simulated drives.
+
+The four input faults perturb only history for the primary model. `noise` injects standard deviations of 0.04 rad/s per encoder and 0.01 rad/s in yaw. `gyro_bias` adds 0.08 rad/s. `late` shifts both measurement streams one interval, duplicating the earliest sample. `encoder` adds 3 rad/s to the left front encoder throughout. Compare to unperturbed results. Scores under deliberately damaged inputs diagnose sensitivity, and cannot authorize running with a known fault.
+
+[Diagnostic envelopes](intervals.py) target 95% simultaneous coverage of both maximum Euclidean position error and maximum continuous heading error over 20 discrete future samples. Estimate two positive scales on development residuals. The constant version uses geometric means with a small floor. The conditional version fits regularized log-linear predictors to historical signals, identification residuals and the complete proposed action plan. It can see the whole plan to estimate **one range for the whole trajectory**. Each predicted state still uses only its control prefix.
+
+On the 2,048 independent calibration drives, rank the maximum of the two normalized errors per drive, once per model. Use the one-based rank ceil(0.95 × 2,049) = 1,947. Evaluate nominal and shifted coverage and median radii without recalibration. A failure at any one of the 20 samples counts as an uncovered drive. There is no claim of continuous-time coverage between samples, or of coverage under distribution shift. The residual motion interval is outside this envelope.
