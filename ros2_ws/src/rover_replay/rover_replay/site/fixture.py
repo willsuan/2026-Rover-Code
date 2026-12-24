@@ -79,7 +79,9 @@ def landscape(seed, role, fault):
     return image
 
 
-def visit(path: Path, seed: int, number: int, *, fault="none", revision=1):
+def visit(
+    path: Path, seed: int, number: int, *, fault="none", revision=1, ambient_packet=None
+):
     natural(seed, 0, 99999999)
     natural(number, 1, 9)
     if fault not in (
@@ -141,6 +143,8 @@ def visit(path: Path, seed: int, number: int, *, fault="none", revision=1):
                     quality="missing" if fault == "unknown" else "measured",
                 )
             raw = canonical(dict(**key, values=values)) + b"\n"
+            if role == "ambient" and ambient_packet is not None:
+                raw = ambient_packet(key)
             name = role + ".json"
             source = "virtual-fix" if role == "fix" else "bench-probe"
         else:

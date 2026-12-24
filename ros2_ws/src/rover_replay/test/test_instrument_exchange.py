@@ -33,6 +33,14 @@ def test_codec(tmp_path):
     publish(tmp_path, r)
     a = inspect(tmp_path, "virtual-741", "station-1", cdr=True)
     assert a["native_bytes"] == native(a["reading"]) > 64
+    from rover_replay.site.ambient_fixture import packet
+
+    src = tmp_path / "calibrated"
+    visit(src, 743, 1, ambient_packet=packet(743, 1))
+    publish(tmp_path, prepare(src))
+    b = inspect(tmp_path, "virtual-743", "station-1", cdr=True)
+    assert b["native_bytes"] == native(b["reading"]) > 64
+    assert 0 < b["reading"]["standard_uncertainty"] < 0.2
 
 
 @pytest.mark.parametrize(

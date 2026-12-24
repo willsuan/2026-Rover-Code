@@ -59,6 +59,86 @@ def image(record, role):
     return f'<img alt="{escape(role)} preview" src="data:image/jpeg;base64,{data}">'
 
 
+def instrument(record):
+    info = record.manifest["quality"].get("ambient", {})
+    if "instrument" not in info:
+        if "ambient" in record.assets:
+            return "<p>Ambient value supplied with the visit. No original logger counts or reference checks provided.</p>"
+        return ""
+    from .ambient import unpack
+    from ..records import parse
+
+    data = info["instrument"]
+    model = data["fit"]
+    derived = data["derived"]
+    rows = parse(unpack(parse(record.assets["ambient"]))[1])["samples"]
+    parts = ["<h3>Ambient logger</h3>"]
+    if info["flags"]:
+        parts.append(
+            '<p class="bad">Value withheld. Diagnostic readings below cannot be used as a measurement.</p>'
+        )
+    else:
+        parts.append(
+            "<p>The reported value is the median of the last five readings. The ± term is one combined standard uncertainty under the static fixture model.</p>"
+        )
+    parts.append(
+        f"<p>{data['samples']} readings · Peak delivery delay {val(data['peak_delay_ms'])} ms · Boot {val(data['boot'])} · Reference {val(model['reference'])}</p>"
+    )
+    if "estimators_c" in derived:
+        z = derived["estimators_c"]
+        parts.append(
+            '<div class="stats">'
+            + "".join(
+                f"<div><small>{title}</small><b>{val(z[k], 3)} °C</b></div>"
+                for title, k in (
+                    ("Latest", "raw"),
+                    ("Median of five", "median5"),
+                    ("Smoothed", "ema"),
+                )
+            )
+            + "</div>"
+        )
+    if "checks" in model:
+        parts.append(
+            f"<p>Fitted response {val(model['offset_count'], 2)} counts at 0 °C with gain {val(model['counts_per_c'], 3)} counts/°C.</p>"
+        )
+        parts.append(
+            '<div class="scroll"><table><tr><th>Reference °C</th><th>Before error °C</th><th>After error °C</th><th>Change °C</th></tr>'
+        )
+        for p in model["checks"]:
+            parts.append(
+                "<tr>"
+                + "".join(
+                    f"<td>{val(p[k], 3)}</td>"
+                    for k in ("reference_c", "before_c", "after_c", "change_c")
+                )
+                + "</tr>"
+            )
+        parts.append("</table></div>")
+    if "components_c" in derived:
+        items = " · ".join(
+            f"{escape(k.replace('_', ' '))} {v:.4f}"
+            for k, v in sorted(derived["components_c"].items())
+        )
+        parts.append(f"<p>Standard uncertainty terms in °C<br>{items}</p>")
+    parts.append(
+        '<details><summary>View logger counts and timing</summary><div class="scroll"><table><tr><th>Sequence</th><th>Time (ms)</th><th>Delay (ms)</th><th>Counts</th><th>Status</th><th>Flags</th></tr>'
+    )
+    faults = {item["index"]: item["flags"] for item in data["rejected"]}
+    for j, r in enumerate(rows):
+        values = [
+            r["sequence"],
+            r["ms"],
+            r["received_ms"] - r["ms"],
+            r["count"],
+            r["status"],
+            ", ".join(faults.get(j, [])) or "—",
+        ]
+        parts.append("<tr>" + "".join(f"<td>{val(v)}</td>" for v in values) + "</tr>")
+    parts.append("</table></div></details>")
+    return "".join(parts)
+
+
 def section(record):
     m = record.manifest
     quality = m["quality"]
@@ -115,6 +195,7 @@ def section(record):
         )
         + "</div>"
     )
+    parts.append(instrument(record))
     parts.append("<h3>Directional coverage</h3>")
     if "panorama" in record.assets:
         parts.append(

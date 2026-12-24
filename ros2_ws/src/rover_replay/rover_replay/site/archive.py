@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 
 from ..records import canonical, digest, finite, identifier, natural, parse, seal
+from . import ambient
 from .quality import AZIMUTHS, ROLES, VIEWS, encode, panorama, photo, valid_camera
 
 SCHEMA = "landscape-v1"
@@ -55,6 +56,12 @@ def _read(path):
 
 def _raw(data, capture, role):
     obj = parse(data)
+    if (
+        role == "ambient"
+        and isinstance(obj, dict)
+        and obj.get("format") == ambient.FORMAT
+    ):
+        return ambient.evaluate(obj, capture)
     _fields(obj, "run site subject epoch capture ms values")
     if any(
         type(obj[k]) is not type(capture[k]) or obj[k] != capture[k]
@@ -254,6 +261,20 @@ def _plan(root, record):
         data = record.assets[role]
         if digest(data) != c["sha256"]:
             raise ValueError("attachment_conflict")
+        if role == "ambient":
+            packet = parse(data)
+            quality = m["quality"][role]
+            if not isinstance(packet, dict):
+                raise ValueError("ambient packet")
+            if packet.get("format") == ambient.FORMAT:
+                for name, payload in ambient.claims(packet, c, quality):
+                    yield claims / (name + ".json"), payload
+                issues = {"ambient." + flag for flag in quality["flags"]}
+                recorded = {k for k in m["flags"] if k.startswith("ambient.")}
+                if issues != recorded or m["complete"] is not (not m["flags"]):
+                    raise ValueError("inconsistent ambient status")
+            elif "instrument" in quality:
+                raise ValueError("missing ambient sources")
         yield claims / ("capture-" + _name(c["capture"]) + ".json"), canonical(c)
         # A second local name cannot turn a prior site's frame into a new view.
         yield (
