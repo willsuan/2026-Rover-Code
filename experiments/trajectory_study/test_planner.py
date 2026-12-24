@@ -76,3 +76,46 @@ def test_identical_inputs_repeat_and_no_silent_predictor_substitution():
         )
     with pytest.raises(ValueError):
         select("feedback", replace(q, history=q.history.take([0, 0])), Predictors(), 9)
+
+
+def test_exact_local_least_squares_and_common_baseline():
+    from .planner import residuals
+
+    for at in (0, 12, 44, 70):
+        obs = observation(at)
+        prev = select("feedback", obs, Predictors(), 24)
+        cfg = Search(method="least_squares")
+        answer = select(
+            "kinematic", obs, Predictors(), 101, previous=prev.requests, search=cfg
+        )
+        reference = select(
+            "kinematic", obs, Predictors(), 787, previous=prev.requests, search=cfg
+        )
+        assert answer.candidates == 48
+        np.testing.assert_array_equal(answer.requests, reference.requests)
+        plan = prev.requests[None]
+        assert answer.objective <= objective(obs, plan, paths(plan), cfg)[0] + 1e-12
+        u = answer.requests[None]
+        r = residuals(obs, u, paths(u), cfg)
+        assert np.sum(r * r) == pytest.approx(answer.objective, abs=1e-10)
+        assert abs(u).max() <= MAX_SPEED + 1e-6
+        assert not u[:, MOVING - at :].any()
+    with pytest.raises(ValueError):
+        Search(method="least_squares", candidates=32)
+    with pytest.raises(ValueError):
+        Search(method="least_squares", step=float("nan"))
+
+
+def test_tracking_residual_has_the_prescribed_physical_weights():
+    obs = observation(12)
+    p = reference_plan(obs.goal, Gains())[None]
+    prior = obs.history.actions[:, -1:]
+    delta = np.diff(p, axis=1, prepend=prior)
+    cfg = Search(smooth=0.25, yaw=0.5, terminal=0.25)
+    # Exact reference except for 0.2 rad heading error at every point.
+    predicted = obs.goal.path[None, 1:].copy()
+    predicted[:, :, 2] += 0.2
+    expected = cfg.smooth * np.sum(delta * delta) + cfg.yaw * 0.2**2 * (
+        1 + cfg.terminal
+    )
+    assert objective(obs, p, predicted, cfg)[0] == pytest.approx(expected)

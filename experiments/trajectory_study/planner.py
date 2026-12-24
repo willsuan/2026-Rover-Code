@@ -35,6 +35,9 @@ class Search:
     yaw: float = 0.24
     smooth: float = 0.004
     terminal: float = 1.2
+    method: str = "sampling"
+    damping: float = 0.005
+    step: float = 0.02
 
     def __post_init__(self):
         if (
@@ -50,8 +53,14 @@ class Search:
             or not 0 < self.yaw <= 3
             or not 0 <= self.smooth <= 1
             or not 0 <= self.terminal <= 10
+            or self.method not in ("sampling", "least_squares")
+            or not 1e-6 <= self.damping <= 1
+            or not 0.001 <= self.step <= 0.20
+            or (
+                self.method == "least_squares" and self.candidates != 4 * len(KNOTS) + 4
+            )
         ):
-            raise ValueError("cross-entropy search settings")
+            raise ValueError("predictive search settings")
 
 
 @dataclass(frozen=True)
@@ -155,7 +164,7 @@ def interpolation():
     return table
 
 
-def objective(obs, plans, prediction, search):
+def residuals(obs, plans, prediction, search):
     if prediction.shape != (len(plans), FUTURE, 3) or not np.isfinite(prediction).all():
         raise ValueError("invalid simulated forecast")
     # Evaluate lateral and longitudinal tracking error in the target frame.
@@ -163,23 +172,37 @@ def objective(obs, plans, prediction, search):
     dx, dy, angle = np.moveaxis(prediction - target, -1, 0)
     c = np.cos(target[:, 2])
     s = np.sin(target[:, 2])
-    error = (
-        (dx * c + dy * s) ** 2
-        + search.lateral * (dy * c - dx * s) ** 2
-        + search.yaw * wrapped(angle) ** 2
+    axes = np.stack(
+        (
+            dx * c + dy * s,
+            np.sqrt(search.lateral) * (dy * c - dx * s),
+            np.sqrt(search.yaw) * wrapped(angle),
+        ),
+        axis=-1,
     )
     prev = np.broadcast_to(obs.history.actions[:, -1:], (len(plans), 1, 2))
     step = np.diff(plans.astype(float), axis=1, prepend=prev)
-    penalty = search.smooth * np.square(step).sum(axis=(1, 2))
-    cost = error.mean(1) + search.terminal * error[:, -1] + penalty
-    if not np.isfinite(cost).all():
+    terms = np.concatenate(
+        [
+            axes.reshape(len(step), -1) / np.sqrt(FUTURE),
+            np.sqrt(search.terminal) * axes[:, -1],
+            np.sqrt(search.smooth) * step.reshape(len(step), -1),
+        ],
+        axis=1,
+    )
+    if not np.isfinite(terms).all():
         raise ValueError("invalid candidate cost")
-    return cost
+    return terms
+
+
+def objective(obs, plans, prediction, search):
+    return np.square(residuals(obs, plans, prediction, search)).sum(1)
 
 
 def expand(center, samples, interval):
     """Interpolate corrections to speed and half-difference, then limit wheels."""
     change = np.einsum("tk,bkd->btd", interpolation(), samples)
+    center = center.astype(float, copy=False)
     v = center.mean(1) + change[:, :, 0]
     turn = (center[:, 1] - center[:, 0]) * 0.5 + change[:, :, 1]
     plans = wheels(v, turn)
@@ -195,7 +218,7 @@ def knots(plan, center):
 def select(
     name, obs: Observation, bank, seed, *, previous=None, gains=Gains(), search=Search()
 ):
-    """Refit a small distribution of candidate actions at each decision.
+    """Evaluate a local search over candidate actions at each decision.
 
     Reuse one historical fit and one camera frame. The best sampled plan is
     evaluated as executed, with the forecast held to a zero request after the
@@ -217,6 +240,8 @@ def select(
         shifted = np.vstack([previous[INTERVALS:], base[-INTERVALS:]])
         shifted[MOVING - obs.goal.interval :] = 0
     view, missing = bank.prepare(name, obs)
+    if search.method == "least_squares":
+        return least_squares(obs, search, base, shifted, view, missing)
     rng = np.random.default_rng(seed)
     n = search.candidates
     nominal = np.array([search.speed_std, search.turn_std])
@@ -247,4 +272,55 @@ def select(
         selected = knots(plans[elites], base)
         mean = selected.mean(axis=0)
         scale = np.maximum(nominal * 0.18, selected.std(axis=0))
+    return best
+
+
+def least_squares(obs, search, base, shifted, view, missing):
+    """Batched, damped Gauss-Newton over the same five steering knots.
+
+    Only predictions are perturbed. Each probe is evaluated from the same
+    measurements. No extra physics step can inform the local Jacobian.
+    """
+    width = 2 * len(KNOTS)
+    z = 0.55 * knots(shifted[None], base)[0].reshape(-1)
+    stencil = np.vstack([np.zeros(width), np.eye(width), -np.eye(width)]) * search.step
+    trust = np.tile([2 * search.speed_std, 2 * search.turn_std], len(KNOTS))
+    count = search.rounds * search.candidates
+
+    def probe(candidates):
+        plans = expand(base, candidates.reshape(-1, len(KNOTS), 2), obs.goal.interval)
+        predicted, visible = view(plans)
+        residual = residuals(obs, plans, predicted, search)
+        return residual, plans, predicted, visible
+
+    best = None
+    for iteration in range(search.rounds):
+        residual, plans, predicted, visible = probe(z + stencil)
+        jac = (residual[1 : width + 1] - residual[width + 1 :]) / (2 * search.step)
+        gram = jac @ jac.T + np.eye(width) * search.damping
+        direction = -np.linalg.solve(gram, jac @ residual[0])
+        direction /= max(1.0, float(np.max(abs(direction) / trust)))
+        line = z + np.array([1.0, 0.5, 0.25])[:, None] * direction
+        if iteration == 0:
+            line[2] = 0.0  # common feedback alternative
+        other, controls, response, support = probe(line)
+        # All 24 evaluated candidates count, including the two-sided probes.
+        candidates = np.vstack((z + stencil, line))
+        error = np.square(np.vstack((residual, other))).sum(1)
+        index = int(error.argmin())
+        z = candidates[index]
+        if best is None or error[index] < best.objective:
+            if index < len(plans):
+                i = index
+            else:
+                i = index - len(plans)
+                plans, predicted, visible = controls, response, support
+            best = Choice(
+                plans[i].copy(),
+                predicted[i].copy(),
+                float(error[index]),
+                None if visible is None else float(visible[i]),
+                missing,
+                count,
+            )
     return best
