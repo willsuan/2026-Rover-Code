@@ -1,6 +1,11 @@
 """Checksums are added only after complete archive validation."""
 
 ARCHIVES = {
+    12: (
+        28569,
+        31334,
+        "20b0716bd81a3237d4dfd0307b8be96549a9e46ab7888f706c9161fdea127267",
+    ),
     20: (
         46681,
         48123,
