@@ -89,3 +89,24 @@ def test_requires_explicit_mapper_and_consistent_controls():
             Mapper(name)
     with pytest.raises(ValueError):
         Mapper("fused", threshold=0.4)
+
+
+def test_component_rule_covers_edges_only_with_a_coherent_peak():
+    from .preflight import connected
+
+    z = np.zeros(grid.SHAPE[1:], "f4")
+    z[4:11, 3:14] = 0.071
+    z[6, 9:12] = 0.10
+    z[22:26, 21:23] = 0.082
+    z[22, 21:23] = 0.11
+    z[40, 4] = 0.10
+    z[42, 16] = 0.078
+    contour = connected(z > 0, z, 0.09)
+    assert contour[4:11, 3:14].all() and contour[40, 4]
+    assert not contour[22:26, 21:23].any() and not contour[42, 16]
+    assert not (contour & (z == 0)).any()
+    assert not connected(np.zeros_like(z, bool), np.ones_like(z), 0.09).any()
+    with pytest.raises(ValueError):
+        connected(z, z, 0.09)
+    with pytest.raises(ValueError):
+        Mapper("fused", elevation=0.09)
