@@ -1,6 +1,6 @@
 # Surface evidence for pickup and placement
 
-[Design and comparisons](PROTOCOL.md) · [Wider search](../grip_search/README.md) · [Earlier height check](../low_obstacles/README.md)
+[Results](RESULTS.md) · [Design and comparisons](PROTOCOL.md) · [Wider search](../grip_search/README.md) · [Earlier height check](../low_obstacles/README.md)
 
 A narrow, shallow ridge can interfere with the fingers. It can also strike the carried tool near release even when the pickup is clear. This study keeps the original proposed grasp and compares changes to **where to put the tool down**. It also measures the effect of one more veto at the fingers. The scope is offline inspection and simulation. No path is connected to actuators.
 
