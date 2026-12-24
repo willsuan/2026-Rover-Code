@@ -201,12 +201,23 @@ def junit(path, *, full=False, native=False, tables=False):
             continue
         name = case.attrib["name"]
         message = note.get("message", "")
+        # Pytest writes a collection skip in the XML body. Its message
+        # attribute alone cannot distinguish a missing ROS install.
+        navigation = name == "ros2_ws.src.rover_replay.test.test_nav_codec"
+        reason = "requires ROS 2 navigation types"
+        if (
+            navigation
+            and message == "collection skipped"
+            and reason in (note.text or "")
+        ):
+            message = reason
         known = (
             name == "test_generated_action"
             and "rclpy" in message
             or name == "test_codec"
             and "rover_interfaces.msg" in message
-            or "requires ROS 2 navigation types" in message
+            or navigation
+            and reason in message
             or not tables
             and name.startswith("test_public_tables_when_supplied[")
             and "optional DRIVE logs" in message

@@ -92,3 +92,22 @@ def test_receipt_binding(tmp_path):
     log.write_text("different")
     with pytest.raises(ValueError, match="log"):
         c.audit(tmp_path)
+
+
+def test_collection_reason_cannot_hide_another_skip(tmp_path):
+    p = tmp_path / "report.xml"
+    name = "ros2_ws.src.rover_replay.test.test_nav_codec"
+    body = "Skipped: requires ROS 2 navigation types"
+    for key, note in ((name, "other reason"), ("another.module", body), (name, body)):
+        write(p, [key], "collection skipped")
+        xml = ET.parse(p)
+        xml.find(".//skipped").text = note
+        xml.write(p)
+        if key != name or note != body:
+            with pytest.raises(ValueError, match="unexpected skipped"):
+                c.junit(p, full=True)
+        else:
+            assert (
+                c.junit(p, full=True)["skipped"][0]["reason"]
+                == "requires ROS 2 navigation types"
+            )
