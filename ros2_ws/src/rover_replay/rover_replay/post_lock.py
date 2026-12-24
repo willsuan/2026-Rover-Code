@@ -76,7 +76,22 @@ def project(
 class PostLock:
     """Invalidate on negative evidence, role change, skew or loss of continuity."""
 
-    def __init__(self, profile: Profile, rig: Rig, marker_id: int, epoch: int):
+    def __init__(
+        self,
+        profile: Profile,
+        rig: Rig,
+        marker_id: int,
+        epoch: int,
+        *,
+        fit_baseline_m: float | None = None,
+    ):
+        # Opt in only for the calibrated, rectified stereo fixture. Keep
+        # the earlier observer and the close-range workspace by default.
+        if fit_baseline_m is not None and (
+            not finite(fit_baseline_m) or not 0.04 <= fit_baseline_m <= 0.35
+        ):
+            raise ValueError("stereo_baseline")
+        self._baseline = fit_baseline_m
         self.profile = profile
         self.rig = rig
         self.marker_id = natural(marker_id, 0, 49)
@@ -125,9 +140,13 @@ class PostLock:
             if stamp.age(now, self.epoch) >= self.profile.observation_ms:
                 raise ValueError("expired")
             exposure = odom.at(a)
-            est = observe_prism(
-                image.gray, image.depth, image.camera, self.marker_id, 0.15, 0.20
-            )
+            inputs = image.gray, image.depth, image.camera, self.marker_id, 0.15, 0.20
+            if self._baseline is None:
+                est = observe_prism(*inputs)
+            else:
+                from perception.post_check import observe
+
+                est = observe(*inputs, baseline=self._baseline)
             height = self.rig.height_m - est.optical_m[1]
             if not (0.5 <= height <= 1.5 and 0.8 <= est.optical_m[2] <= 3.4):
                 raise ValueError("workspace")

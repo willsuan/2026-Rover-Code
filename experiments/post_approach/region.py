@@ -18,16 +18,19 @@ def mapped(route):
     return np.array([route.length + STANDOFF, route.offset])
 
 
-@lru_cache(maxsize=1)
-def lattice():
+@lru_cache(maxsize=4)
+def lattice(aim=None):
     """Position on a post-centered arc, stand-off, and three lateral offsets."""
     angle = np.array(
         [0.0, 0.14, -0.14, 0.28, -0.28, 0.42, -0.42, 0.56, -0.56, 0.70, -0.70]
     )
-    gap = np.array([STANDOFF, 1.19, 1.36])
+    gap = np.array(
+        [STANDOFF, 1.19, 1.36] if aim is None else [aim, aim + 0.025, aim - 0.025]
+    )
     axis = np.array([0.0, 0.15, -0.15, 0.30, -0.30, 0.45, -0.45, 0.60, -0.60])
     a = np.stack(np.meshgrid(angle, gap, axis, axis, axis, indexing="ij"), axis=-1)
-    result = a.reshape(-1, 5)[len(axis) ** 3 :].copy()
+    skip = len(axis) ** 3 if aim is None else 0
+    result = a.reshape(-1, 5)[skip:].copy()
     result.flags.writeable = False
     return result
 
@@ -126,9 +129,13 @@ def combine(groups):
     )
 
 
-def assess(route, seen, origin, params, cfg):
+def assess(route, seen, origin, params, cfg, aim=None):
     if not len(params):
         return combine([])
+    if aim is not None:
+        params = params[np.abs(params[:, 1] - aim) <= 0.036]
+        if not len(params):
+            return combine([])
     budget = (paths.MOVING - cfg.taper) * paths.DT * cfg.speed
     low = curves(route, params, stride=8)
     params = params[low.demand <= budget + 1e-9]
@@ -153,7 +160,11 @@ def assess(route, seen, origin, params, cfg):
             + 2.5 * area.pressure
             - cfg.reward * np.minimum(gap, 0.16)
             + 0.22 * abs(values[:, 0])
-            + 0.6 * abs(values[:, 1] - STANDOFF)
+            + (
+                0.6 * abs(values[:, 1] - STANDOFF)
+                if aim is None
+                else 3.5 * abs(values[:, 1] - aim)
+            )
         )
         rows.append(Options(values, score, demand, area.exposure, gap, post))
     return combine(rows)
@@ -206,13 +217,13 @@ class Approach(choice.Proposal):
         return True
 
 
-def search(route, origin, seen, cfg, nominal_gap):
-    rows = assess(route, seen, origin, lattice(), cfg)
+def search(route, origin, seen, cfg, nominal_gap, *, aim=None):
+    rows = assess(route, seen, origin, lattice(aim), cfg, aim)
     for level in range(1, cfg.levels + 1):
         candidates = polish(rows, cfg, level)
         if not len(candidates):
             break
-        rows = combine([rows, assess(route, seen, origin, candidates, cfg)])
+        rows = combine([rows, assess(route, seen, origin, candidates, cfg, aim)])
     valid = rows.valid(cfg)
     if not valid.any():
         return None
