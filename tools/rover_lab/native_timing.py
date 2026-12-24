@@ -161,7 +161,12 @@ def source_hashes():
         ]
         + [
             lease / name
-            for name in ("pulse.cpp", "include/lease_v3.hpp", "include/device.hpp")
+            for name in (
+                "pulse.cpp",
+                "include/lease_v3.hpp",
+                "include/device.hpp",
+                "include/trial.hpp",
+            )
         ]
         + [replay / name for name in ("guard.py", "wire.py")]
     )

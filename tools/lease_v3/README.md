@@ -114,3 +114,21 @@ E,3,3,0
 * Use `common` only for one shared monotonic clock and origin. Otherwise use `bracketed` and supply at least two `T,device_ns,host_earliest_ns,host_latest_ns` records spanning every receiver observation. The simultaneous host time for the device stamp must lie inside the given bounds. Include quantization and latch uncertainty. `rate_ppm` bounds the instantaneous host/device rate ratio around one. Obtain this bound independently. Equal path delays are unnecessary. The [clock envelope](../../ros2_ws/src/rover_replay/rover_replay/brackets.py) intersects constraints from both directions. It will not extrapolate. Start a separate capture on any reset, grant or discontinuity.
 
 Arming has its own exclusive initial deadline `first_by_ms`. For each observed slot the review takes the earliest of the preceding expiry, its own expiry and the end of the requested interval. A reception that could reach the limit is ambiguous. A reception whose entire possible interval reaches or exceeds the limit is a miss. The admitted count stops at the first problem. All subsequent rows are diagnostics. Receipt upper bounds include time in transit and any receiving work up to the timestamp. The first receipt starts the covered interval and the last expiry must reach the requested end. A strict pass additionally requires every scheduled slot to be sent and seen once, in order, with no uncertainty crossing a deadline. Without `--strict` the program still reports problems, returning success for a well-formed diagnosis.
+
+## Measure an actual host handoff
+
+`pipe_capture` is a standalone C++17 POSIX benchmark. It times the same local [record and endpoint exercise](include/trial.hpp) as `pulse.cpp`, then writes only an integer slot index to a nonblocking anonymous pipe. A separate thread timestamps each index after a complete read. Captures stay in memory until both threads finish. A full pipe loses an observation. No actuator, device file, network or process priority change is involved.
+
+```sh
+cmake -S tools/lease_v3 -B build/lease -DCMAKE_BUILD_TYPE=Release
+cmake --build build/lease --target pipe_capture
+build/lease/pipe_capture 20 20 staged clean > capture.txt
+export PYTHONPATH="$PWD/ros2_ws/src/rover_replay:$PWD/tools/rover_lab"
+python3 tools/rover_lab/receipt_timing.py capture.txt --strict
+python3 tools/rover_lab/pipe_compare.py run/handoff --exe build/lease/pipe_capture --seconds 60
+python3 tools/rover_lab/pipe_compare.py run/handoff --verify
+```
+
+Use the offline lab dependencies. Each comparison launches three separate native processes on the same origin for one long sleep per 20 ms release, staged sleeps at 20 ms, and staged sleeps at 10 ms. The CPU work per scheduled update is identical. The comparison records host latency only. The `--fault drop` and `--fault stall` cases respectively withhold the sixth index and delay observing it by at least 65 ms. Run each in a fresh directory. Expect each to fail the strict test. A single loss can still arrive inside the preceding deadline at 100 Hz.
+
+The measured interval excludes sensor acquisition, actual policy, bus arbitration, endpoint actuation and physical stopping. Each entry exercises an independent fixture. The passive analysis tests whether one hypothetical continuous grant could have stayed current. No step writes a real command or measures the physical behavior of an endpoint.
