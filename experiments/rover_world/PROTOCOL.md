@@ -22,3 +22,25 @@ The recording shapes, label alignment and command distribution were inspected be
 The recurrent committee averages original and reflected forecasts and preserves all individual estimates. It works in continuous angles. Score a high-cost disagreement by a full turn before reducing endpoint error to the shortest angular separation. Compare a constant uncertainty scale against a log-linear scale fitted on development residuals from the fixed committee. Features include its member spread, integrated travel and turn, and magnitude of planned command changes. Each has access to the intended command plan. This is an endpoint estimate. No intermediate coverage claim follows.
 
 For one recording, divide each calibration position and heading error by its corresponding positive scale. Take the largest of the six ratios from each three-window maneuver. With G complete groups, use the one-based rank ceil(0.9 × (G + 1)), rejecting an insufficient sample. Multiply the forecast scales by that value for the test radii. Report measured coverage of complete groups and the median radii. One failed coordinate in one row counts as an uncovered maneuver. The data are chronological, and exchangeability across maneuvers is unproven. The 90% target is a diagnostic objective. Do not treat these intervals as collision margins, stopping distances or calibrated probabilities on new terrain.
+
+## Selection before scoring the final test
+
+Development compared recurrent widths 16–96, mirror augmentation, auxiliary wheel and path targets, and distillation with and without teacher-only queries. Freeze the following pair. The committee is the higher-cost reference. The second model predicts once and costs less.
+
+1. The committee uses three training runs with the settings below and their reflected queries. The normalized development objective selects the epoch within each run. The smaller student has 32 hidden units, with 19.57 cm and 0.182 rad on development. At 48 units it reached 19.28 cm and 0.183 rad. We picked 32 for its smaller size and lower heading error. A teacher prediction on a mixed plan never counts as measured evidence.
+2. Score the nonlinear polynomial and endpoint-only kernel competitors on the same test rows. The kernel uses a Matérn length of 1.5 and diagonal penalty 0.05, chosen on development. The earlier direct model is an intentionally weak diagnostic. Compare both position and yaw, and report the paired moving-block differences. The pooled score puts more weight on longer recordings. Primary comparisons give each recording the same weight.
+3. For the separate transfer comparison use each of the six omitted-recording runs with the original seed 137 and 48 hidden units. Withhold all rows of that destination when pretraining, then compare the fixed adaptation budgets. Nominally 144 seconds (24 groups) is the primary prefix. Include 8 and 48 groups as sensitivity checks.
+
+### Reproduce the final comparison
+
+From the environment described in the [README](README.md), choose a new run directory. Use the listed order for the teachers and the student. The two score passes write a per-window numerical archive and the summary, then recompute the same files. Exact byte replay is intended for an identical numerical environment. Report a new run on a different system.
+
+```sh
+d=run/field
+python -m rover_world.train "$DRIVE_TABLES" "$d/first" --seed 137
+python -m rover_world.train "$DRIVE_TABLES" "$d/second" --seed 211 --width 64 --path-weight 0.05 --wheel-weight 0.75 --epochs 125
+python -m rover_world.train "$DRIVE_TABLES" "$d/third" --seed 1559 --width 96 --epochs 100 --wheel-weight 0.6 --path-weight 0.08
+python -m rover_world.train "$DRIVE_TABLES" "$d/student" --width 32 --epochs 140 --imitate 0.7 --novel 0.6 --seed 277 --teachers "$d/first" "$d/second" "$d/third"
+python -m rover_world.evaluate "$DRIVE_TABLES" "$d/score" --teachers "$d/first" "$d/second" "$d/third" --student "$d/student" --partition test
+python -m rover_world.evaluate "$DRIVE_TABLES" "$d/score" --teachers "$d/first" "$d/second" "$d/third" --student "$d/student" --partition test --verify
+```

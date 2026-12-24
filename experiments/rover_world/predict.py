@@ -81,7 +81,11 @@ def _sigmoid(x):
 
 
 def _linear(x, weight, bias):
-    return np.einsum("...c,oc->...o", x, weight) + bias
+    # Flatten trajectory and batch axes into one matrix operation. NumPy's
+    # multidimensional dot would instead dispatch many small vector products.
+    y = np.dot(x.reshape(-1, x.shape[-1]), weight.T)
+    y += bias
+    return y.reshape(*x.shape[:-1], -1)
 
 
 def rollout(params, inputs: Inputs):
