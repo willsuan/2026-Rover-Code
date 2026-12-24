@@ -1,0 +1,15 @@
+# When the correct registration is outside the search
+
+The [arrival estimator](PROTOCOL.md) limits image displacement corrections to ±320 mm per axis. In development example 218 its forward displacement prior over an 800 ms gap was 572 mm. The simulated rover advanced 34 mm and slid sideways by 107 mm. Neither the learned weight nor an ideal selector among those local proposals could undo the full drift. A manual search on this development example using the same spectrum but ±960 mm extent found a common peak at (−540, −180) mm. Keep it as a regression case only.
+
+## Test deliberately difficult motions
+
+Generate two fresh groups of 4,096 combined five-second simulations with seeds 627431 and 627443. Use the [earlier low-progress ranking](../../slip_recovery/PROTOCOL.md) on each group to retain 128 uniform random motions and 128 with the highest score among the remainder. Use simulator truth only for this sampling and scoring. Pilot only with seeds 627479 and 627491, 16 motions per group, two sampled per class. Do not replace a drive because its camera or estimator failed.
+
+Render a 900 ms gap from 2.1 to 3.0 s. The times are the same on selected and uniform motions. Use independently drawn ordinary, striped, low-contrast and weak-camera appearances on each physical motion, sharing the texture seed, command prefix, gyro and sensor noise draws where possible. Reproduce the recorded physical trajectory up to the endpoints. Keep the ordinary 1,024-motion test and related stress views from the initial study as separate checks. Freeze this extension without using their scores.
+
+## Methods
+
+Reuse the locked model, spectral window and power normalization. Compare the uncorrected prior, the original local spectral peak, the development-selected estimator, the unrestricted two-eye wide peak and the following extra check. Inspect the cross spectrum within ±1.20 m. The transform is periodic. At 20 mm per cell the full axes are 3.04 × 3.92 m, so the expanded range still fits inside half the shorter axis. A peak in the added range must agree between eyes, be distinct, be inside the search boundary and survive recentering. Check the reverse displacement with the camera order in time swapped and its rotation inverted. If a wider displacement lacks corroboration, use the original selected estimator. Retain the original estimate in the inner window. Never enlarge a motion request, use a wheel or inspect the true endpoint to decide on a correction.
+
+The primary contrast is checked wide minus the original development-selected estimator in mean Euclidean endpoint error on the **256 low-progress motions**. Average the four appearance errors within motion and resample the 256 motions 4,000 times for a paired 95% interval. Separately show ordinary and random controls, errors over 80 mm, worst cases, new errors introduced, number of larger shifts and number of rejected proposals. Require the upper 95% endpoint below zero for improvement on the low-progress draw, with no new errors over 80 mm on the uniform control, for the additional check to become a candidate. Keep the original closed-loop comparison unchanged.
