@@ -39,3 +39,26 @@ print(paths[0, -1])  # x [m], y [m], continuous heading change [rad]
 The [baseline](kinematics.py) first fits body rotation, then uses the resulting orientation to regress translation. It integrates a constant body twist exactly over each step. The [actuator fit](actuator.py) estimates delay, rate limits and saturation from training encoders. Two independently identified priors inform a gated recurrent unit. The network rolls forward without feeding in any future measured pose or encoder values. It learns corrections to the body twist and predicts auxiliary wheel speeds. A stationary zero-input query stays at zero. A mirrored training example swaps wheel channels and negates lateral translation and yaw.
 
 Training chooses the epoch minimizing development endpoint loss scaled by each recording's training motion. [NumPy replay](predict.py) implements the recurrent equations directly. The tests exercise continuity across full turns, curves, strict prefixes, encoder prediction, export parity and damaged weights. Any deployed system would need measured CU command units, timestamps, feedback, geometry and new vehicle-specific evidence.
+
+## How quickly can the model adapt?
+
+[transfer.py](transfer.py) withholds an entire destination recording from pretraining. It transfers the other surface for the same vehicle. To reproduce the study, use the same interpreter, variables and data directory as above.
+
+```sh
+for condition in hd2_snow hd2_tile husky_snow husky_tile warthog_gravel warthog_ice
+do
+  stem="$(printf '%s' "$condition" | tr '_' '-')"
+  python -m rover_world.train "$DRIVE_TABLES" "run/models/leave-$stem" --exclude "$condition"
+done
+for groups in 8 24 48
+do
+  python -m rover_world.transfer "$DRIVE_TABLES" run/models "run/dev-$groups.json" --groups "$groups"
+done
+```
+
+The evaluation rejects a pretraining manifest that includes the destination. Local adaptation uses the earliest 8, 24 or 48 complete fit maneuvers, nominally 48, 144 or 288 seconds of data. No evaluation row is included. This is usable data duration. It omits setup, warmup, resets and alignment. Treat the result as a retrospective sample-efficiency curve.
+
+* `other_physics` and `other_gru` retain the source calibration with no target data.
+* `local_physics` refits the polynomial response model with left/right reflection. `local_kernel` adds a Matérn endpoint regression to the two local priors. This challenger sees the full plan to predict its endpoint only.
+* `frozen` updates the local calibration and retains the transferred recurrent weights. `scratch` initializes randomly. `output` learns the two-layer decoder, and `full` updates all pretrained parameters. Each uses both mirrored and original queries and the same prefix. Development selected 20 full-batch updates for 8 groups and 60 otherwise. The scratch learning rate is higher.
+* Conditions differ in terrain, commands and sometimes response limits. A paired surface change does not isolate a physical effect of soil. Do not use an unrelated vehicle's channel as a CU calibration.

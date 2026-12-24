@@ -11,13 +11,19 @@ NAMES = ("position_m", "yaw_rad")
 
 
 def errors(data, predicted):
+    if predicted.shape != (len(data.row), STEPS, 3) or not np.isfinite(predicted).all():
+        raise ValueError("trajectory shape or missing forecast")
+    return endpoint_errors(data, predicted[:, -1])
+
+
+def endpoint_errors(data, final):
     if (
-        predicted.shape != (len(data.row), STEPS, 3)
-        or not np.isfinite(predicted).all()
+        final.shape != data.target.shape
+        or not np.isfinite(final).all()
         or not np.isfinite(data.target).all()
     ):
         raise ValueError("endpoint shape or missing forecast")
-    delta = predicted[:, -1] - data.target
+    delta = final - data.target
     return np.column_stack([np.hypot(delta[:, 0], delta[:, 1]), abs(wrap(delta[:, 2]))])
 
 
