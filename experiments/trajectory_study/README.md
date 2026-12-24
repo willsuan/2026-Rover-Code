@@ -53,3 +53,5 @@ python -m trajectory_study.aggregate run/courses run/aggregate.json --verify
 ```
 
 Use the same environment and complete trial folders. The summary reports paired differences as first method minus second. Negative errors favor the first and positive success differences favor the first. Every stopped course remains in the calculation.
+
+[Results on 7,168 closed-loop trials](RESULTS.md) separate the gain from terrain information, the smaller incremental effect of recurrent models and the failures on taller obstacles.
