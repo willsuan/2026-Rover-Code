@@ -69,7 +69,9 @@ def window(trace, delay_us=0):
             first = int(slot)
             break
         accepted += 1
-    eps = []
+    # arm(0, 1) has a separate exclusive 150 ms initial deadline.
+    # A delayed first release can miss it without any inter-write gap.
+    eps = [0] if arrivals[0] // NS >= 150 else []
     if clipped.size:
         eps.append(int(clipped[0]) + 1)
     late = np.flatnonzero(arrivals // NS - starts // NS >= LIMIT_MS)
