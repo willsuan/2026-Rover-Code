@@ -1,0 +1,15 @@
+# Can the rates contradict their labels?
+
+The [initial right-rear reversal](RESULTS.md) made a six-channel model worse than averaging. The new question is whether **earlier samples** contain usable evidence that the reported direction is inconsistent. An inconsistency can also come from a slipping or unloaded wheel, a mechanical fault, or the wrong mapping. No diagnostic may silently negate a reading, select a healthy wheel, release a command or establish a stopped state.
+
+## Fixed comparisons
+
+1. On a given side, both a positive and a negative measured rim speed must be present. Raise a disagreement at 0.10 m/s in both directions on a single completed block, or at 0.035 m/s on two consecutive blocks. These rounded thresholds were selected after inspecting healthy five-second development and [drift comparison](PROTOCOL.md) drives. Use nominal 140 mm radius. When both sides lack a second encoder there is no peer check.
+2. Use a bank of 12 nominal responses for each side. Model zero, one and two blocks of delay and 50, 120, 240 and 360 ms time constants. Track the first-order mean velocity over the actual block. Flag persistent direction conflict only when **every** hypothesis agrees on one direction and an observed wheel runs in the opposite direction by at least 0.08 m/s on two consecutive blocks. The state starts at rest. These effective delays span selected simulation conditions. The bank makes no guarantee about the physical drive.
+3. Compare peer, command and either check. The primary measure is a peer warning on a six-channel recording before or at the first model position error over 80 mm, among initially reversed drives that ever cross the threshold. Include alert counts on unaffected drives, detection delays, wrong-side warnings, unobserved faults and monitoring costs. Report the no-peer cases separately. Use the already frozen mixed observer and the entire measured position error, including any error present without the injected fault.
+
+## Evidence
+
+Use the earlier [health corpus](../motion_health/PROTOCOL.md), seed 394627, and reconstruct calibrated **block means** at every 100 ms from 50 Hz observations. Its two-second prefixes have been used for separate health tests. No weights are learned here. Include all 4,096 ordinary drives and 768 approaches in each of five paired conditions. Repeat early and late intervention patterns with one randomly chosen measured channel per drive, matched by scene ID. Apply the sign reversal to the calibrated block value from the first block or after two seconds. Also reverse a complete side from the first block. An unchanging zero rate can carry no direction information. An all-side reversal may agree with every peer.
+
+Count the first warning only. An alert before an injection counts as an early false alarm. Score arrival risk from the model evaluated on the corrupted trace without withholding or rewriting any input. This is a diagnostic comparison with fixed actions. It cannot establish what a changed controller or stopping action would do.
