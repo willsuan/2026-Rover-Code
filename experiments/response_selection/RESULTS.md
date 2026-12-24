@@ -69,3 +69,5 @@ The selector's open-loop advantage translated to **one** additional completion i
 Every arm declined the same 3 ordinary, 3 delayed and 65 combined requests before starting. Success counts include those requests in the denominator. The last three columns average over departures. Tracking is mean position error over 410 endpoints. Limit time includes intervals with either request at the 0.95 m/s limit, and variation totals absolute changes averaged across sides. Against the earlier predictor, shared gained 26 and lost 3 combined requests (+8.98 percentage points, 95% interval +5.08 to +12.89). The tradeoff includes more unsettled stops. In the delayed condition the two-expert variant completed one fewer than hybrid.
 
 The 2,816 simulated drives and paired scores are separate from fitting and forecast confirmation. The feedback report SHA-256 is `a14b3e59d0c899cb3549abcbae519cd7f2541123af85922b9c07900519730b52`.
+
+All three feedback partitions reproduced in full, including the 2,816 closed-loop trajectories, initial exposure digests, predictions and contact samples. Independent scoring reproduced the same report.

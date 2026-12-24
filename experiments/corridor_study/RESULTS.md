@@ -57,3 +57,5 @@ python -m corridor_study.diagnose "$R/fixed" "$R/fixed-diagnose.json" --verify
 ```
 
 The [full scorer](score.py) and diagnostic reproduced the reports exactly. The score SHA-256 is `150303267a3bf2351667947525e21efc59c5416127c9e0c392023d8c58e54728`. The diagnostic SHA-256 is `2211482acc660a3def7a0ae9270b5acccb4ad23d6f51a6c301b6067668092d42`. The mechanical dimensions, assumed independent odometry, image model, timing and motor response require separate CU measurements. These are simulator results only.
+
+Independent full replay also reproduced all 10,368 trajectories, force traces, decisions and observation fingerprints across the five conditions on the original stack. See [the follow-up warning protocol](../progress_study/PROTOCOL.md) for a separate test of early detection. [Flexible post arrival](../post_approach/RESULTS.md) uses a different end condition.
