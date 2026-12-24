@@ -78,3 +78,28 @@ python -m terrain_forecast.train run/preview run/wheels/blind --blind
 Use PyTorch 2.8.0 for training. Exported weights are numerical arrays. The [CPU implementation](predict.py) requires the identity of the exact motion model that produced the projections. Forecasts without any track support fall back to the prior path and expose an empty support mask. Tilt is an auxiliary network output. The observer must inspect support and the original evidence separately.
 
 For the fixed settings, matched evaluation and plan selection, see the [comparison protocol](PROTOCOL.md). The short example above uses the training defaults. The evaluation protocol fixes the architecture and horizon separately.
+
+## Reuse one observation for many plans
+
+[The CPU observer](observer.py) avoids repeating local system identification, stereo projection and plane fitting for each candidate. It uses NumPy and has no actuator interface. The nominal camera geometry and disparity units above must match. The input is an already synchronized observation. A data adapter must check the clock, calibration and source before constructing it. The observer cannot recognize a stale array by its contents.
+
+```sh
+python -m terrain_forecast.observer run/preview run/wheels/height
+```
+
+```python
+from rover_dynamics.predict import Model as Motion
+from terrain_forecast.observer import Observer, Linear
+from terrain_forecast.predict import Model as Wheel
+
+motion = Motion.load("run/mobility/adaptive")
+linear = Linear.load("run/wheels/height", base_model=motion.identity)
+network = Wheel.load("run/wheels/paired", base_model=motion.identity)
+# history holds one two-second window. disparity is uint16[120,192].
+# plans is float32[alternatives,20,2], with 1 to 256 alternatives.
+scene = Observer.capture(motion, history, disparity)
+simple = scene.forecast(plans, linear)
+recurrent = scene.forecast(plans, network)
+```
+
+Each result contains the estimated path, motion-only prior and support fraction per interval and wheel. The fraction measures how many stencil samples had usable stereo estimates. It is neither a probability of traversability nor confidence in the path. Inspect the reason for a failed observation, the full support array and the per-plan `unsupported` flags. With no measured support over the whole path, both vision models keep the prior exactly. Always ignore auxiliary tilt where there is no evidence. The linear export uses training data only. It contains the coefficients and their provenance.
