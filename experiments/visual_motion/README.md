@@ -1,6 +1,6 @@
 # Passive stereo motion
 
-[Design and controls](PROTOCOL.md) · [Results](RESULTS.md) · [Faster variants](FAST.md) · [Recorded input format](../../tools/rover_lab/visual.md) · [Predicting a proposed drive](../visual_response/PROTOCOL.md)
+[Design and controls](PROTOCOL.md) · [Results](RESULTS.md) · [Faster variants](FAST.md) · [Recorded input format](../../tools/rover_lab/visual.md) · [Recovery after loss](reacquire/README.md) · [Predicting a proposed drive](../visual_response/PROTOCOL.md)
 
 This study estimates how far the chassis moved between two stereo exposures. The world model uses those measurements to predict what a new request would do. These are separate tasks. The camera model is a causal combination of geometric estimators and the [local motion model](../wheel_localization/README.md). It sees neither future images nor a ground-truth displacement.
 
