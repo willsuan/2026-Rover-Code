@@ -1,0 +1,18 @@
+# Prediction protocol for the DRIVE logs
+
+The engineering question is whether a learned transition model improves short open-loop motion forecasts after calibration. The conventional challenger gets access to the same platform, terrain, starting wheel velocities and 40 planned pairs of wheel commands. Aim to reduce **both** position and heading error while keeping the inference implementation small enough to profile on an embedded CPU.
+
+The source is Baril et al., [DRIVE, Data-driven Robot Input Vector Exploration](https://arxiv.org/abs/2309.10718), [published data](https://github.com/norlab-ulaval/Norlab_wiki/wiki/DRIVE-datasets). These experiments use the processed Norlab records from three platforms on two surfaces each. They do not establish performance on the CU rover. The paper has its own evaluation protocol. Comparisons here are internal.
+
+## Prediction contract
+
+* One two-second query starts at a local pose of zero with the initial left and right wheel rates. Use the entire planned command sequence at 20 Hz as the action input. A predicted pose at time k can depend only on commands up to k and the initial state. Equal command plans mean equal inputs, even if the later measured wheel speeds or localization labels differ.
+* The learning target is relative translation and rotation at the end of the window, using the released `gt_icp_*` pose from scan registration. Raw intermediate orientation can resolve whole turns in a training label. Compare headings on the circle. The intermediate wheel trajectory and reference poses are **labels only**. Smoothing of the published data may affect alignment, and a recorded plan is easier than forecasting an unknown future teleoperator.
+* Use chronological groups of three rows. Every maneuver has one transitory row and two steady rows. A calibration number can change inside the trio. Each row restarts in its own local frame. Do not concatenate references into fictitious long traverses.
+* Group boundaries are fixed at floor(55%), floor(68%) and floor(80%) for each recording. Omit one whole group on either side of each boundary. The four sets in order are for fitting, model selection, error calibration and final testing. No test rows may fit any coefficient, scale, threshold, hyperparameter or normalization. Overlapping nonzero command pairs across the boundaries must be reported. Evaluate transfer separately by deliberately withholding a surface.
+* Train a calibrated differential drive with delay and actuator response. Compare simple direct kinematics, a nonlinear conventional fit and the learned dynamics. Match each reference row by identity. Primary measures are mean Euclidean endpoint distance in metres and mean absolute wrapped yaw in radians, first pooled within a recording and then averaged equally across recordings. Show absolute errors and upper tails as well as the differences. Report transitory and steady-state windows separately. Bootstrap paired differences in blocks of consecutive maneuvers within each recording. These uncertainty ranges cannot measure uncertainty across new robots or sites.
+* Any model that regresses significantly on an individual surface or on a shifted distribution warrants explicit qualification. Predictions cannot authorize motion. Forecasts on a different robot require new measurements and fresh calibration. High image quality or low trajectory error alone says nothing about hardware safety.
+
+## Revisions
+
+The recording shapes, label alignment and command distribution were inspected before fixing the split. No model scores were used to choose it. Keep development comparisons separate from the final evaluation.
