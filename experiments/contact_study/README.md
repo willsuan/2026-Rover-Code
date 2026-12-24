@@ -37,3 +37,17 @@ python -m contact_study.recount "$R/terrain" "$R/preview" "$R/impact.json" "$R/w
 | Recurrent, paired | 49 | 50 | 217 | 220 |
 
 Straight counts are out of 1,152 decisions. Offset counts are out of 4,608. Repeated choices can share a single underlying trajectory and are correlated.
+
+## Screening before a drive
+
+[Protocol](PROTOCOL.md) describes an independent experiment with paired outcomes, learned first-contact predictions and separate calibration. The [frozen observation](evidence.py) takes only one history, one frame and the candidate commands. It projects both front links and keeps support separate from measured elevation. [The dataset builder](dataset.py) attaches outcomes after extracting observations.
+
+Use the [terrain environment](../terrain_forecast/README.md), including the compiled preview extension, and the sampler above. Use one BLAS thread. Paths below correspond to the terrain and mobility results under `$R`. No device or ROS graph is used.
+
+```sh
+parts="fit dev calibration test lag_grip geometry"
+python -m contact_study.corpus "$R/contacts" $parts
+python -m contact_study.dataset "$R/contacts" "$R/mobility/adaptive" "$R/wheels/paired" "$R/contact-cache" $parts masked blank substitute --native
+```
+
+Add `--verify` to compare a second computation against every source and cache file. The capture can resume from checked chunks. `--workers 2` parallelizes alternative simulation paths within each scene. Use `--serial-reference` to run the Python reference instead.
