@@ -16,3 +16,9 @@ The source is Baril et al., [DRIVE, Data-driven Robot Input Vector Exploration](
 ## Revisions
 
 The recording shapes, label alignment and command distribution were inspected before fixing the split. No model scores were used to choose it. Keep development comparisons separate from the final evaluation.
+
+## Calibration and uncertainty
+
+The recurrent committee averages original and reflected forecasts and preserves all individual estimates. It works in continuous angles. Score a high-cost disagreement by a full turn before reducing endpoint error to the shortest angular separation. Compare a constant uncertainty scale against a log-linear scale fitted on development residuals from the fixed committee. Features include its member spread, integrated travel and turn, and magnitude of planned command changes. Each has access to the intended command plan. This is an endpoint estimate. No intermediate coverage claim follows.
+
+For one recording, divide each calibration position and heading error by its corresponding positive scale. Take the largest of the six ratios from each three-window maneuver. With G complete groups, use the one-based rank ceil(0.9 × (G + 1)), rejecting an insufficient sample. Multiply the forecast scales by that value for the test radii. Report measured coverage of complete groups and the median radii. One failed coordinate in one row counts as an uncovered maneuver. The data are chronological, and exchangeability across maneuvers is unproven. The 90% target is a diagnostic objective. Do not treat these intervals as collision margins, stopping distances or calibrated probabilities on new terrain.
