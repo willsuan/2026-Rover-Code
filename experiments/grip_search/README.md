@@ -1,6 +1,6 @@
 # Additional measured grips after a low-obstacle warning
 
-[Study design](PROTOCOL.md) · [Height and learned vetoes](../low_obstacles/README.md) · [Capture contract](../grasp_revisit/README.md#compare-one-stored-observation)
+[Results](RESULTS.md) · [Study design](PROTOCOL.md) · [Height and learned vetoes](../low_obstacles/README.md) · [Capture contract](../grasp_revisit/README.md#compare-one-stored-observation)
 
 A height veto can eliminate a useful grasp along with an unsafe one. This experiment asks whether another **observed** section of the same handle helps. The only trigger is a flagged, originally proposed transfer. All alternatives still need a verified surface in both images. The search cannot obtain extra images, change the identity decision, relax the previous clearance checks or request motion.
 
