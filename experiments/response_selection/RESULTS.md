@@ -46,3 +46,26 @@ For each of 384 tuning histories, fit one state then predict 21, 3, 21 and 3 act
 | Four, shared | 1.70 | 10.58 | 12.44 | 17.43 | 19.69 | 21.83 |
 
 The three source datasets with 18,432 histories, all forecast caches, seven fits, scores and timing decisions reproduced exactly on the same software stack. Confirmation report SHA-256 is `1ba79f6aa09533e3c6f7e7e4857f09572931eefa79b69045dce580e2d934090c`. Original timing record is `270ad16b39f310021fce1eb8f279a1a98ed67518e70dd7cd90b6f23d2e635759`. Measure on the intended vehicle computer under competing load before making timing assumptions.
+
+## Feedback confirmation
+
+The selector's open-loop advantage translated to **one** additional completion in 256 difficult requests versus the hybrid. The observed difference was +0.39 percentage points (paired bootstrap 95% interval 0.00 to +1.17). There was one gain and no loss. Both learned mixtures completed precisely the same combined course IDs. The result gives little reason to pay the observed additional cost. Even an interval collapsed at zero differences would only describe the observed discordant pairs.
+
+| Condition | Predictor | Complete | Strikes | Unsettled | Tracking, mm | At limit, s | Variation, m/s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ordinary, 256 | Previous | 245 | 0 | 3 | 33.32 | 1.368 | 2.148 |
+| | Hybrid | 246 | 0 | 2 | 34.58 | 1.261 | 2.149 |
+| | Two | 246 | 0 | 2 | 34.30 | 1.277 | 2.144 |
+| | Shared | 246 | 0 | 2 | 34.72 | 1.269 | 2.141 |
+| Longer delay, 192 | Previous | 174 | 0 | 2 | 55.77 | 1.700 | 2.453 |
+| | Hybrid | 179 | 0 | 6 | 46.08 | 1.580 | 2.328 |
+| | Two | 178 | 0 | 7 | 46.22 | 1.595 | 2.330 |
+| | Shared | 181 | 0 | 4 | 46.19 | 1.589 | 2.312 |
+| Combined, 256 | Previous | 161 | 4 | 0 | 54.77 | 1.087 | 3.039 |
+| | Hybrid | 183 | 5 | 2 | 49.73 | 0.657 | 2.631 |
+| | Two | 184 | 4 | 2 | 44.06 | 0.654 | 2.637 |
+| | Shared | 184 | 4 | 2 | 44.28 | 0.641 | 2.626 |
+
+Every arm declined the same 3 ordinary, 3 delayed and 65 combined requests before starting. Success counts include those requests in the denominator. The last three columns average over departures. Tracking is mean position error over 410 endpoints. Limit time includes intervals with either request at the 0.95 m/s limit, and variation totals absolute changes averaged across sides. Against the earlier predictor, shared gained 26 and lost 3 combined requests (+8.98 percentage points, 95% interval +5.08 to +12.89). The tradeoff includes more unsettled stops. In the delayed condition the two-expert variant completed one fewer than hybrid.
+
+The 2,816 simulated drives and paired scores are separate from fitting and forecast confirmation. The feedback report SHA-256 is `a14b3e59d0c899cb3549abcbae519cd7f2541123af85922b9c07900519730b52`.
