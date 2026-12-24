@@ -34,3 +34,7 @@ Standalone mode uses the entire image and only knows about delivered rows. A mis
 ## Regression examples
 
 On one synthetic 50-interval drive the original and rolling endpoint errors were 16.7 and 14.6 mm in clean imagery, 28.5 and 20.1 mm under dust and 20.2 and 21.1 mm with bands. Eight missing images disconnected nine intervals. The weak-optics variant had insufficient features on all 50 intervals, even though the camera delivered every frame. The fully blind variant had no valid intervals. These cases verify reporting and show why a synchronized, independent observer still matters. They are alternate renders of the same drive.
+
+## Faster replay
+
+After the [optional build](../stereo_window/README.md), use `--accelerated` on **every** command in a comparison. The flag requires the compiled module. The optimizer and masked nearest-neighbor search then run together. The report records the Python and native implementation hashes. Keep a separate output for the default unoptimized observer. Accelerated calculations may differ in the last few digits. Validate a new system against the [per-increment and accumulated tolerances](../../experiments/stereo_odometry/window/PERFORMANCE.md) and explicitly compare rejected intervals before drawing conclusions about speed.

@@ -33,13 +33,16 @@ class Reading:
 class Reader:
     """Take one measurement per slot. A gap disconnects both adjacent intervals."""
 
-    def __init__(self, camera, *, usable_rows=None, solver=None):
+    def __init__(
+        self, camera, *, usable_rows=None, solver=None, matcher=descriptors.Recovery
+    ):
         if not isinstance(camera, Stereo):
             raise ValueError("invalid stereo camera")
         self.camera = camera
         self.rows = camera.height if usable_rows is None else usable_rows
         if type(self.rows) is not int or not 48 <= self.rows <= camera.height:
             raise ValueError("invalid stereo mask")
+        self._matcher = matcher
         self._options = {} if solver is None else {"solver": solver}
         self._index = -1
         self._last_valid = 0
@@ -47,7 +50,7 @@ class Reader:
         self._clear()
 
     def _clear(self):
-        self._detector = descriptors.Recovery()
+        self._detector = self._matcher()
         self._tracker = tracker.Tracker(
             self.camera, WIDTH, RATIO, ITERATIONS, **self._options
         )

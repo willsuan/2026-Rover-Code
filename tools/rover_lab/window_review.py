@@ -123,11 +123,20 @@ def describe(reading, mount):
     )
 
 
-def review(root, *, rectified=False):
+def review(root, *, rectified=False, accelerated=False):
     spec, camera, mount, inputs_, info = inputs(root, rectified)
     opencv.serial()
     cv2.setRNGSeed(86)
-    observer = stream.Reader(camera, usable_rows=mount.usable_rows if mount else None)
+    options = {}
+    if accelerated:
+        import _stereo_window as backend
+        from stereo_odometry.window import fast, native
+
+        info["backend"] = capture.files(backend, fast, native)
+        options = dict(solver=native.solve, matcher=fast.Recovery)
+    observer = stream.Reader(
+        camera, usable_rows=mount.usable_rows if mount else None, **options
+    )
     initial = None
     blocks = []
     connected = []
@@ -161,7 +170,8 @@ def review(root, *, rectified=False):
     )
     lost = sum(refused.values())
     return dict(
-        format="stereo-window-review-1",
+        format="stereo-window-review-2",
+        accelerated=accelerated,
         origin=spec["origin"],
         scope="passive-diagnostic",
         approval=False,
@@ -233,8 +243,8 @@ def prefix(actual, method, truth):
     )
 
 
-def score(root, report, reference):
-    actual = review(root)
+def score(root, report, reference, *, accelerated=False):
+    actual = review(root, accelerated=accelerated)
     raw = canonical(actual) + b"\n"
     with report.open("rb") as f:
         if f.read(len(raw) + 1) != raw:
@@ -263,6 +273,11 @@ def main():
         action="store_true",
         help="standalone stereo manifest, no body transform",
     )
+    p.add_argument(
+        "--accelerated",
+        action="store_true",
+        help="explicitly require the native optimizer and masked search",
+    )
     p.add_argument("--reference", type=Path)
     p.add_argument("--score", type=Path)
     p.add_argument("--verify", action="store_true")
@@ -271,10 +286,12 @@ def main():
         p.error("supply both --reference and --score for synchronized data only")
     try:
         if a.reference:
-            value = score(a.recording, a.review, a.reference)
+            value = score(a.recording, a.review, a.reference, accelerated=a.accelerated)
             out = a.score
         else:
-            value = review(a.recording, rectified=a.rectified)
+            value = review(
+                a.recording, rectified=a.rectified, accelerated=a.accelerated
+            )
             out = a.review
         print(
             drive.save(out, value, a.verify),
@@ -289,6 +306,7 @@ def main():
         OverflowError,
         OSError,
         RecursionError,
+        ImportError,
         BadZipFile,
         cv2.error,
     ) as exc:

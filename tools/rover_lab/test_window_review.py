@@ -144,3 +144,22 @@ def test_no_implicit_loss():
         stream.Reader(im.camera).update(0)
     with pytest.raises(ValueError, match="availability"):
         stream.Reader(im.camera).update(0, 100000, im, loss="late")
+
+
+def test_accelerated_diagnostics_agree(tmp_path, run):
+    pytest.importorskip("_stereo_window")
+    fixture.write(tmp_path, run)
+    doc = W.review(tmp_path)
+    fast = W.review(tmp_path, accelerated=True)
+    assert fast["accelerated"] and "_stereo_window" in fast["backend"]
+    assert fast["connected"] == doc["connected"] and fast["refused"] == doc["refused"]
+    for a, b in zip(fast["blocks"], doc["blocks"], strict=True):
+        assert a["support"] == b["support"]
+        np.testing.assert_allclose(
+            a["body"]["rolling"], b["body"]["rolling"], rtol=0, atol=1.0e-9
+        )
+    p = record(tmp_path, fast)
+    score = W.score(tmp_path, p, tmp_path / "reference.json", accelerated=True)
+    assert score["methods"]["rolling"]["complete"]
+    with pytest.raises(ValueError, match="changed"):
+        W.score(tmp_path, p, tmp_path / "reference.json")
