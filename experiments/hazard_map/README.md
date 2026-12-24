@@ -1,6 +1,6 @@
 # Estimating the extent of low obstacles
 
-A stereo pair often sees the near face of a rock and very little of the top. A route based on those few cells can pass through the rest of the rock. The experiment compares a conventional height grid, geometric interpolation and two learned spatial models on stationary stereo bursts. [Protocol and metrics](PROTOCOL.md) · [Downstream route study](../corridor_study/README.md)
+A stereo pair often sees the near face of a rock and very little of the top. A route based on those few cells can pass through the rest of the rock. The experiment compares a conventional height grid, geometric interpolation and two learned spatial models on stationary stereo bursts. [Held-out results](RESULTS.md) · [Protocol and metrics](PROTOCOL.md) · [Downstream route study](../corridor_study/README.md)
 
 ## Evidence boundary
 
