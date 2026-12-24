@@ -62,6 +62,8 @@ The timing runs save observations independently of durations. Repeating a timing
 
 ## Test steering, including an independent control
 
+[Arrival counts, paired changes and contact investigation](ARRIVALS.md)
+
 Keep the base [raw stereo survey](../../stereo_height/README.md) and [single-depth survey](../../single_survey/README.md) model directories. These runs use the tuned geometric departure survey and the identified response. Only the correction method and the time of its release vary across arms. The wide and vetoed matches are excluded. Each arm has a distinct directory and can run separately. The original baseline also reruns the earlier controller to check the harness. The [extra geometric control](FOLLOWUP.md) does not change the primary comparison.
 
 ```sh

@@ -1,6 +1,6 @@
 # A missing image changes more than the next estimate
 
-[Protocol](PROTOCOL.md) · [Reproduce](README.md) · [Recorded file reader](../../../tools/rover_lab/gap_review.md) · [Driving design](DRIVING.md) · [Wider search](WIDE.md)
+[Protocol](PROTOCOL.md) · [Reproduce](README.md) · [Recorded file reader](../../../tools/rover_lab/gap_review.md) · [Driving design](DRIVING.md) · [Arrival and contact results](ARRIVALS.md) · [Wider search](WIDE.md)
 
 **The two bounding exposures recovered most of the lost translation in this simulation.** On 1,024 new 900 ms intervals with eight missing exposures, the selected model reduced mean horizontal error by 33.5 mm (paired 95% interval 31.7 to 35.4). It improved 968 individual estimates and worsened 56. It removed 101 errors over 80 mm and introduced none. The single remaining large error was 461 mm. Errors here are between exposure endpoints. A physical stop also depends on the route, earlier drift, control and contact.
 
