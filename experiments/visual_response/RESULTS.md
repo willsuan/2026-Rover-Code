@@ -51,3 +51,5 @@ The selected profile is [stored with the reader](camera-response-1.json). The la
 * Selection `680ae5dda59cddc49b2bef133a4b381ea3926ccc435addb6c691b66285406f19`
 * Test `792c34bafc2137161419dadebb689d3cd792817510e1424986a2d8ad9d71841c`
 * Numerical profile `db17b14218e941e69e16d7f061d8f7111cd969e97fd87f7f965a1fbdf7a4569a`
+
+All 24,576 training histories, the 2,048 development histories and 4,096 evaluation instances were reconstructed from the simulated sensors. Each capture group matched its saved numerical archive exactly on a second run.
