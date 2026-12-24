@@ -127,3 +127,15 @@ def test_manifest_binds_split_context_and_numeric_weights(tmp_path):
     doc.write_bytes(canonical(info) + b"\n")
     with pytest.raises(ValueError, match="incompatible"):
         load()
+
+
+def test_logistic_solution_unchanged_by_repeated_observations():
+    # More than 10,000 observations exposed a sum/mean mismatch in the
+    # Armijo condition even though the Newton direction was unchanged.
+    rng = np.random.default_rng(46)
+    x = rng.normal(size=(192, 16))
+    y = x[:, 3] + rng.normal(size=len(x)) > 1.4
+    first = classical.coefficients(x, y, 1e-4)
+    repeated = classical.coefficients(x.repeat(64, 0), y.repeat(64), 1e-4)
+    for key in first:
+        np.testing.assert_allclose(first[key], repeated[key], rtol=1e-8, atol=1e-9)

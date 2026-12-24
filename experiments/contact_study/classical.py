@@ -43,12 +43,12 @@ def coefficients(summary, labels, lam):
         delta = np.linalg.solve(hessian, grad)
         step = 1.0
         current = penalty(x, labels, beta, lam)
-        # Backtracking maintains descent when positive observations are rare.
+        # The equations above use the sum of losses. The line-search
+        # objective is the mean, so the slope needs the same normalization.
+        decrease = float(grad @ delta) / len(x)
         while step >= 2.0**-24:
             candidate = beta - step * delta
-            if penalty(x, labels, candidate, lam) <= current - 1e-4 * step * (
-                grad @ delta
-            ):
+            if penalty(x, labels, candidate, lam) <= current - 1e-4 * step * decrease:
                 beta = candidate
                 break
             step *= 0.5
