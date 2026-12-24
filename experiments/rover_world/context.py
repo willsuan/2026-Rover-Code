@@ -50,10 +50,11 @@ class Context:
         u = q.commands / wheel_scale
         initial = np.broadcast_to(q.initial[:, None, :] / wheel_scale, u.shape)
         # Wheel rollouts depend on the initial measured pair and the plan only.
-        wheel = self.bounded.actuator.predict(q) / wheel_scale
+        response = self.bounded.actuator.predict(q)
+        wheel = response / wheel_scale
         velocity = np.array([self.speed, self.speed, self.turn])
         prior = self.nominal.twist(q) / velocity
-        alternative = self.bounded.twist(q) / velocity
+        alternative = self.bounded.project(response) / velocity
         domain = np.zeros((*u.shape[:2], len(SOURCES)))
         domain[..., tuple(SOURCES).index(self.name)] = 1.0
         time = np.broadcast_to(

@@ -120,8 +120,14 @@ class Reference:
             if self.actuator
             else response(q, self.delay, self.tau)
         )
+        return self.project(w)
+
+    def project(self, wheels):
+        """Convert an already computed response into signed body velocities."""
         return np.einsum(
-            "nti,ij->ntj", features(w, self.scale, self.nonlinear), self.coefficients
+            "nti,ij->ntj",
+            features(wheels, self.scale, self.nonlinear),
+            self.coefficients,
         )
 
     def predict(self, q):
