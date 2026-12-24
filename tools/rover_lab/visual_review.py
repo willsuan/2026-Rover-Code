@@ -344,8 +344,8 @@ def score(root, report, ref):
     return compare(actual, report, ref, "visual-score-1")
 
 
-def compare(actual, report, ref, score_format):
-    """Called with an independently regenerated report, never a saved estimate alone."""
+def reference_for(actual, ref):
+    """Validate the full survey against the recording even across failed estimates."""
     doc = parse(ref)
     if (
         type(doc) is not dict
@@ -373,7 +373,12 @@ def compare(actual, report, ref, score_format):
         if np.max(abs(q)) > 100:
             raise ValueError("reference range")
         reference.append(q)
-    truth = np.stack(reference)
+    return np.stack(reference)
+
+
+def compare(actual, report, ref, score_format):
+    """Called with an independently regenerated report, never a saved estimate alone."""
+    truth = reference_for(actual, ref)
     results = {}
     for k in actual["blocks"][0]["observer"]:
         p = [x["observer"][k]["pose"] for x in actual["blocks"]]
