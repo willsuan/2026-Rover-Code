@@ -28,3 +28,5 @@ python -m view_synthesis.dataset "$DATA" "$R/conditions" "$R/points" fit dev --v
 ```
 
 See the [learning, export and evaluation protocol](PROTOCOL.md) for the remaining commands. Run `python -m pytest -q experiments/view_synthesis` in the training environment to exercise all comparisons.
+
+The [transfer results](RESULTS.md) compare both image formation and [odometry](ALIGNMENT.md). To reduce sensitivity to occlusion, the renderer distributes source samples onto a target grid and applies a hard near-layer test. For related background see Niklaus and Liu, [Softmax Splatting for Video Frame Interpolation](https://arxiv.org/abs/2003.05534). Here the renderer uses one stereo exposure and an explicit pose, with no second temporal image for hole filling.
