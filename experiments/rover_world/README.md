@@ -62,3 +62,9 @@ The evaluation rejects a pretraining manifest that includes the destination. Loc
 * `local_physics` refits the polynomial response model with left/right reflection. `local_kernel` adds a Matérn endpoint regression to the two local priors. This challenger sees the full plan to predict its endpoint only.
 * `frozen` updates the local calibration and retains the transferred recurrent weights. `scratch` initializes randomly. `output` learns the two-layer decoder, and `full` updates all pretrained parameters. Each uses both mirrored and original queries and the same prefix. Development selected 20 full-batch updates for 8 groups and 60 otherwise. The scratch learning rate is higher.
 * Conditions differ in terrain, commands and sometimes response limits. A paired surface change does not isolate a physical effect of soil. Do not use an unrelated vehicle's channel as a CU calibration.
+
+## Smaller inference model
+
+`--teachers RUN_A RUN_B ... --imitate 0.6` learns from the blend of the original fit trajectory and a committee forecast on that same action plan. `--novel 0.6` adds one interpolated command plan per original training row. It combines two nearby starts and plans from the *same* recording and weights each forecast lower when the committee disagrees. There is no measured wheel stream for an invented plan. Its encoder loss is explicitly masked. Only real frames are used for selection, calibration and evaluation.
+
+Do not compare the training objectives across recipes with different teacher weights. The [development score](PROTOCOL.md) always uses the published endpoint and is computed with no teacher. The smaller network uses just its own weights and the shared response calibration at inference. Its manifest identifies the teacher runs.

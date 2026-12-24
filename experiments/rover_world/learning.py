@@ -21,6 +21,7 @@ class Batch(NamedTuple):
     path_label: torch.Tensor
     wheel_label: torch.Tensor
     weights: torch.Tensor
+    observed_wheels: torch.Tensor
 
     def take(self, idx):
         return Batch(*(v[idx] for v in self))
@@ -47,6 +48,7 @@ def examples(models, data, *, mirror, device):
                     reference,
                     wheel / model.nominal.scale,
                     np.full(len(d.row), weight),
+                    np.ones(len(d.row)),
                 )
             )
     return Batch(
@@ -99,4 +101,6 @@ def objective(model, batch, *, path_weight, wheel_weight):
     state = pos + yaw
     per_row = state[:, -1] + path_weight * state[:, 3 : STEPS - 1 : 4].mean(1)
     aux = ((wheel - batch.wheel_label).square() + 0.0004).sqrt().mean((1, 2))
-    return ((per_row + wheel_weight * aux) * batch.weights).mean()
+    return (
+        (per_row + wheel_weight * aux * batch.observed_wheels) * batch.weights
+    ).mean()
