@@ -76,3 +76,5 @@ python -m terrain_forecast.train run/preview run/wheels/blind --blind
 ```
 
 Use PyTorch 2.8.0 for training. Exported weights are numerical arrays. The [CPU implementation](predict.py) requires the identity of the exact motion model that produced the projections. Forecasts without any track support fall back to the prior path and expose an empty support mask. Tilt is an auxiliary network output. The observer must inspect support and the original evidence separately.
+
+For the fixed settings, matched evaluation and plan selection, see the [comparison protocol](PROTOCOL.md). The short example above uses the training defaults. The evaluation protocol fixes the architecture and horizon separately.
