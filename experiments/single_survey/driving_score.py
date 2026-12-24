@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 import argparse
+from dataclasses import dataclass
+from typing import Callable
 from pathlib import Path
 
 import cv2
@@ -16,11 +18,26 @@ from visual_motion import scene
 from . import drive as D
 
 
-def replay(survey, arm, settings, row, x):
-    if row["first"] != digest(x["disparity"].tobytes()):
+@dataclass(frozen=True)
+class Comparison:
+    """One camera input and a fixed set of paired contour methods."""
+
+    arms: tuple[str, ...] = D.ARMS
+    pairs: tuple[tuple[str, str], ...] = (
+        ("learned", "tuned"),
+        ("learned", "single"),
+        ("tuned", "single"),
+    )
+    store: Callable = D.store
+    observation: str = "disparity"
+    check_input: Callable | None = None
+
+
+def replay(survey, arm, settings, row, x, observation="disparity"):
+    if row["first"] != digest(x[observation].tobytes()):
         raise ValueError("different departure image")
     plan, data = survey.plan(
-        arm, Route(**row["reference"]), x["origin"], x["disparity"], settings
+        arm, Route(**row["reference"]), x["origin"], x[observation], settings
     )
     summary = row["arms"][D.METHOD]["summary"]
     expected = dict(
@@ -41,14 +58,14 @@ def replay(survey, arm, settings, row, x):
         or (plan.held and summary["hold_reason"] != plan.reason)
         or (not plan.held and not np.array_equal(x["feedback"][0], x["origin"]))
     ):
-        raise ValueError("recorded departure does not follow from disparity")
+        raise ValueError("recorded departure does not follow from observation")
     n, p = audit.inspect(D.METHOD, row, x, None, settings.taper)
     if n != p:
         raise ValueError("missing response forecast")
     return n
 
 
-def check_pair(origins, outputs, x, row):
+def check_pair(origins, outputs, x, row, observation="disparity"):
     i = row["index"]
     origin = scene.identify(
         [
@@ -58,6 +75,7 @@ def check_pair(origins, outputs, x, row):
             x["gyro"][0],
             x["disparity"],
             x["support"],
+            x[observation],
         ]
     )
     if origins.setdefault(i, origin) != origin:
@@ -66,7 +84,9 @@ def check_pair(origins, outputs, x, row):
     result = (
         row["arms"][D.METHOD]["fingerprint"],
         row["views"],
-        scene.identify([x[key] for key in sorted(x) if key not in D.EXTRA]),
+        scene.identify(
+            [x[key] for key in sorted(x) if key not in D.EXTRA and key != observation]
+        ),
     )
     if outputs.setdefault(k, result) != result:
         raise ValueError("same reference produced a different drive")
@@ -93,11 +113,11 @@ def transitions(x, y):
     return dict(events=effects, **paired(values(x), values(y)))
 
 
-def analyze(root, part, survey, native, progress=None):
+def analyze(root, part, survey, native, progress=None, *, comparison=Comparison()):
     origins, outputs, groups, sources, replayed, stats = {}, {}, {}, {}, {}, {}
     overlap = []
-    for arm in D.ARMS:
-        repo = D.store(root, part, arm, survey, native)
+    for arm in comparison.arms:
+        repo = comparison.store(root, part, arm, survey, native)
         sources[arm] = repo.inventory()[1]
         settings = choice.Settings(**repo.recipe["settings"])
         rows = []
@@ -105,17 +125,19 @@ def analyze(root, part, survey, native, progress=None):
         times = 0
         for row, raw in repo.read():
             x = {k: v[0] for k, v in raw.items()}
-            times += replay(survey, arm, settings, row, x)
+            times += replay(survey, arm, settings, row, x, comparison.observation)
             v, _, _ = tracking.arrival(repo.recipe, D.METHOD, row, x, settings)
             c, _ = D.sim.course(repo.recipe["seed"], part, row["index"])
             if not np.array_equal(x["origin"], x["poses"][0] + c.poses[0]):
                 raise ValueError("reported origin differs from the measured pose")
-            if arm == D.ARMS[0]:
+            if arm == comparison.arms[0]:
+                if comparison.check_input:
+                    comparison.check_input(repo.recipe, row, x)
                 margin = panel.terminal_margin(c)
                 overlap.append(margin is not None and margin <= 0)
             v["cells"] = int(x["raised"].sum())
             rows.append(v)
-            paths.append(check_pair(origins, outputs, x, row))
+            paths.append(check_pair(origins, outputs, x, row, comparison.observation))
         data = {k: np.asarray([v[k] for v in rows]) for k in rows[0]}
         stats[arm] = dict(
             **score.summarize(data, np.asarray(overlap)),
@@ -138,8 +160,7 @@ def analyze(root, part, survey, native, progress=None):
                 )
             )
     diffs = {
-        a + "_vs_" + b: transitions(groups[a], groups[b])
-        for a, b in (("learned", "tuned"), ("learned", "single"), ("tuned", "single"))
+        a + "_vs_" + b: transitions(groups[a], groups[b]) for a, b in comparison.pairs
     }
     common = np.logical_and.reduce([g["strike"] for g in groups.values()])
     return dict(
