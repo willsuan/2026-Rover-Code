@@ -1,7 +1,7 @@
 """Exposure-to-exposure horizontal motion with a gyro and a ground-plane prior.
 
-Only the fixed, nominal camera model is used. Both eyes are rectified before
-this function. There is no inference about motion inside the blind interval.
+Use the fixed nominal transform unless testing a temporary plane projection.
+Both eyes are rectified before this function. There is no inference about motion inside the blind interval.
 """
 
 from __future__ import annotations
@@ -48,13 +48,13 @@ class Exposure:
                 or not np.isfinite(x).all()
             ):
                 raise ValueError("invalid motion estimate")
-        right = self.rotations
+        rotations = self.rotations
         if (
             np.linalg.norm(self.prior) > 2.6
-            or np.any(right[:, 2, 2] < 0.55)
-            or np.any(np.linalg.det(right) < 0.999999)
+            or np.any(rotations[:, 2, 2] < 0.55)
+            or np.any(np.linalg.det(rotations) < 0.999999)
             or not np.allclose(
-                right.transpose(0, 2, 1) @ right, np.eye(3), rtol=0, atol=1e-6
+                rotations.transpose(0, 2, 1) @ rotations, np.eye(3), rtol=0, atol=1e-6
             )
         ):
             raise ValueError("rotation or translation outside range")
