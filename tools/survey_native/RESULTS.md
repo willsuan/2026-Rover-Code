@@ -6,7 +6,7 @@
 
 ## One image to two masks
 
-Each entry is median / 95th percentile milliseconds for 256 consecutive ordinary test cases. The repeat uses the same cases and a separate clock measurement. The first two columns use NumPy to evaluate the networks. The graph column uses OpenCV 4.11 on CPU with one thread and the C++ feature extractor. Each timing includes both support and obstacle masks, even for rejected images.
+Each entry is median / 95th percentile milliseconds for 256 consecutive ordinary test cases. The repeat uses the same cases and a separate clock measurement. The first two columns use NumPy to evaluate the networks. The graph column uses OpenCV 4.11 on CPU and the C++ feature extractor. The timing code requested one thread. On this build, Apple's GCD backend reported ten. This does not measure how many actually ran. See the [serial repeat](../../experiments/study_io/CAMERA.md). Each timing includes both support and obstacle masks, even for rejected images.
 
 | Method | Python | C++ projection | C++ and graph | Graph repeat |
 |---|---:|---:|---:|---:|

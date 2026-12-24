@@ -27,7 +27,7 @@ Without encoders on combined drives the paired variant cost 1.16 mm on average (
 
 ## Wall-clock observations
 
-Measured on one shared Apple silicon host with OpenCV using one thread. These are elapsed times under concurrent simulation load. No physical camera, transfer, middleware, operating temperature or onboard CPU budget was measured. The rotated comparison used the same 2,946 complete updates out of 3,300 opportunities, including six drives per independent condition.
+Measured on one shared Apple silicon host with one thread requested from OpenCV. The same build reported ten with this setting in a subsequent check. See the [serial repeat](../study_io/CAMERA.md). These are elapsed times under concurrent simulation load. No physical camera, transfer, middleware, operating temperature or onboard CPU budget was measured. The rotated comparison used the same 2,946 complete updates out of 3,300 opportunities, including six drives per independent condition.
 
 | Method | Median ms | p95 ms | p99 ms | Peak ms | ≥20 ms | ≥100 ms |
 |---|---:|---:|---:|---:|---:|---:|

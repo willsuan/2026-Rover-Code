@@ -1,6 +1,6 @@
 # Stereo improved the terrain map. Arrivals stayed close to the geometric baseline.
 
-[Design](PROTOCOL.md) · [Timing method](PERFORMANCE.md) · [Run locally](README.md) · [Lighting follow-up](light/PROTOCOL.md) · [Suspension replay](../single_survey/IMPACT.md)
+[Design](PROTOCOL.md) · [Timing method](PERFORMANCE.md) · [Run locally](README.md) · [Lighting follow-up](light/README.md) · [Suspension replay](../single_survey/IMPACT.md)
 
 **Keep the tuned geometric method as the driving reference.** The development-selected network improved ordinary terrain overlap by 5.69 percentage points over a network seeing only matched depth. It gained eight contact-free arrivals and lost ten relative to tuned geometry on the 256 combined roads. The difference was inconclusive. All cameras, mechanisms and roads here are simulated.
 
@@ -52,7 +52,7 @@ On combined road 186, agreement reported 51 mm of planner clearance. The parked 
 
 ## CPU cost and replay
 
-Median / 95th percentile in milliseconds, two interleaved passes on a shared Apple M4 CPU with one numerical thread. Each includes 256 pairs after warmup. The faster implementation uses C++ projection, optional OpenCV execution of a fixed graph and the original calculation close to score cutoffs. Times cover decoded arrays through the mask and reason. The matcher is already included in each complete row.
+Median / 95th percentile in milliseconds, two interleaved passes on a shared Apple M4 CPU. BLAS and OpenMP were limited to one thread. OpenCV was asked for one, while a separate query on the same build reported ten. See the [serial repeat](../study_io/CAMERA.md). Each includes 256 pairs after warmup. The faster implementation uses C++ projection, optional OpenCV execution of a fixed graph and the original calculation close to score cutoffs. Times cover decoded arrays through the mask and reason. The matcher is already included in each complete row.
 
 | Method | Reference, pass 1 | Checked, pass 1 | Reference, pass 2 | Checked, pass 2 |
 |---|---:|---:|---:|---:|
@@ -63,4 +63,4 @@ Median / 95th percentile in milliseconds, two interleaved passes on a shared App
 
 The paired median speedup for agreement was 2.28× in both passes. Across 4,032 ordinary and stress pairs, plus their repeated computation, all checked and raw masks, reasons and measured supports agreed with the saved reference. The maximum absolute agreement score difference was about 0.000005. The guard rechecked 17 agreement frames and 37 depth frames per pass. These host times do not establish performance on the rover.
 
-The drive audit checked 108,631 motion decisions across 3,456 simulated trials, including forecast and plan checks. The image score SHA-256 is `e463ffb4f158e29417e45173ee4b887d74138a3c2b8591c40cfa384a592f22a9`. Mask parity is `1edc49c796a95d6fb010bb48e5ec135a2e8c0264ae3a264677ff2f9c834b2857`. The driving score is `9ff74ff56eefdda2b347ef0f9aaeddc7a5d510e6443164f3b6c227dd8b40bdc6`.
+The drive audit checked 108,631 motion decisions across 3,456 simulated trials, including forecast and plan checks. The input pairs and measurements, all three fits, selection, both score calculations, every drive, impact reconstruction and whole-link distance calculations repeated on the same build. The image score SHA-256 is `e463ffb4f158e29417e45173ee4b887d74138a3c2b8591c40cfa384a592f22a9`. Mask parity is `1edc49c796a95d6fb010bb48e5ec135a2e8c0264ae3a264677ff2f9c834b2857`. The driving score is `9ff74ff56eefdda2b347ef0f9aaeddc7a5d510e6443164f3b6c227dd8b40bdc6`.
