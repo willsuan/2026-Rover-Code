@@ -52,3 +52,13 @@ The observer receives no ground mask or camera pose from the scene. [The project
 [Track sampling](tracks.py) uses approximate horizontal tire positions from the nominal suspension. The motion predictor estimates the midpoint of each interval under the planned controls. Sample a 5 × 3 stencil around each of the six projected tire centres using the height field at the **start** of the forecast. A bilinear blend weights only observed neighbours and preserves a separate indicator for weak or absent support. The actual future wheel positions are withheld.
 
 The grid is a local observation for predictive modelling. It cannot see through the chassis, provide rear coverage or certify terrain as traversable. Zero height with zero weight means unknown.
+
+## Compare against a recalibrated motion model
+
+Use the trained, held-fixed [local response model](../rover_dynamics/PROTOCOL.md) as a common starting point. [Camera projection](dataset.py) feeds only recent actions, wheel and yaw observations, intended requests and initial disparity into feature generation. The result keeps all three branches and all candidate plans together. Cache construction pairs these features with independent labels afterwards.
+
+```sh
+python -m terrain_forecast.dataset run/terrain run/mobility/adaptive run/preview fit dev test high degraded ranking combined
+```
+
+The [linear baselines](linear.py) both fit corrections to the predicted body twist. One has only time, action and motion features. The other includes weighted height samples at the wheels and their recent history. Neither sees the future reference when predicting. Zero stereo support leaves the vision-assisted forecast at the motion-only estimate until a wheel track enters view. This fallback is a mathematical prediction, never a declaration of free space.
