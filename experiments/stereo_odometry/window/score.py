@@ -72,7 +72,7 @@ def run(root, number, folder, result, out, verify=False):
     route = source.resolve(number)
     pairs, key = capture.load(root, number, folder)
     raw = result.read_bytes()
-    data = replay.open_result(number, pairs, key, raw)
+    data = replay.open_result(folder, number, pairs, key, raw)
     records = rows(pairs, data["rows"])
     motions = audit.digest(records)
     supported = [r for r in data["rows"] if not r["reason"]]
@@ -93,6 +93,7 @@ def run(root, number, folder, result, out, verify=False):
         counts=counts,
         medians=details,
         width=data["width"],
+        measurement=data["measurement"],
         ratio=data["ratio"],
         iterations=data["iterations"],
         **compare(root, route, records),

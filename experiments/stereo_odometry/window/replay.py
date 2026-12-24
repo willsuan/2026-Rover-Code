@@ -12,7 +12,7 @@ import numpy as np
 from study_io import opencv
 from rover_replay.records import digest, parse
 from .. import devon
-from . import bundle, landmarks, tracker, capture, source
+from . import bundle, landmarks, tracker, capture, source, measure
 
 
 def code():
@@ -39,6 +39,13 @@ def predict(pairs, width, ratio, iterations, progress=None, solver=bundle.solve)
     return rows, elapsed
 
 
+def choose(folder, number, key, pairs, measurement):
+    if measurement == "original":
+        return bundle.solve, None
+    adjustment, signature = measure.load(folder, number, key, pairs)
+    return adjustment.solver(measurement), signature
+
+
 def run(
     root,
     number,
@@ -49,6 +56,7 @@ def run(
     ratio=1.0,
     iterations=6,
     *,
+    measurement="original",
     verify=False,
     progress=None,
 ):
@@ -57,13 +65,16 @@ def run(
     pairs, key = capture.load(root, number, folder, recheck=True)
     if not 1 <= width <= 6 or not 1 <= iterations <= 8 or not 0.1 <= ratio <= 10:
         raise ValueError("invalid configuration")
-    rows, times = predict(pairs, width, ratio, iterations, progress)
+    solver, patches = choose(folder, number, key, pairs, measurement)
+    rows, times = predict(pairs, width, ratio, iterations, progress, solver)
     result = dict(
         format="stereo-window-replay-1",
         scope="recorded",
         number=number,
         code=code(),
         capture=key,
+        measurement=measurement,
+        patches=patches,
         width=width,
         ratio=float(ratio),
         iterations=iterations,
@@ -87,7 +98,7 @@ def run(
     return signal
 
 
-def open_result(number, pairs, key, raw):
+def open_result(folder, number, pairs, key, raw):
     doc = parse(raw)
     if (
         doc["format"] != "stereo-window-replay-1"
@@ -98,6 +109,9 @@ def open_result(number, pairs, key, raw):
         or len(doc["rows"]) != len(pairs)
     ):
         raise ValueError("unmatched trajectory")
+    _, patches = choose(folder, number, key, pairs, doc["measurement"])
+    if doc["patches"] != patches:
+        raise ValueError("changed disparity measurements")
     for pair, row in zip(pairs, doc["rows"], strict=True):
         if row["index"] != pair.index:
             raise ValueError("window indexing")
@@ -121,6 +135,9 @@ def main():
     p.add_argument("width", type=int)
     p.add_argument("--ratio", type=float, default=1.0)
     p.add_argument("--iterations", type=int, default=6)
+    p.add_argument(
+        "--measurement", choices=("original", *measure.METHODS), default="original"
+    )
     p.add_argument("--verify", action="store_true")
     print(run(**vars(p.parse_args()), progress=lambda n: print(n, flush=True)))
 

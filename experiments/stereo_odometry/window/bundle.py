@@ -106,9 +106,12 @@ def update(poses, delta):
 
 
 def solve(cam, pairs, *, ratio=1.0, iterations=6):
+    return fit(cam, pairs, L.build(cam, pairs), ratio, iterations)
+
+
+def fit(cam, pairs, obs, ratio, iterations):
     if not 1 <= iterations <= 8 or not 0.1 <= ratio <= 10:
         raise ValueError("invalid solver configuration")
-    obs = L.build(cam, pairs)
     y = obs.poses.copy()
     p = obs.points.copy()
     for i, width in enumerate(
