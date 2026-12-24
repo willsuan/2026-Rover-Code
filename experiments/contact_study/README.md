@@ -78,3 +78,14 @@ python -m contact_study.evaluate "$R/contacts" "$R/contact-cache" "$R/contact-mo
 Append `--verify` to each to reproduce its output. Calibration checks model identities, development selection and split context. Evaluation recomputes calibration and checks that the two changed physical conditions share past and proposed requests with the corresponding test scenes. All three camera interventions must retain the original event bins, endpoint labels and blind hazard predictions. A missing frame must eliminate support everywhere.
 
 The per-partition archive retains estimated scores, support, event bins, predicted and actual endpoints, admitted plan masks and selected indices. A selected index of **−1** always means hold. The scorer masks it before indexing. `results.json` includes precision at each distinct score threshold summarized as average precision, tie-aware AUROC, Brier loss, mean negative log probability clipped at 10⁻¹² and empirical calibration in ten equal-width bins. The link score is an ordering statistic only. Paired intervals use 4,000 scene resamples of the evaluation partition with training and cutoffs fixed. The other goals use the same contact outcomes, so the comparison averages them within each scene before resampling. Empty denominators and empty distributions are recorded as null.
+
+## Recheck tracking contacts
+
+[Closed-loop trials](../trajectory_study/README.md) can stop in the middle of a 100 ms interval. Use their exact 20 ms requests, including any zero introduced by the independent hold. The [instrumented rig](instrumented.py) retains the same initial settle, warm-start history and one explicit endpoint solve. During each subsequent integration interval, inspect all ten already-computed solver contacts as well. Keep the commands unchanged. This measures whether a hit was missed. It cannot measure what would have happened after an earlier reaction.
+
+```sh
+python -m contact_study.trajectory_audit "$R/courses" "$R/impacts" combined test lag higher poor_view
+python -m contact_study.trajectory_audit "$R/courses" "$R/impacts" combined test lag higher poor_view --verify
+```
+
+Every saved pose and request-derived metric must agree with its original run. The replay also checks the exact first latch reason and tick, sampled body contact, peak tilt, wheel unloading, terminal velocity and success criteria. Each compressed block stores the peak forces and component indices by controller, 20 ms tick and solver substep. Sidecar records include the SHA-256 of the full generalized coordinates. `no_contact_success` additionally removes any original successes with a fine contact.
