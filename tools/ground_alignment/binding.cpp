@@ -1,4 +1,5 @@
 #include "registration.hpp"
+#include "tiles.hpp"
 
 #include <pybind11/numpy.h>
 #include <pybind11/pybind11.h>
@@ -73,9 +74,45 @@ py::tuple terms(py::handle xyz, py::handle grey, py::handle field,
   std::memcpy(g.mutable_data(), out.jacobian.data(), out.used * 4 * sizeof(double));
   return py::make_tuple(e, g);
 }
+tiles::Projection projection(py::handle state) {
+  const auto a = array<double>(state, {6});
+  tiles::Parameters q{};
+  std::copy_n(a.data(), q.size(), q.begin());
+  return tiles::Projection(q);
+}
+
+py::tuple plane_maps(py::handle state) {
+  const auto p = projection(state);
+  py::array_t<float> left({tiles::samples, 1, 2}), right({tiles::samples, 1, 2});
+  p.maps(left.mutable_data(), right.mutable_data(), left.size());
+  return py::make_tuple(left, right);
+}
+
+py::tuple plane_step(py::handle state, py::handle left, py::handle right,
+                     double scale, bool tiled, bool last) {
+  const auto p = projection(state);
+  const auto a = array<float>(left, {tiles::samples, 1, channels});
+  const auto b = array<float>(right, {tiles::samples, 1, channels});
+  const auto fit = tiles::accumulate(p, a.data(), b.data(), a.size(), scale, tiled, last);
+  py::array_t<double> gram({6, 6}), rhs(6), texture({2, 2});
+  for (int r = 0; r < 6; ++r) {
+    rhs.mutable_data()[r] = fit.normal.rhs[r];
+    for (int c = 0; c < 6; ++c) {
+      gram.mutable_data()[6 * r + c] = fit.normal.gram[std::max(r,c)][std::min(r,c)];
+    }
+  }
+  auto t = texture.mutable_data();
+  t[0] = fit.texture_xx / tiles::samples;
+  t[1] = t[2] = fit.texture_xy / tiles::samples;
+  t[3] = fit.texture_yy / tiles::samples;
+  return py::make_tuple(gram, rhs, texture, fit.deviation, fit.median_abs,
+                        fit.normal.sum / tiles::samples);
+}
 }  // namespace
 
 PYBIND11_MODULE(_ground_alignment, m) {
   m.def("search", &search);
   m.def("terms", &terms);
+  m.def("plane_maps", &plane_maps);
+  m.def("plane_step", &plane_step);
 }

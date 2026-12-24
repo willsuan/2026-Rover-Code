@@ -1,4 +1,5 @@
 #include "registration.hpp"
+#include "tiles.hpp"
 
 #include <iostream>
 #include <limits>
@@ -17,9 +18,43 @@ void rejects(Action action) {
   }
   throw std::runtime_error("accepted bad sample");
 }
+void stereo_plane() {
+  using tiles::Projection;
+  const Projection p({0, 0, 2, .5, 1, 0});
+  static std::array<float, tiles::samples * 2> x{}, y{};
+  p.maps(x.data(), y.data(), x.size());
+  near(x[0], 19.);
+  near(y[0], 17.);
+  near(x[1], 21.75);
+  near(y[1], 22.25);
+  near(x[x.size() - 2], 174.);
+  near(y[y.size() - 1], 77.25);
+  rejects([&] { p.maps(x.data(), y.data(), x.size() - 1); });
+  rejects([&] { Projection({0, 0, 40, 0, 1, 0}).maps(x.data(), y.data(), x.size()); });
+  rejects([&] { Projection({0, 0, 0, 0, 8, 0}); });
+  rejects([&] { Projection({60, 0, 0, 0, 1, 0}); });
+  static std::array<float, tiles::samples * channels> a{}, b{};
+  for (int j = 0; j < tiles::samples; ++j) {
+    a[3*j] = 3;
+    a[3*j+1] = b[3*j+1] = 2;
+    a[3*j+2] = b[3*j+2] = 1;
+  }
+  auto t = tiles::accumulate(p, a.data(), b.data(), a.size(), 3., true, true);
+  near(t.normal.sum, tiles::samples * .5);
+  near(t.normal.rhs[2], tiles::samples * 3.);
+  near(t.normal.gram[2][2], tiles::samples * 2.);
+  near(t.median_abs, 3.);
+  near(t.deviation, 0.);
+  near(t.texture_xx, tiles::samples * 4.);
+  rejects([&] { tiles::accumulate(p, nullptr, b.data(), a.size(), 3., true, true); });
+  rejects([&] { tiles::accumulate(p, a.data(), b.data(), a.size(), 0., true, true); });
+  a.back() = std::numeric_limits<float>::infinity();
+  rejects([&] { tiles::accumulate(p, a.data(), b.data(), a.size(), 3., true, true); });
+}
 }  // namespace
 
 int main() {
+  stereo_plane();
   static std::array<float, elements> values{};
   for (int y = 0; y < height; ++y) {
     for (int x = 0; x < width; ++x) {
