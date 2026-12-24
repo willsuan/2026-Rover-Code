@@ -8,6 +8,7 @@ These paths use prepared images and recorded data. Keep hardware disconnected. U
 | Wheel feedback, clock and drift | [Rate review](rates.md) | Compare startup direction, estimated motion and independent poses |
 | Camera mount across two checks | [Setup review](camera_setup.md) | Distributed texture, horizontal plane and an independent survey |
 | Motion and forecast failures | [Low progress](low_progress.md) | Compare past tracking, future motion and camera loss in a single offline pass |
+| Lower camera rate | [Keyframe review](keyframe_review.md) | Compare 5 and 10 Hz, including missing frames and the return of a usable match |
 | Camera-only odometry | [Rolling stereo](window_review.md) | Compare pair and five-frame geometry on another rectified rig, with explicit breaks |
 | Camera recovery | [Return after loss](gap_review.md) | Check both bounding images, the delayed position offset and drift on return |
 | Camera motion and slip | [Stereo](visual.md) and [floor alignment](floor_motion.md) | Displacement, explicit losses, predictive uncertainty and separate reference scores |
