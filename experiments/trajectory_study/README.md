@@ -1,0 +1,23 @@
+# Does a better forecast improve closed-loop tracking?
+
+The [motion](../rover_dynamics/README.md) and [stereo](../terrain_forecast/README.md) comparisons hold future actions fixed. A controller changes its own future data. This experiment checks whether a forecast helps when only the first 200 ms of each plan are applied, the simulated rover moves, and a new observation changes the next plan.
+
+## Information boundary
+
+[The course generator](course.py) gives the [simulation harness](simulate.py) the physical plant, noise draws and evaluator. The harness uses the same 16-degree-of-freedom articulated contact fixture as the mobility experiment. No radio, device, middleware or real actuator is involved.
+
+[Controller inputs](route.py) are the last 20 paired requests, six encoder rates and a yaw rate at 100 ms spacing, local path targets based on a noisy current pose measurement, and optionally one disparity frame. No obstacle parameters, contact labels, future sensors, world geometry or evaluation scores enter the optimization. An external pose measurement is deliberately assumed. This isolates the local tracking problem and does not test localization, delay in the pose pipeline or a full navigation stack.
+
+Each simulated course starts with a 1.2 s settle followed by two seconds at zero demand for actual sensor history. The simulator takes 2 ms steps. Measurements are read at the end of each fifth 20 ms tick. Every proposal holds each side speed for 100 ms. Each 200 ms decision evaluates two seconds of actions and applies only the first pair of 100 ms samples. Never substitute the prediction for the next measured pose. Terrain updates come from the newly simulated camera location.
+
+The reference travels 2.70–3.15 m in 7.2 s with a smooth speed profile. It may change lanes by up to 0.43 m and bend up to 0.165 m away from that lane change. The last second at zero demand is retained. The [planner](planner.py) uses the complete reference in the local frame. Following a known reference is different from identifying a destination, proving an obstacle is passable or finding a global route.
+
+## Comparators
+
+* The feedback arm uses reference velocity and yaw rate with command lead plus measured longitudinal, lateral and heading error. Turn compensation uses an effective track parameter to accommodate skid.
+* The search arms share the same starting plan, limits and measured history. They differ by prediction model. Kinematics assume no slip. The identified filter fits recent readings. Adaptive adds learned response identification and a nonlinear correction. The camera variants add the linear or neural wheel-track correction.
+* The cross-entropy method samples smooth corrections to common and differential speed at five knots. It includes the feedback plan and the previous shifted plan. Refit from the lowest-cost proposals before sampling again. Evaluate the actual limited plan for tracking, terminal and control-change costs.
+
+All speed limits, weights and stopping thresholds here are research settings. Patches are traversable test fixtures by design, with no assumption that an encountered obstacle is safe. Missing stereo keeps the motion prior. The simulated harness independently latches zero demand after a sampled non-tire contact above 1 N or tilt above 0.35 rad. It records the failure and keeps scoring every subsequent tick. This post-contact rule would be inadequate on physical hardware.
+
+**Interpretation.** Position and heading are measured at all 410 post-command samples including the settling interval. A synthetic success requires no latched stop, final position within 8 cm and yaw within 0.08 rad. Each of the last ten samples must have planar speed at most 0.025 m/s and absolute turn rate at most 0.04 rad/s. These engineering thresholds are chosen for this study. They are independent of competition acceptance and hardware safety review.
