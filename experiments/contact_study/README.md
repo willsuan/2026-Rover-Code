@@ -67,3 +67,14 @@ python -m contact_study.train "$R/contact-cache" "$R/contact-models" $models --v
 ```
 
 The default is 36 epochs of AdamW with an initial step of 0.003 and cosine decay, batch size 64 scenes, one CPU thread and a fixed seed per model. The last two models repeat the paired setup with different seeds. `--device cuda` is an alternative for an allocated GPU. Use a separate output directory and validate tolerance there. The reference byte check is for the same deterministic CPU setup. Export only numeric arrays, a manifest with the source and split hashes, and the selection curve. Verify each exported model on all development intervals with an independent NumPy implementation.
+
+## Calibrate and evaluate
+
+```sh
+python -m contact_study.calibration "$R/contact-cache" "$R/contact-models" "$R/cutoffs.json"
+python -m contact_study.evaluate "$R/contacts" "$R/contact-cache" "$R/contact-models" "$R/cutoffs.json" "$R/contact-results"
+```
+
+Append `--verify` to each to reproduce its output. Calibration checks model identities, development selection and split context. Evaluation recomputes calibration and checks that the two changed physical conditions share past and proposed requests with the corresponding test scenes. All three camera interventions must retain the original event bins, endpoint labels and blind hazard predictions. A missing frame must eliminate support everywhere.
+
+The per-partition archive retains estimated scores, support, event bins, predicted and actual endpoints, admitted plan masks and selected indices. A selected index of **−1** always means hold. The scorer masks it before indexing. `results.json` includes precision at each distinct score threshold summarized as average precision, tie-aware AUROC, Brier loss, mean negative log probability clipped at 10⁻¹² and empirical calibration in ten equal-width bins. The link score is an ordering statistic only. Paired intervals use 4,000 scene resamples of the evaluation partition with training and cutoffs fixed. The other goals use the same contact outcomes, so the comparison averages them within each scene before resampling. Empty denominators and empty distributions are recorded as null.
