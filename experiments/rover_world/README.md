@@ -40,6 +40,8 @@ The [baseline](kinematics.py) first fits body rotation, then uses the resulting 
 
 Training chooses the epoch minimizing development endpoint loss scaled by each recording's training motion. [NumPy replay](predict.py) implements the recurrent equations directly. The tests exercise continuity across full turns, curves, strict prefixes, encoder prediction, export parity and damaged weights. Any deployed system would need measured CU command units, timestamps, feedback, geometry and new vehicle-specific evidence.
 
+For the compact student, see the [C++ build and timing comparison](../../tools/world_native/README.md). It retains a pure NumPy reference for differential testing.
+
 ## How quickly can the model adapt?
 
 [transfer.py](transfer.py) withholds an entire destination recording from pretraining. It transfers the other surface for the same vehicle. To reproduce the study, use the same interpreter, variables and data directory as above.
