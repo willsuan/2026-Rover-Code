@@ -29,3 +29,5 @@ done
 Hold the **recorded action tape** constant in all variants. This is an open-loop sensitivity study. The planner and warning thresholds stay out of this comparison. Repeat the original and vary the zero request one 20 ms control tick at a time, 3.80 through 5.80 s inclusive. Fork the solver data and queues. Verify the unchanged portion against a full-length drive for every cut. Each event records the earliest time, including events already present in the shared prefix. Peak after the cut and endpoint drift are separate measurements.
 
 Use the three integration steps and four [contact regimes](../rover_dynamics/convergence.py). Also vary one property of the baseline at a time in each direction. Perturb the first step height by 5 mm, lateral position by 15 mm or friction by 0.1. Vary payload by 2 kg, torque by 2 N·m, both actuator delays by 20 ms, or both response times by 10%. These values test the mechanism. They have no interpretation as frequencies of real conditions. No USB, CAN, ROS publications or device requests are involved.
+
+[Measured sensitivity and limits of this example](RESULTS.md)
