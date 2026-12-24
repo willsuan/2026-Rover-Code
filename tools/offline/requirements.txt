@@ -1,0 +1,7 @@
+# CPython 3.11. Set up an isolated environment apart from the ROS workspace.
+-r smoke.txt
+pybind11==2.13.6
+mujoco==3.3.7
+onnx==1.17.0
+protobuf==5.29.5
+torch==2.8.0

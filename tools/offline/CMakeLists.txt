@@ -1,0 +1,13 @@
+# Disconnected host tests only. This tree has no ROS or device drivers.
+cmake_minimum_required(VERSION 3.21)
+project(rover_offline LANGUAGES CXX)
+include(CTest)
+find_package(Python 3.11 REQUIRED COMPONENTS Interpreter Development.Module)
+find_package(pybind11 CONFIG REQUIRED)
+
+set(ROVER_TIMING ON CACHE BOOL "Build offline pipe checks")
+foreach(component IN ITEMS
+    contact_sampling corridor_sweep ground_alignment lease_v3 response_native
+    stereo_native stereo_preview survey_native terrain_native world_native)
+  add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../${component}" "${component}")
+endforeach()
