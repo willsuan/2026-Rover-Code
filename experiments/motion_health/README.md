@@ -49,3 +49,32 @@ For a recorded run, use `--source bench` or `--source field` and the actual file
 The review checks that the supplied motion model matches the diagnostic comparison, validates the recorded score archive and recomputes the cutoffs from the healthy calibration rows. Each window records the score, threshold and whether it was exceeded. A low score does not certify good sensors. A high score can reflect genuine changes in vehicle response. Keep instrument checks for clock mapping, drift, sign, wheel radius, signal availability, source identity and sample age independent of this score.
 
 See the [independent comparison](RESULTS.md) before interpreting these scores. The temporal detector flagged **all** healthy sensors in the longer-actuator-lag study. A score alone cannot assign the fault to the sensors.
+
+## Locate timing discrepancies using independent evidence
+
+The same 100 ms delay can appear before output, in sensor delivery, or after the writer has committed a setpoint. [A controlled example](ambiguity.py) constructs three histories of a deterministic linear plant initially at rest. The recorded wheel, yaw and request CSV bytes are exactly the same. Any estimator given only those bytes must produce the same result.
+
+```sh
+e=run/clock-example
+python -m motion_health.ambiguity "$e"
+for cause in reading_delay writer_delay internal_delay
+do
+  python -m motion_health.timing "$e/values.csv" "$e/$cause.json" "$e/$cause-audit.json" --source synthetic
+  python -m motion_health.review run/mobility/adaptive run/monitors "$e/values.csv" "$e/$cause-review.json" \
+    --source synthetic --timing "$e/$cause.json" --declared-initial-rest
+done
+```
+
+Append `--verify` to each command to compare with the saved bytes. The [clock audit](timing.py) uses [independent event brackets](../../ros2_ws/src/rover_replay/rover_replay/brackets.py) to locate the delay. Every one of the 200 delayed-reading samples falls before its assigned tick end. Sensor transport exceeds the trial bound on all 200 records. In the second history, both final-writer timestamps show excess latency on all 200 ticks. In the third, the writer and acquisition times remain within the study limits. These clocks cannot see a delay **after** first output. A separate observation of current, wheel motion or load tied to the output sequence is needed to locate it.
+
+### Recording format
+
+The generated `reading_delay.json` is a populated example. The closed JSON layout binds one continuous host epoch and the same four streams throughout the recording.
+
+* `format` is `motion-clock-1`. Declare `source`, `trace` (SHA-256 of exact CSV bytes), `host` and a positive `epoch`. `zero_ns` maps CSV time zero to the host monotonic nanosecond clock. `first_sequence` identifies the first request. Each row must represent one consecutive 20 ms tick.
+* `clocks` has entries for `left_apply`, `right_apply`, `wheels` and `gyro`. Each has a device ID, positive epoch, rate bound in ppm, event semantics and two or more anchors as triples of device nanoseconds, earliest simultaneous host nanoseconds and latest simultaneous host nanoseconds. Include time quantization and timestamp uncertainty. Declare `first_output` for each side and `acquisition` for each sensor. A host receipt or queue acknowledgment cannot stand in for either. The six-wheel record assumes a common sampling latch. Independent wheel clocks need separate evidence before using this layout.
+* Each `ticks` entry contains `ms` from the CSV, actual host `issued_ns` and one field per stream. Each event is a four-element array of sequence, epoch, device event nanoseconds and host receipt nanoseconds. The writer must match the requested sequence. Every observed stream must move forward in sequence and device time. Use null for a missing event. A clock reset requires a new recording.
+* The recorded host receipt constrains the latest possible event. The issue time constrains the earliest writer event. Compare the whole interval against the research limits. An interval that straddles a boundary is uncertain. A missing stream stays missing. An impossible time, mismatched log, wrong sequence or unbracketed event invalidates the audit.
+* The example allows ±5 ms for issue phase, acquisition phase and inter-sensor skew, and 0–20 ms for delivery or application. These are investigation thresholds for a 20 ms input cadence. They do not replace the command lease, controller limits or timing qualification. The integrated review includes a separate timing summary for the 100 history ticks only. The standalone audit keeps every tick including the later recorded plan and any incomplete remainder.
+
+Use measured timestamps and calibrated clocks. All mappings are offline and can use later clock anchors. Identity hashes show which artifacts were compared and cannot prove their physical provenance.

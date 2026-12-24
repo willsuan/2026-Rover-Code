@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
+from rover_dynamics.episodes import END, HISTORY
 from rover_dynamics.motion import sides
 from rover_dynamics.observations import RADIUS
 from rover_dynamics.predict import Model
@@ -16,6 +17,7 @@ from rover_dynamics.recording import import_capture
 from rover_dynamics.scores import errors
 from rover_replay.records import canonical, digest, parse, seal
 from .metrics import limit
+from .timing import audit
 from .predict import Panel
 
 
@@ -51,9 +53,15 @@ class Review:
             raise ValueError("diagnostic calibration changed")
         return cls(m, observer, thresholds, digest(raw))
 
-    def inspect(self, capture, *, declared_initial_rest=False):
+    def inspect(self, capture, *, declared_initial_rest=False, clocks=None):
         if type(declared_initial_rest) is not bool:
             raise ValueError("initial state declaration")
+        if clocks is not None and (
+            clocks.trace != capture.source_sha256
+            or clocks.source != capture.source
+            or len(clocks.rows) != len(capture.start_ms) * END + capture.unused_ticks
+        ):
+            raise ValueError("clock evidence is for a different recording")
         readings = capture.query.history
         evidence = self.diagnostics.scores(readings)
         estimate = self.motion.predict(capture.query)
@@ -75,6 +83,13 @@ class Review:
                 for k, values in evidence.items()
             }
             notes = []
+            timing = None
+            if clocks is None:
+                notes.append("independent_timing_absent")
+            else:
+                timing = clocks.interval(i * END, HISTORY)
+                if any(rec["first_exception"] is not None for rec in timing.values()):
+                    notes.append("history_timing_outside_study_or_unresolved")
             if not rest:
                 notes.append("history_start_rest_unconfirmed")
             if capture.source != "synthetic":
@@ -87,6 +102,7 @@ class Review:
                     start_rest_declared=rest,
                     checks=checks,
                     limitations=notes,
+                    history_timing=timing,
                     prediction=estimate.path[i].tolist(),
                     mean_abs_left_mps=float(discrepancy[i, 0]),
                     mean_abs_right_mps=float(discrepancy[i, 1]),
@@ -100,6 +116,7 @@ class Review:
             scope="offline-diagnostics-only",
             input_declaration=capture.source,
             trace=capture.source_sha256,
+            clock_evidence=None if clocks is None else clocks.sidecar,
             pose=capture.pose_sha256,
             calibration=self.identity,
             motion=self.motion.identity,
@@ -112,15 +129,30 @@ class Review:
 
 
 def evaluate(
-    motion, models, trace, output, *, source, pose=None, rest=False, verify=False
+    motion,
+    models,
+    trace,
+    output,
+    *,
+    source,
+    pose=None,
+    rest=False,
+    timing=None,
+    verify=False,
 ):
+    data = Path(trace).read_bytes()
     capture = import_capture(
-        Path(trace).read_bytes(),
+        data,
         source=source,
         pose=None if pose is None else Path(pose).read_bytes(),
     )
+    clocks = (
+        None
+        if timing is None
+        else audit(data, Path(timing).read_bytes(), source=source)
+    )
     inspection = Review.load(motion, models).inspect(
-        capture, declared_initial_rest=rest
+        capture, declared_initial_rest=rest, clocks=clocks
     )
     raw = canonical(inspection) + b"\n"
     if verify:
@@ -137,6 +169,7 @@ def main():
         p.add_argument(name, type=Path)
     p.add_argument("--source", choices=("bench", "field", "synthetic"), required=True)
     p.add_argument("--pose", type=Path)
+    p.add_argument("--timing", type=Path)
     p.add_argument("--declared-initial-rest", action="store_true")
     p.add_argument("--verify", action="store_true")
     a = p.parse_args()
@@ -147,6 +180,7 @@ def main():
         a.output,
         source=a.source,
         pose=a.pose,
+        timing=a.timing,
         rest=a.declared_initial_rest,
         verify=a.verify,
     )
