@@ -44,3 +44,11 @@ The [paired corpus](corpus.py) has 17,792 independent groups and 69,504 simulate
 | combined | Higher obstacles | Degraded | 7 |
 
 An obstacle in view need not be touched by any wheel. Retain misses and unsuccessful crossings. The shared actuator state is never a neural input. Fixed future controls make this an open-loop comparison. Each unique plan has its own reference rollout, so ranking can be assessed without guessing what would have happened under an unexecuted action.
+
+## From a depth frame to a terrain preview
+
+The observer receives no ground mask or camera pose from the scene. [The projection](preview.py) unprojects disparity using nominal intrinsics and mounting parameters, excludes nearby chassis returns geometrically and fits a local plane by five robust reweighting passes. The plane determines horizontal axes and relative height. A 5 cm grid covers x from 0.50 to 3.10 m ahead and y from −1.20 to +1.20 m to the left. Each cell stores median height and observation weight separately. Sparse cells stay unknown. Poor plane fits and empty frames return an explicit reason.
+
+[Track sampling](tracks.py) uses approximate horizontal tire positions from the nominal suspension. The motion predictor estimates the midpoint of each interval under the planned controls. Sample a 5 × 3 stencil around each of the six projected tire centres using the height field at the **start** of the forecast. A bilinear blend weights only observed neighbours and preserves a separate indicator for weak or absent support. The actual future wheel positions are withheld.
+
+The grid is a local observation for predictive modelling. It cannot see through the chassis, provide rear coverage or certify terrain as traversable. Zero height with zero weight means unknown.
