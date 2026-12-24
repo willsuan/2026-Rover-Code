@@ -26,3 +26,16 @@ python -m terrain_forecast.parity run/terrain run/preview run/parity.json fit de
 Append `--verify` to recompute the parity record. This compares every disparity image and every cached tire sample. Require identical observation availability, reason, point count, and support masks. The largest allowed absolute discrepancies are 10⁻⁸ for plane coefficients, 10⁻⁶ m for height, 10⁻⁷ for cell weight and 10⁻⁶ for projected samples. These are numerical checks. Neither implementation establishes physical clearance.
 
 Use the [many-plan observer](../../experiments/terrain_forecast/README.md#reuse-one-observation-for-many-plans) with `backend=Native()`, imported from `terrain_forecast.native`. Create the backend once, before processing frames. NumPy remains the default. The extension has no implicit substitution when unavailable.
+
+## Compare wall-clock costs
+
+Use a fitted motion model and both camera corrections from the [fixed panel](../../experiments/terrain_forecast/PROTOCOL.md#frozen-comparison). Each call receives an already decoded disparity frame, synchronized history and seven proposals. One call includes local identification, projection, forecasts for every action and the five target choices. Separate arms time only projection or motion. Model loading, stereo matching, network transport, simulation and logging are outside the interval.
+
+```sh
+export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+python -m terrain_forecast.observer run/preview run/wheels/height
+python -m terrain_forecast.latency measure run/terrain run/mobility/adaptive run/wheels/height run/wheels/paired run/timing
+python -m terrain_forecast.latency verify run/timing
+```
+
+Use a new output folder and `--split combined` for the second stress panel. The [benchmark](../../experiments/terrain_forecast/latency.py) interleaves all seven arms in a seeded random order for each frame after 12 excluded warmups. It checks matching selections, support and prediction differences outside the timer. The output includes durations and ordering for every call. Verification recomputes percentiles and paired speed ratios from that evidence. It cannot reproduce an operating system's exact timing. A faster projection on a laptop does not establish a latency guarantee on the rover.
