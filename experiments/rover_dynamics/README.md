@@ -51,3 +51,33 @@ The first stiff trial created large [contact oscillations](https://mujoco.readth
 On the 75 mm one-sided curb, coupling the rockers reduced peak absolute angle sum from 2.315° to 0.037° and peak base tilt from 4.99° to 4.39°. On flat ground a 0.42 m/s counter-rotation in each direction produced about 2.45 radians over the full trial. A no-slip model integrating the requested speeds predicts 5.06 radians. Use independent, timestamped pose and encoder measurements to check this discrepancy on the actual vehicle.
 
 All forces are snapshots at 50 Hz. A load under 1 N is a diagnostic sample. It cannot by itself establish wheel lift, missed impacts, stopping distance or a safe terrain limit.
+
+## Generate training and evaluation drives
+
+[episodes.py](episodes.py) constructs a separate set of five-second simulations. The default run has 46,080 traces for a total of 64 simulated hours. It samples all 250 command ticks and 251 states per drive, including the initial state. A two-second prefix gives recent measurements, two seconds give the intended side speeds for prediction, and one second at zero request measures residual motion. New actions may start every 100 ms. Each simulation starts with a fresh settling period.
+
+```sh
+for spec in fit:32768 dev:2048 calibration:2048 test:4096 reference:1024 lag:1024 slippery:1024 curbs:1024 compound:1024
+do
+  part="${spec%:*}"
+  count="${spec#*:}"
+  python -m rover_dynamics.episodes "run/drives/$part" "$part" "$count"
+done
+```
+
+The generator writes immutable 64-episode archives with their model draws and numeric digests. Rerun the same command after interruption to resume from complete chunks. Add `--verify` to resimulate all drives and compare them with the saved bytes in the same environment. Each manifest records simulator, NumPy, source file hashes and the originating team model revision. A warning from the simulator or an invalid initial state stops generation and identifies the episode. No episode is silently redrawn.
+
+Fit, development, error calibration and test use disjoint random streams. Command and terrain are drawn independently. The generator mixes curves, reversals, pivots, stationary histories, constant plans and changing requests. Surfaces include flat ground and unilateral raised patches. Contact varies between the two compliant cylinder settings and the sphere approximation studied above. A repeat of the same zero, straight or pivot command across traces is intentional.
+
+| Parameter | Ordinary draws | Stress intervention |
+| --- | --- | --- |
+| Upstream command delay per side | 0–4 ticks | 6–9 ticks |
+| Command response time | 35–170 ms | 210–330 ms |
+| Ground and patch friction | 0.27–1.10 | 0.12–0.225 |
+| Patch height when present | 18–68 mm | 80–125 mm |
+| Added payload | 0–14 kg | Unchanged |
+| Four group gains | 0.93–1.07 | Unchanged |
+
+Stress sets use a **paired** design. For every index, `reference` approaches a raised patch. The other four rolls repeat its commands, motor gains, geometry, payload and collision representation. `lag` changes delay and response together, `slippery` changes friction, `curbs` changes the heights, and `compound` changes all three. Do not pool these five rollouts as independent vehicles. They can isolate interventions on a simulator. They cannot determine actual material properties.
+
+Each compressed NumPy chunk includes six signed encoder rates, pose, body velocity and heading rate, suspension angles, tilt, normal forces, non-tire contact flags and the side requests. Ground truth, solver settings and the chosen parameter draws are for diagnosis. Future measurements, future pose, hidden physics parameters and split identifiers must stay out of the forecast input.
