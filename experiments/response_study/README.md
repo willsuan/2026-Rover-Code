@@ -67,3 +67,5 @@ python -m response_study.terrain "$R/terrain" "$R/response-models/hybrid" "$R/re
 ```
 
 The model loader checks the motion identity recorded with the correction. The second pass rebuilds every feature and compares the complete coefficient export in a fresh directory.
+
+See [measured results and regressions](RESULTS.md) before selecting a model.
