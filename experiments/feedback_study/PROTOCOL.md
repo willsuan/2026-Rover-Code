@@ -1,0 +1,20 @@
+# Does better local motion estimation improve actual tracking?
+
+The [drift test](../wheel_localization/PROTOCOL.md) holds actions fixed. Here the rover steers from the estimate. This changes the path, load and slip on the next step. Reuse the fixed [reference comparison](../corridor_study/PROTOCOL.md), six-wheel simulator, response model, search settings, departure imaging and success rule. Hold all learned weights fixed. The routes and sensor draws are new.
+
+## One question per comparison
+
+**Primary**. For a five-exposure survey with the learned contour and rolling motion predictor, change only the pose supplied to the controller. Compare the mixed temporal model with the nominal wheel average on the 512 combined courses. Both see all six signed speeds, the issued requests and a planar yaw rate. Count all contact-free successes over all requests, and report the paired difference and a 95% percentile interval with 4,000 resamples of whole course IDs. Report the number of non-tire strikes separately even if the number of finishes increases.
+
+Compare with median wheel speed, a rear pair only, front and rear pairs only, requests and yaw only, and the prior simulated pose service. The last service has privileged access to a fresh, noisy true pose at each decision. It sets a point of comparison. The other configurations change **only the localization inputs**. The burst survey and short-horizon optimizer still use six separate measured rates. No hardware savings follow from a favorable four-channel result here.
+
+**Second experiment**. Take one depth exposure and use a simple path feedback law, omitting the burst and rolling predictor and their encoder dependencies. Compare the same localization variants. This gives a genuine no-encoder simulation with only a starting pose, one depth image, control history and a horizontal yaw-rate signal. The command baseline uses a delayed first-order response. Include an independent noisy-pose arm. The route can differ between the two experiments. Make paired claims within each experiment.
+
+## Frozen assumptions
+
+1. Use seed 901763. Evaluate 384 ordinary courses, 256 with added lag, 256 with taller steps, 512 combined and 256 [altered](../progress_study/flights.py) combined courses. Pair action noise, gyro and encoder noise by course index. The trajectory generator already separates camera noise, pose errors, terrain and search. The altered setting varies grip, payload, torque and obstacle dimensions.
+2. Each observer receives a noisy start pose in the map frame. Estimate sensor offsets with a separate stationary acquisition, simulate independent Gaussian noise and per-drive bias as in the drift test, and integrate complete 100 ms blocks. Make one decision every 200 ms. All observers keep their own prior history after departure. Trials run 8.2 s, longer than the 5 s learning examples. No position fix, planned progress or departure map enters any dead reckoner.
+3. The simulator holds requests at zero after the first sampled non-tire contact or excessive tilt. Score all non-tire contacts above 1 N at the finer 2 ms resolution. Count declines as failures. Success also requires the last 200 ms to meet the settling criterion and the final error to be within 80 mm and 0.08 rad of the original fixed goal. Record end errors on departed courses, including early holds.
+4. Retain actual commands, mechanical evidence, drift inputs and estimates, hash the forecasts and verify every arm against a fresh simulation. Recompute estimates independently from the logs and check that they were the feedback used during each active decision. Rebuild the planned reference and recompute scores without a policy success flag. Accept no unpaired or truncated runs.
+
+The design estimates the value of model, sensors and controller inside these synthetic conditions. Noise, channel identity, channel availability, synchronization and calibration are hypotheses. The harness posts no targets, makes no hardware connection and has no authority to operate a rover.
