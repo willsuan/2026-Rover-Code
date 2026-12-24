@@ -103,3 +103,5 @@ recurrent = scene.forecast(plans, network)
 ```
 
 Each result contains the estimated path, motion-only prior and support fraction per interval and wheel. The fraction measures how many stencil samples had usable stereo estimates. It is neither a probability of traversability nor confidence in the path. Inspect the reason for a failed observation, the full support array and the per-plan `unsupported` flags. With no measured support over the whole path, both vision models keep the prior exactly. Always ignore auxiliary tilt where there is no evidence. The linear export uses training data only. It contains the coefficients and their provenance.
+
+See the [frozen comparison](PROTOCOL.md) and [held-out accuracy, decisions, contact counts and CPU timings](RESULTS.md). The results are conditional on the simulated rig, terrain and camera.
