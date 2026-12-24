@@ -93,8 +93,12 @@ def robust(x, y, ridge, rounds=4):
     weight = np.ones_like(y, float)
     for _ in range(rounds):
         xt = x.T * weight
-        beta = np.linalg.solve(xt @ x + eye, xt @ y)
-        r = np.abs(x @ beta - y)
+        gram = np.einsum("in,nj->ij", xt, x)
+        rhs = np.einsum("in,n->i", xt, y)
+        beta = np.linalg.solve(gram + eye, rhs)
+        if not np.isfinite(beta).all():
+            raise ValueError("non-finite regression")
+        r = np.abs(np.einsum("ni,i->n", x, beta) - y)
         delta = max(1e-5, 1.9 * np.median(r))
         weight = delta / np.maximum(r, delta)
     return beta
@@ -116,7 +120,9 @@ class Reference:
             if self.actuator
             else response(q, self.delay, self.tau)
         )
-        return features(w, self.scale, self.nonlinear) @ self.coefficients
+        return np.einsum(
+            "nti,ij->ntj", features(w, self.scale, self.nonlinear), self.coefficients
+        )
 
     def predict(self, q):
         return integrate(self.twist(q))
@@ -127,7 +133,7 @@ def identify(q, target, scale, delay, tau, nonlinear, ridge, actuator=None):
     wheel = actuator.predict(q) if actuator else response(q, delay, tau)
     x = features(wheel, scale, nonlinear)
     angle = robust(x.sum(1) * DT, target[:, 2], ridge)
-    cos, sin, _ = directions(x @ angle)
+    cos, sin, _ = directions(np.einsum("nti,i->nt", x, angle))
     xc = np.einsum("nt,ntd->nd", cos, x)
     xs = np.einsum("nt,ntd->nd", sin, x)
     if nonlinear:
