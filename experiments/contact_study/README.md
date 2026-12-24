@@ -12,3 +12,28 @@ python -m contact_study.impact "$R/terrain" combined "$R/impact.json" --serial-r
 The [scorer](impact.py) requires the same stereo observation, past motion and controls. It checks every previously exported endpoint contact flag, pose and tilt. Each trial starts at the corresponding integration snapshot and retains both velocity queues. It reports whether any request was reclassified and how long the first positive endpoint lagged a positive solver sample. Delays exclude fully missed events, which are counted separately.
 
 The fine trace includes the original 20 ms measurement as well as the ten substeps in every tick. This makes its hit set a superset by design. It still cannot observe contact between integration evaluations or diagnose unmodeled mechanical failures.
+
+## Higher-rate recount
+
+All 8,064 outcomes in the combined partition were rerun and the independent Python implementation reproduced every detailed trace hash. The endpoint flags match the [original result](../terrain_forecast/RESULTS.md). The number of outcomes with at least one hit increased from **410 to 415**. The count of 20 ms intervals with any observed hit increased from 3,737 to 4,807. Among 410 hits detected at both rates, 374 were first detected earlier, with a 95th-percentile lag of 18 ms and maximum of 698 ms. The maximum can exceed one tick when a transient impact disappears and another contact occurs later. This measures detection on logged physics samples. It measures neither response time nor hardware braking.
+
+At peak normal force the involved part was the front left suspension capsule in 202 outcomes, front right in 210 and a middle suspension capsule in three. This motivated inspecting the projected suspension links alongside the tire tracks. The model's capsule assignment and clearance are assumptions to survey.
+
+Keep the original predictions fixed. [Recount](recount.py) re-derives each choice from the frozen forecast, checks its original contact flags and joins each decision to the high-rate trace in source group, scene and plan order.
+
+```sh
+python -m contact_study.recount "$R/terrain" "$R/preview" "$R/impact.json" "$R/wheels/score" "$R/recount.json"
+python -m contact_study.recount "$R/terrain" "$R/preview" "$R/impact.json" "$R/wheels/score" "$R/recount.json" --verify
+```
+
+| Method | Straight, 20 ms | Straight, fine | Offsets, 20 ms | Offsets, fine |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed centre | 58 | 60 | 232 | 240 |
+| Motion prior | 56 | 58 | 217 | 219 |
+| Linear, blind | 58 | 60 | 219 | 221 |
+| Linear, stereo | 54 | 55 | 234 | 236 |
+| Recurrent, blind | 57 | 59 | 220 | 222 |
+| Recurrent, stereo | 54 | 55 | 224 | 226 |
+| Recurrent, paired | 49 | 50 | 217 | 220 |
+
+Straight counts are out of 1,152 decisions. Offset counts are out of 4,608. Repeated choices can share a single underlying trajectory and are correlated.

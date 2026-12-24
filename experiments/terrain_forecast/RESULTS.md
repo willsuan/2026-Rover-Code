@@ -67,3 +67,7 @@ python -m terrain_forecast.latency measure run/terrain run/mobility/adaptive run
 python -m terrain_forecast.latency verify run/timing
 python -m terrain_forecast.latency verify run/timing-combined
 ```
+
+### Follow-up on sampling
+
+Contact counts above use the original observations every 20 ms. The [solver-rate audit](../contact_study/README.md#higher-rate-recount) kept all choices fixed. Adding each 2 ms integration sample increased the combined partition's count from 410 to 415, including 50 straight and 220 offset choices for paired stereo. Use the latter counts when assessing contact risk. This follow-up did not change the original score archive.
