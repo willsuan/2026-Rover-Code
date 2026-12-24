@@ -62,3 +62,17 @@ python -m terrain_forecast.dataset run/terrain run/mobility/adaptive run/preview
 ```
 
 The [linear baselines](linear.py) both fit corrections to the predicted body twist. One has only time, action and motion features. The other includes weighted height samples at the wheels and their recent history. Neither sees the future reference when predicting. Zero stereo support leaves the vision-assisted forecast at the motion-only estimate until a wheel track enters view. This fallback is a mathematical prediction, never a declaration of free space.
+
+## Learn a terrain correction
+
+The [recurrent predictor](network.py) applies a shared encoder to the same 5 × 3 height and observation samples at each projected tire. For each 100 ms interval it combines the six encodings with the motion prior and intended controls. A forward recurrent unit corrects the body twist and predicts an auxiliary estimate of tilt magnitude. Planar integration starts at the common observed pose. The camera data are fixed at the initial time. New views during the maneuver are withheld.
+
+The ordinary objective scores the full path, two-second endpoint, body velocity and tilt. In the paired version, an additional term scores the difference between each obstacle branch and its own level control. A branch label can affect the fitting loss. It never enters the predictor. Keep siblings together during shuffling and left-right reflection. The `--blind` variant removes the camera features and the paired term for a sensor ablation. The `--paired 0` variant retains vision with only ordinary supervision.
+
+```sh
+python -m terrain_forecast.train run/preview run/wheels/paired
+python -m terrain_forecast.train run/preview run/wheels/ordinary --paired 0
+python -m terrain_forecast.train run/preview run/wheels/blind --blind
+```
+
+Use PyTorch 2.8.0 for training. Exported weights are numerical arrays. The [CPU implementation](predict.py) requires the identity of the exact motion model that produced the projections. Forecasts without any track support fall back to the prior path and expose an empty support mask. Tilt is an auxiliary network output. The observer must inspect support and the original evidence separately.
