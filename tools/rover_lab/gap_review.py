@@ -13,7 +13,7 @@ import numpy as np
 
 from rover_replay.geometry import Pose
 from rover_replay.records import canonical, digest, parse
-from visual_motion.reacquire import bundle, observer, wide
+from visual_motion.reacquire import bundle, compete, observer, wide
 import rate_review as drive
 import visual_review as V
 
@@ -28,7 +28,7 @@ def anchor_frame(timeline, pair):
     )
 
 
-def review(root):
+def review(root, *, legacy=False):
     rec = V.open_recording(root)
     if not V.compatible(rec.mount, V.P.load()[1]):
         raise ValueError("requires nominal recovery camera and measured mount")
@@ -40,7 +40,9 @@ def review(root):
     tracker = observer.Tracker(rec.up, first, reader.method, reader)
     requests = rec.requests()
     blocks = []
-    offset = np.zeros(2)
+    offsets = {
+        name: np.zeros(2) for name in (("wide",) if legacy else ("wide", "retained"))
+    }
     events = []
     anchor = 0 if first is not None else None
     last_good = Pose(0.0, 0.0, 0.0)
@@ -58,12 +60,15 @@ def review(root):
             info = update.adjustment
             dx, dy = info.correction
             extra = dict(reason="unavailable", proposal=None)
+            decision = wide.Check(None, "unavailable")
             if update.exposure is not None:
                 e = update.exposure
                 if e.blocks != index - anchor:
                     raise ValueError("unmatched gap boundaries")
                 large = wide.proposal(e)
                 result = wide.confirm(e, large)
+                if not legacy:
+                    decision = compete.decide(e, result)
                 if result.delta is not None:
                     dx, dy = map(float, result.delta)
                 extra = dict(
@@ -75,8 +80,6 @@ def review(root):
                     edge=large.edge,
                     prior_m=e.prior.tolist(),
                 )
-            c, s = math.cos(last_good.yaw), math.sin(last_good.yaw)
-            offset += np.array([c * dx - s * dy, s * dx + c * dy])
             event = dict(
                 anchor=anchor,
                 returned=index,
@@ -86,12 +89,26 @@ def review(root):
                 selected=asdict(info),
                 wide=dict(extra, correction_m=[dx, dy]),
             )
+            if not legacy:
+                change = info.correction if decision.delta is None else decision.delta
+                event["retained"] = dict(
+                    reason=decision.reason, correction_m=list(map(float, change))
+                )
+            # Each alternative is a complete trajectory. A rejected candidate uses
+            # the selected correction here and preserves its own history.
+            c, s = math.cos(last_good.yaw), math.sin(last_good.yaw)
+            for name, offset in offsets.items():
+                dx, dy = event[name]["correction_m"]
+                offset += np.array([c * dx - s * dy, s * dx + c * dy])
             events.append(event)
         if frame is not None:
             last_good = raw
             anchor = index
-        checked = Pose(float(raw.x + offset[0]), float(raw.y + offset[1]), raw.yaw)
-        methods = {"prior": raw, "selected": update.pose, "wide": checked}
+        methods = {"prior": raw, "selected": update.pose}
+        for name, offset in offsets.items():
+            methods[name] = Pose(
+                float(raw.x + offset[0]), float(raw.y + offset[1]), raw.yaw
+            )
         blocks.append(
             dict(
                 index=index,
@@ -108,7 +125,7 @@ def review(root):
     if len(blocks) != len(slots) - 1 or not blocks:
         raise ValueError("incomplete recovery frames")
     return dict(
-        format="gap-review-1",
+        format="gap-review-1" if legacy else "gap-review-2",
         scope="passive-diagnostic",
         origin=rec.origin,
         launch=asdict(rec.launch),
@@ -134,12 +151,12 @@ def review(root):
     )
 
 
-def score(root, raw, reference):
-    actual = review(root)
+def score(root, raw, reference, *, legacy=False):
+    actual = review(root, legacy=legacy)
     if canonical(actual) + b"\n" != raw:
         raise ValueError("changed gap review")
     ref = drive.read(reference)
-    result = V.compare(actual, raw, ref, "gap-score-1")
+    result = V.compare(actual, raw, ref, "gap-score-1" if legacy else "gap-score-2")
     readings = parse(ref)["readings"]
     events = []
     for item in actual["events"]:
@@ -162,15 +179,18 @@ def main():
     p.add_argument("--reference", type=Path)
     p.add_argument("--score", type=Path)
     p.add_argument("--verify", action="store_true")
+    p.add_argument(
+        "--v1", action="store_true", help="reproduce a three-way review or score"
+    )
     a = p.parse_args()
     if bool(a.reference) != bool(a.score):
         p.error("provide both --reference and --score to use independent poses")
     try:
         if a.reference:
-            payload = score(a.recording, drive.read(a.review), a.reference)
+            payload = score(a.recording, drive.read(a.review), a.reference, legacy=a.v1)
             out = a.score
         else:
-            payload = review(a.recording)
+            payload = review(a.recording, legacy=a.v1)
             out = a.review
         print(
             drive.save(out, payload, a.verify),
