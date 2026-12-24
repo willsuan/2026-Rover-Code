@@ -1,0 +1,14 @@
+# Passive independent progress check
+
+[Monitor](rover_replay/progress.py) consumes poses external to the command integrator, the two most recent side requests, and a predeclared reference. Its [compact linear model](rover_replay/profiles/progress-1.json) was fitted to a **synthetic** 7.2 s driving task. An alarm means a risk of missing that approach. It provides no steering, braking, authorization or completion decision. Never treat absence of an alarm as clear terrain.
+
+## Playback
+
+1. Construct one `Reference` with a unique run, generation, local clock epoch, start time in milliseconds, planar frame name, expected pose source, 36 scheduled poses and the fixed destination. Planar poses are x and y in metres and heading in radians. The reference identity covers the entire schedule. Hold the source, calibration, timing and frame transformation fixed.
+2. Send one `Sample` for each 200 ms opportunity starting at sequence zero, timestamped at observation. Include its clock error, receipt time, source health, independent measurement status and two **completed** 100 ms left and right demand pairs, in m/s, oldest first. The first pair of intervals must be zero. This replay assumes aligned, trustworthy setpoint logging. It cannot validate the history from the position sample alone.
+3. Call `Monitor.add` with the current local time. Between observations call `check` to detect missed deadlines. Use `Observation.usable` with the original reference identity before looking at the current score. Expiry is strict, 100 ms from acquisition less its clock error. There is deliberately no current score in much of the interval between observations.
+4. Preserve the first `warning_ms` even if a later fault makes ongoing assessment unavailable. A missing sample, out-of-order sequence, stale clock, incorrect source or declared loss of independent localization invalidates the remainder of the run. Start a fresh monitor for a separately established drive. There is no reset within a drive.
+
+Three identical pose readings with sustained requests, or three exact matches to the planned trajectory, also withhold the score. These are loss-of-evidence checks. A stationary rover with a quantized position can legitimately repeat readings. Repeated timestamps and repeated numeric values are different faults. A slowly drifting source or a falsely declared independent input can still pass the checks. Recheck localization against external distance and time references, including unloaded and slipping wheels, before interpreting the score on vehicle data.
+
+The feature implementation stores six increments and one previous pose. [The independent batch implementation](../../../experiments/progress_study/features.py) and [stream replay](../../../experiments/progress_study/stream.py) check equality of threshold decisions. See [the fixed protocol](../../../experiments/progress_study/PROTOCOL.md) for the training split, baselines and simulation intervention.
