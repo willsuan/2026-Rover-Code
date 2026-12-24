@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<meta name="color-scheme" content="dark">
+<title>CU Rover · Drive review</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="brand" viewBox="0 0 44 34"><path d="M4 21 14.5 8l10 7 5.5-6 11 12M11 5h15l3-3M13 22l7-8 5 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><g fill="currentColor"><circle cx="5.5" cy="26" r="4.9"/><circle cx="21.5" cy="26" r="4.9"/><circle cx="38" cy="26" r="4.9"/></g></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4.5v15L19 12z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8.5 5v14m7-14v14" stroke-width="4"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path d="M5 5v14M18 5l-9 7 9 7z"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M19 5v14M6 5l9 7-9 7z"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="pair" viewBox="0 0 24 24"><path d="M3 5h12v12H3zM11 9h10v10H11z"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><path d="M3 6.8 12 2l9 4.8v10.4L12 22l-9-4.8zM3 7l9 5 9-5m-9 5v10"/></symbol>
+  <symbol id="layer" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h10a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h10"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="M10.6 4 2 19h20L13.4 4a1.6 1.6 0 0 0-2.8 0zM12 9v4m0 3v.15"/></symbol>
+  <symbol id="aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></symbol>
+</svg>
+<div id="startup" role="status">Loading simulated drives…</div>
+<noscript>Enable JavaScript to replay the local recordings.</noscript>
+<div id="desk" hidden>
+<header class="top">
+ <div class="brand"><svg class="mark"><use href="#brand"/></svg><div><b>CU ROVER</b><span>Drive review</span></div></div>
+ <nav aria-label="Recorded cases" id="tabs"></nav>
+ <label class="choice on-small"><select id="case" aria-label="Recorded case"></select><svg><use href="#down"/></svg></label>
+ <div class="tools"><span class="sim"><i></i>Simulation</span><button id="about" class="icon" title="About the data and keyboard controls" aria-label="About and keyboard shortcuts"><svg><use href="#info"/></svg></button></div>
+</header>
+<main>
+ <section id="stage" aria-label="Rover motion viewer">
+  <canvas id="world" aria-label="Recorded rover position in the simulated course"></canvas>
+  <div class="stage-top">
+   <div class="views glass" id="views" role="group" aria-label="Viewpoint">
+    <button data-view="orbit" aria-pressed="true">Orbit</button><button data-view="overhead">Overhead</button><button data-view="follow">Follow</button><button data-view="link">Link</button>
+   </div>
+   <span id="fallback" class="glass" hidden>Plan view · 20 ms</span>
+   <div class="modifiers glass">
+    <button id="compare" class="icon" aria-label="Overlay comparison" title="Compare with the alternate drive at this time" aria-pressed="false"><svg><use href="#pair"/></svg><span>Compare</span></button>
+    <button id="paths" class="icon" aria-label="Route lines" title="Show or hide route lines" aria-pressed="true"><svg><use href="#layer"/></svg></button>
+    <button id="exact" class="icon" aria-label="Collision geometry" title="Show only solver geometry on the vehicle and steps" aria-pressed="false"><svg><use href="#grid"/></svg></button>
+    <button id="reset-view" class="icon" aria-label="Reset view" title="Reset camera"><svg><use href="#reset"/></svg></button>
+    <button id="focus" class="icon" aria-label="Enlarge replay" title="Expand replay" aria-pressed="false"><svg><use href="#expand"/></svg></button>
+   </div>
+  </div>
+  <div id="alternative" hidden><span id="other"></span><b id="delta"></b></div>
+  <div class="legend" id="route-key"><span class="driven">Driven</span><span class="planned">Reference</span></div>
+  <div id="caption" hidden></div>
+  <div class="info-floor" id="floor-note">0.25 m grid</div>
+ </section>
+ <aside id="side">
+  <div class="context">
+   <div class="kicker" id="course"></div>
+   <h1 id="title"></h1>
+   <div class="select-run">
+    <div id="two" role="group" aria-label="Compare approaches"></div>
+    <label id="many" class="choice"><select id="run" aria-label="Command history"></select><svg><use href="#down"/></svg></label>
+   </div>
+   <div class="result">
+    <div class="mini">Run outcome</div>
+    <div class="verdict" id="verdict"><svg><use href="#ok"/></svg><b id="result"></b></div>
+    <p id="explanation"></p>
+    <button id="inspect" class="text-btn">Inspect evidence <svg><use href="#arrow"/></svg></button>
+   </div>
+  </div>
+  <section class="readings" aria-label="Current simulator measurements">
+   <div class="section-title"><span>Body motion</span><span id="sample"></span></div>
+   <div class="pair">
+    <div><span>Forward</span><div><strong id="speed"></strong> <small>m/s</small></div></div>
+    <div><span>Lateral</span><div><strong id="lateral"></strong> <small>m/s</small></div></div>
+   </div>
+   <div class="metrics"><span>Travel <b id="travel"></b></span><span>Tilt <b id="tilt"></b></span></div>
+  </section>
+  <section class="wheel-section">
+   <div class="section-title"><span>Wheel loads</span><span>Normal force · N</span></div>
+   <div class="wheel-matrix"><div class="wheel-labels"><span>Left</span><span>Right</span></div><div id="wheels"></div></div>
+   <p class="note" id="load-note"></p>
+  </section>
+ </aside>
+ <section id="player" aria-label="Replay and telemetry">
+  <div class="transport">
+   <div class="cluster">
+    <button class="icon" id="prev" title="Previous sample (←)" aria-label="Previous sample"><svg><use href="#left"/></svg></button>
+    <button class="icon" id="play-toggle" title="Play or pause (space)" aria-label="Play"><svg><use href="#play"/></svg></button>
+    <button class="icon" id="next" title="Next sample (→)" aria-label="Next sample"><svg><use href="#right"/></svg></button>
+    <label class="choice rate"><select id="rate" aria-label="Playback speed"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select><svg><use href="#down"/></svg></label>
+    <div class="clock"><output id="clock"></output><span> / 8.200 s</span></div>
+   </div>
+   <div id="jumps" aria-label="Jump to an event"></div>
+   <div class="chart-options">
+    <div class="values" id="chart-key"></div>
+    <label class="choice"><select id="plot" aria-label="Plot"><option value="motion">Speed</option><option value="demand">Side targets</option><option value="force">Contact</option><option value="effort">Torque</option><option value="rest">Rest check</option></select><svg><use href="#down"/></svg></label>
+   </div>
+  </div>
+  <div id="chart">
+   <canvas id="curves" aria-label="Time series across the full recording"></canvas>
+   <div id="cursor"><i></i></div>
+   <input type="range" id="scrub" min="0" max="8200" step="2" value="0" aria-label="Replay time in milliseconds">
+  </div>
+ </section>
+</main>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-heading">
+ <div class="dialog-head"><h2 id="dialog-heading"></h2><button id="hide-dialog" class="icon" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+ <div id="details"></div>
+</dialog>
+<script type="application/octet-stream" id="recording">__DATA__</script>
+<script>/* CODE */</script>
+</body></html>
