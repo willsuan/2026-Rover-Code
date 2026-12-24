@@ -2,6 +2,8 @@
 
 Complete software stack for the CUB-URC rover platform, including drive control, autonomous navigation, science payload management, and drone integration.
 
+For disconnected tests, recorded data and the 2027 research work, start with the [offline review](OFFLINE.md). These experiments do not authorize hardware deployment.
+
 ## Quick Start
 
 ### Prerequisites
