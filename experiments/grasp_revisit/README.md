@@ -1,6 +1,6 @@
 # Stationary grasp comparison
 
-[Experiment design](PROTOCOL.md) · [Original observer](../grip_depth/README.md) · [Camera and clock contract](../grip_depth/pair_review.py)
+[Results](RESULTS.md) · [Experiment design](PROTOCOL.md) · [Original observer](../grip_depth/README.md) · [Camera and clock contract](../grip_depth/pair_review.py)
 
 A narrow gap can make the first supported grip less stable. Extra observations may improve the estimate. This experiment compares two changes on the same images, with both pre-existing neural observers frozen. It remains separate from the existing five-frame path and has no actuator output.
 
