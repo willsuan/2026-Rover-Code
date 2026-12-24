@@ -1,6 +1,6 @@
 # Audit motion from stereo, body rotation and the issued requests
 
-[Rate input](rates.md) · [Motion experiment](../../experiments/visual_motion/PROTOCOL.md) · [Reader](visual_review.py) · [Example](make_visual_fixture.py)
+[ROS 2 recording](sensor_bag.md) · [Rate input](rates.md) · [Motion experiment](../../experiments/visual_motion/PROTOCOL.md) · [Reader](visual_review.py) · [Example](make_visual_fixture.py)
 
 Use this passive reader on a copy of one recording. It accepts either zero or six measured wheel channels. It has no live transport or actuation. The body sensor supplies angular velocity and an independent stationary up direction. There is no requirement for the stereo camera to supply a vendor pose.
 

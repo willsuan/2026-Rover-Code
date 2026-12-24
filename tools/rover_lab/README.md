@@ -4,6 +4,7 @@ These paths use prepared images and recorded data. Keep hardware disconnected. U
 
 | What to check | Entry point | Evidence |
 | --- | --- | --- |
+| Stereo and IMU recordings | [ROS 2 bag review](sensor_bag.md) | Inspect exposure timing, import camera data and join independently logged drive readings |
 | Wheel feedback, clock and drift | [Rate review](rates.md) | Compare startup direction, estimated motion and independent poses |
 | Camera mount across two checks | [Setup review](camera_setup.md) | Distributed texture, horizontal plane and an independent survey |
 | Camera motion and slip | [Stereo](visual.md) and [floor alignment](floor_motion.md) | Displacement, explicit losses, predictive uncertainty and separate reference scores |
