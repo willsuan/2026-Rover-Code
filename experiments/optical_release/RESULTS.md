@@ -2,7 +2,9 @@
 
 A gripper can open successfully while the load ends up in the wrong place. A camera can also see the tool in exactly the right place while the fingers remain closed. On this stationary virtual bench, checking both signals rejected examples of both failures. The strongest remaining weakness is a common error in the two cameras' reference to the receiving surface.
 
-[Registered comparison](PROTOCOL.md) · [Post-transfer reader](README.md) · [Checksums](SHA256SUMS)
+[Registered comparison](PROTOCOL.md) · [Post-transfer reader](README.md) · [Checksums](SHA256SUMS) · [Rerendered observations](../release_render/RESULTS.md)
+
+These original measurements used bulk ray casting. The later paired check found discrepancies on some box surfaces, changed some measured distances and preserved the main confirmation counts.
 
 ## What actually happened
 
