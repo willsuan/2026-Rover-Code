@@ -76,6 +76,9 @@ footer p { max-width:105ch }
       <button id="play">Play</button>
       <button id="start">Start</button>
       <button id="horizon">5 s</button>
+      <button id="before" hidden>Before loss</button>
+      <button id="missing" hidden>Last miss</button>
+      <button id="receipt" hidden>Return</button>
       <button id="end">Finish</button>
       <button id="focus" aria-pressed="false">Zoom to goal</button>
     </div>
@@ -113,22 +116,28 @@ footer p { max-width:105ch }
 const el=id=>document.getElementById(id);
 const payload=JSON.parse(el("data").textContent);
 const followup=payload.study==="velocity";
+const gapStudy=payload.study==="hybrid";
 const armNames={weighted:"Weighted · 5 Hz",precision:"Precision · 5 Hz",targeted:"Targeted · 10 Hz",targeted_native:"Targeted native · 10 Hz",incumbent:"Incumbent · 10 Hz",direct:"Direct · 5 Hz",local:"Local · No camera",keyframe:"Keyframe · 5 Hz"};
+if(gapStudy) Object.assign(armNames,{
+  hybrid:"Hybrid · 10 Hz",forecast:"Forecast only",bridge:"Camera return only",
+  lag:"Identified response",blend:"Half blend",geometric:"Geometric recovery",learned:"Learned recovery"
+});
 if(payload.overview){
   const d=payload.overview;
   const verdict=payload.pilot?"Pilot only":d.advance?"Another simulation warranted":"Criteria missed";
-  const group=followup?"two combined panels":"combined panel";
+  const group=(followup || gapStudy)?"two combined panels":"combined panel";
   el("overview").hidden=false;
   el("comparison").textContent=d.n+" requests · "+d.arms[0].success+" vs "+d.arms[1].success+" arrivals · "+verdict+" · Compare all readers";
-  const names=followup?"Weighted minus Precision":"Precision minus Targeted";
+  const names=gapStudy?"Hybrid minus Incumbent":followup?"Weighted minus Precision":"Precision minus Targeted";
   el("interval").textContent=names+" on the "+group+" has a paired 95% interval of "+d.interval.map(v=>(100*v).toFixed(1)).join(" to ")+" percentage points. Each reader shares "+(d.n-d.starts)+" launch refusals. Other appearance tests also enter the decision.";
   el("totals").innerHTML=d.arms.map(a=>'<tr><th scope="row">'+armNames[a.id]+'</th><td><div class="bar"><i style="width:'+Math.round(100*a.success/d.n)+'%"></i>'+a.success+'</div></td><td>'+a.strike+'</td><td>'+a.held_after_start+'</td><td>'+a.unsettled+'</td></tr>').join("");
 }
-const labels=followup?{gains:"Weighted arrival only",losses:"Precision arrival only",added:"Weighted strike only",removed:"Precision strike only"}:{gains:"5 Hz arrival only",losses:"10 Hz arrival only",added:"5 Hz strike only",removed:"10 Hz strike only",departure:"Departure",failure:"5 Hz failure"};
+const labels=gapStudy?{gains:"Hybrid arrival only",losses:"Incumbent arrival only",added:"Hybrid strike only",removed:"Incumbent strike only",slowing:"Braking"}:followup?{gains:"Weighted arrival only",losses:"Precision arrival only",added:"Weighted strike only",removed:"Precision strike only"}:{gains:"5 Hz arrival only",losses:"10 Hz arrival only",added:"5 Hz strike only",removed:"10 Hz strike only",departure:"Departure",failure:"5 Hz failure"};
 if(followup){
   el("heading").textContent="Can stereo help estimate speed?";
   el("cameras").textContent="Both 5 Hz readers use the same position model. Weighted can use the newest stereo pair to adjust two completed velocity intervals. The readout shows the last interval at each 200 ms decision. Older corrections retain their timestamps in the two-second history. Filled dots mark camera updates, open circles show delivered pairs without updates and crosses show missing pairs. The red mark shows the first strike above 1 N.";
 }
+/*__OUTAGE_VIEW__*/
 const clock=el("frame");
 const colors={ink:"#102f3b",teal:"#006965",amber:"#a45306",slate:"#59727b",red:"#a13129"};
 let active, scale, timer, focused=false;
@@ -184,7 +193,7 @@ function rail(r,t){
   const x=i=>10+i*620/82;
   let svg=line(10,16,630,16,"#d7e2e0",2);
   for(let i=0;i<=82;i++){
-    if(r.id!=="targeted" && i%2) continue;
+    if(!gapStudy && r.id!=="targeted" && i%2) continue;
     const pos=x(i);
     if(r.received[i]==="1"){
       const on=r.support[i]==="1";
@@ -234,12 +243,13 @@ function update(){
     el("path"+i).textContent=mm(distance(r.actual[t],active.plan[t]));
     const prior=r.received.lastIndexOf("1",t);
     const info=r.received[t]==="1"?(t===0?"Launch pair":r.support[t]==="1"?"Optical support":"Pair received without support")
-      :r.id!=="targeted" && t%2?"Between camera slots":"Pair missing";
+      :!gapStudy && r.id!=="targeted" && t%2?"Between camera slots":"Pair missing";
     let text=info+" · "+(prior<0?"No motion images yet":"Latest pair "+(t-prior)*100+" ms ago");
     if(z.hold_ms!==null && z.hold_ms<=t*100) text+=" · Hold active";
     else if(t>=72) text+=" · Coast";
     el("sample"+i).textContent=text;
     if(followup) el("velocity"+i).textContent=describeVelocity(r,t);
+    if(gapStudy) showOutage(r,i,t);
   });
 }
 function stop(){
@@ -260,7 +270,8 @@ function select(){
     return '<article><div class="row"><h2>'+title+'</h2><span class="badge '+(z.success?"":"miss")+'">Final · '+outcome(z)+'</span></div>'+
       '<svg id="plot'+i+'" class="chart" viewBox="0 0 640 320" role="img" aria-label="Planned, simulated and estimated paths"></svg>'+
       '<svg id="rail'+i+'" class="rail" viewBox="0 0 640 32" role="img" aria-label="Scheduled camera pairs and contact"></svg>'+
-      '<div id="sample'+i+'" class="sample"></div><small id="velocity'+i+'"></small><div class="details">'+
+      '<div id="sample'+i+'" class="sample"></div><small id="velocity'+i+'"></small>'+
+      (gapStudy?speedCard(i):"")+'<div class="details">'+
       '<div><div class="label">Map error now</div><strong id="err'+i+'"></strong></div>'+
       '<div><div class="label">Off plan now</div><strong id="path'+i+'"></strong></div>'+
       '<div><div class="label">Final goal error</div><strong>'+mm(z.end_m)+'</strong></div></div>'+
