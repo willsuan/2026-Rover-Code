@@ -64,6 +64,10 @@ Each positive start receives 13 fixed requests in world coordinates. These are t
 
 For each predictor with a coordinate output, also report the error on endpoint differences between all pairs of verified options at the same start. A cyclic permutation of commands relative to recorded outcomes tests sensitivity to their alignment. A separate intervention zeroes the actuator history. Score verification, contact and loss Brier errors, five-bin calibration gaps and measured drift where travel samples exist. Report the error of high and low ensemble disagreement quartiles. Neither disagreement nor an empirical calibration estimate is an operating margin.
 
+### Does a correction depend on the action?
+
+Use an additional diagnostic on starts with two or more verified alternatives. Let `eᵢ` be the endpoint prediction error vector for option i and `b` its mean over the verified options of the same lift. The mean squared error is exactly the sum of the common offset term `‖b‖²` and the action-dependent term `mean ‖eᵢ − b‖²`. The latter also determines the mean squared error on endpoint differences between pairs, after multiplication by `2n/(n − 1)` for n options. Compute those terms in mm² per lift and compare each coordinate predictor with geometry and ridge using the same whole-start paired bootstrap. A smaller common offset alone does not demonstrate better prediction of *changes* between release commands. The latent endpoint comes from its independent probe. The direct policy does not predict coordinates and cannot enter this diagnostic. No model is refitted or re-ranked here.
+
 ## Motion forecasts for replay
 
 Freeze all policy parameters first. On the fit set alone, fit a ridge readout of corrections to a Cartesian rest-to-rest motion between the observed center and release estimate. Compare the analytic motion, a linear readout using the same features as `ridge`, and one augmented with the frozen latent ensemble's action features and predicted embeddings. The readouts cannot influence the selected action.
