@@ -33,3 +33,9 @@ Also raise the cost of margins under 35 mm. The finite search can still consider
 ## Final selection
 
 On the same 512 development requests, calibrated search before the extra thin-margin checks returned 318 contact-free arrivals, six drives with strikes and 158 declines. With the checks, six unsuccessful requests became successes and seven successes were lost, giving 317 arrivals, two drives with strikes and 163 declines. The earlier selected camera-return policy had 286 arrivals and 12 strikes. Retain the extra checks because they reduced observed strikes at a cost of one net arrival. All these counts include declines in the denominator. These exploratory comparisons reused development data and equivalent physical traces where the selected routes matched. Only the predeclared fresh roads can assess generalization.
+
+## Replay examples
+
+The fixed policy declined A17 and B165 because its estimated terminal tire separation was negative on both. Using the completed replay, the [parked-geometry check](README.md#check-the-requested-endpoint-after-replay) placed the rear-right suspension at the exact requested endpoint. It found a sphere inside the arm overlapping the actual block with 6.38 mm of slack on A17 and 11.09 mm on B165. Only the tire on B165 produced an overlap witness over the entire pose tolerance. These checks hold articulation fixed.
+
+A225 went the other way. The earlier method declined. The candidate considered 684 curves and reached the requested pose with 4.92 mm final position error and no non-tire strike. Its predicted minimum sampled gap was 23.80 mm with a 9.01 mm interpolation allowance. This is an illustrative development replay.

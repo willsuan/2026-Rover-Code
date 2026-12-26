@@ -47,7 +47,11 @@ python -m swept_clearance.drive "${panel[@]}" "${blocks[@]}" --verify
 python -m swept_clearance.score "${panel[@]}" "$D/results.json"
 python -m swept_clearance.score "${panel[@]}" "$D/results.json" --verify
 python -m swept_clearance.timing "${panel[@]}" "$D/timing.json"
-python -m swept_clearance.replay "${panel[@]}" "$D/dev.json" devA/17 devB/165
+examples=(devA/17 devA/225 devB/165)
+python -m swept_clearance.replay "${panel[@]}" "$D/dev.json" "${examples[@]}"
+python -m swept_clearance.replay "${panel[@]}" "$D/dev.json" "${examples[@]}" --verify
+python -m swept_clearance.witness "$D/dev.json" "$D/dev-witness.json"
+python -m swept_clearance.witness "$D/dev.json" "$D/dev-witness.json" --verify
 ```
 
 Each block can run separately. The first execution shares a simulation only for identical timed references, correction methods and hold reasons on one road. Verification regenerates each policy independently and checks exact archive bytes. Timing warms both methods, alternates order and summarizes per-road medians across three passes. It excludes simulated sensing, logging and extra verification work. A planning call starts with the parked rectified pair.
@@ -63,7 +67,7 @@ The standalone reader loads the frozen stereo network and fitted residuals. It r
 | `route` | 3 | Requested length, offset and bow in metres |
 
 ```sh
-python -m swept_clearance.camera "$R/height-models" "$D/residuals.json" \\
+python -m swept_clearance.camera "$R/height-models" "$D/residuals.json" \
   "$D/input.npz" "$D/review.json"
 ```
 
@@ -78,3 +82,11 @@ The `survey.pool` field samples up to 48 actually evaluated proposals, preservin
 For struck runs, `probe` reconstructs the first non-tire event using the true simulated box and suspension pose. It compares the parked and striking link geometries along both the intended and executed trajectories. These are post-drive diagnostics.
 
 A replay contains 411 state rows from 0 through 8,200 ms. Each body occupies seven entries in fixture order, with world x, y, z and quaternion x, y, z, w. Commands occupy 410 intervals. Each strike marker comes from the 2 ms solves. Replaying the exported cases requires exact agreement on the pose, terminal velocity and contact traces before rounding for display. A hold at time zero is a declined request. Do not represent it as a successful detour.
+
+## Check the requested endpoint after replay
+
+The separate `witness` reader moves the parked joints rigidly to the requested world pose. It checks the actual rectangular blocks in a completed replay. It samples spheres wholly contained inside the cylindrical wheels and suspension capsules. If a sphere's center is closer to a solid block than the radius, those two parts overlap.
+
+For the pose tolerance test, bound yaw displacement separately in x and y about the requested center. For a relative offset (u, v), the x bound is |u| (1 − cos 0.08) + |v| sin 0.08. Swap u and v for y. Evaluate the signed planar distance at the farthest corner of this interval box. Its increase under translation is at most the 80 mm position tolerance. Clamp the resulting planar distance at zero, combine it with the unchanged vertical separation and leave a further 0.020 mm reserve on the rounded display geometry.
+
+A positive slack is a conservative overlap witness for this rigid pose model. An empty list is inconclusive. A tire can climb a block, suspension joints move and the arrival score permits tire contact. Do not infer that a pose is physically unreachable from this diagnostic. Both the witness and the first-contact probe use privileged fixture geometry only after the drive.
