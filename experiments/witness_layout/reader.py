@@ -79,7 +79,7 @@ def sample(header, spec, receipt):
     return centers, q
 
 
-def review(folder, goal):
+def load(folder, goal):
     receipt, spec, z = R.load(folder)
     header, reference = C.C.load_metadata(folder / "witness.json")
     centers, q = sample(header, spec, receipt)
@@ -89,22 +89,19 @@ def review(folder, goal):
     ]
     if np.array_equal(*images):
         raise ValueError("repeated survey image")
-    observed = H.Review(
-        spec["cameras"],
-        z,
-        spec["jaw"],
-        images,
-        q,
-        goal,
-        T.A.Profile.issued(),
-        centers=centers,
-    )
+    inputs = (spec["cameras"], z, spec["jaw"], images, q, goal, T.A.Profile.issued())
+    return receipt, reference, header["layout"], centers, inputs
+
+
+def review(folder, goal):
+    receipt, reference, name, centers, inputs = load(folder, goal)
+    observed = H.Review(*inputs, centers=centers)
     return dict(
         format="receiving-witness-diagnostic-v1",
         source="synthetic",
         scope="offline-diagnostic",
         approval=False,
-        layout=header["layout"],
+        layout=name,
         centers_mm=centers,
         capture_sha256=receipt,
         reference_sha256=reference,

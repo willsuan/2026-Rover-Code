@@ -317,3 +317,43 @@ def test_software_pilot_has_an_entirely_occluded_eye_and_no_hand_intersection():
     )
     assert T.verdict(row, "relocated", "both", "independent")["state"] == "outside"
     assert not row["measurements"][T.RAW]["truth"]["hit"]
+
+
+def test_single_pose_agrees_even_when_reference_must_refuse(sample):
+    from . import single
+
+    row, payload, profile, layout = sample
+    bank = single.U.Bank.build(cache=False)
+    for key in (
+        "nominal",
+        "both",
+        "shared",
+        "coupled",
+        "encoder",
+        "missing",
+        "one",
+        "tilt",
+    ):
+        name = "relocated"
+        observation = inputs(row, payload, name, key, profile)
+        for method in ("independent", "adaptive"):
+            result = single.observe(observation, layout[name], method, bank)
+            single.verify(result, row["observed"][name][key]["review"])
+            assert result["solves"] <= 1
+            if key in ("tilt", "one", "encoder"):
+                assert result["solves"] == 0
+
+
+def test_single_context_cannot_run_a_second_diagnostic(sample):
+    from . import single
+
+    row, payload, profile, layout = sample
+    observation = inputs(row, payload, "native", "nominal", profile)
+    review = single.Single(
+        *observation, centers=layout["native"], bank=single.U.Bank.build(False)
+    )
+    review.decide("independent")
+    with pytest.raises(ValueError):
+        review.decide("occlusion")
+    with pytest.raises(ValueError):
+        review.result()
