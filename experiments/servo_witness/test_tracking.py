@@ -223,3 +223,25 @@ def test_bad_telemetry_or_images_never_promote_an_estimate(recording, episode, k
     path.write_bytes(canonical(raw))
     with pytest.raises(ValueError):
         reader.review(recording, episode[0]["plan"]["marker_mm"])
+
+
+def test_four_checked_captures_support_every_telemetry_replay(tmp_path, episode):
+    from . import demo, example
+
+    row, payload, _ = episode
+    entries = {k: demo.write(tmp_path / k, row, k, payload, False) for k in F.RENDERED}
+    clip = dict(observations=entries, marker_world_mm=row["plan"]["marker_mm"])
+    expected = row["observed"]
+    checked = example.recheck(tmp_path, clip, expected)
+    assert set(checked) == set(F.CASES)
+    assert checked["delay120"]["exposure"] == "nominal"
+    assert checked["noisy_small"]["exposure"] == "small"
+    for name, v in checked.items():
+        assert canonical(v["result"]) == canonical(expected[name])
+    changed = deepcopy(expected)
+    changed["glitch"]["diagnostics"]["history"]["reason"] = "different"
+    with pytest.raises(ValueError, match="changed telemetry"):
+        example.recheck(tmp_path, clip, changed)
+    entries["moved"]["tracking_sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="changed replay"):
+        example.recheck(tmp_path, clip, expected)
