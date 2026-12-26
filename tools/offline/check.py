@@ -23,6 +23,7 @@ MODULES = {
     "future_inputs": "_future_inputs",
     "ground_alignment": "_ground_alignment",
     "lease_v3": "_rover_pulse",
+    "rate_sampler": "_rate_sampler",
     "ray_visibility": "_ray_visibility",
     "recorded_motion": "_recorded_motion",
     "response_native": "_camera_response",

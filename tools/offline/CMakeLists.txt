@@ -12,6 +12,7 @@ foreach(component IN ITEMS
   add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../${component}" "${component}")
 endforeach()
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/action_latents/efficient" future_inputs)
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/action_latents/identification" rate_sampler)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/track_transfer/native" recorded_motion)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/stereo_odometry/trails" stereo_patch)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/stereo_mapping/cpu" stereo_mapping)
