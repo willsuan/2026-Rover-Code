@@ -23,3 +23,7 @@ def test_fine_clock_and_an_extra_endpoint_cannot_be_interchanged():
         M.read(event(endpoint=2), target)
     with pytest.raises(ValueError, match="timing"):
         M.read(event(k=9), target)
+
+
+def test_unsampled_windows_cover_every_missed_strike():
+    M.release(M.L.HERE, verify=True)

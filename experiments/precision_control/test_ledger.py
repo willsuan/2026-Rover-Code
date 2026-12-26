@@ -124,6 +124,5 @@ def test_gate_can_be_vetoed_by_one_adverse_arm():
     assert gate["failed"][0]["failures"] == ["more_strikes"]
 
 
-@pytest.mark.skipif(not (L.HERE / L.CSV).exists(), reason="measurements not released")
 def test_published_comparison():
     L.verify(L.HERE)

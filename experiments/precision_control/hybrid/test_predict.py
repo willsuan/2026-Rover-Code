@@ -116,3 +116,12 @@ def test_tails_and_both_clock_groups_can_veto_a_smaller_average():
     assert S.choose(groups)[1] == "identified"
     groups["all"]["methods"]["identified"]["last_m"]["p95"] = 1.0
     assert S.choose(groups) == ([], "native")
+
+
+def test_development_screen_belongs_to_the_original_combined_archive():
+    key = S.release(S.OUT, verify=True)
+    source = S.parse((S.first.HERE / S.first.JSON).read_bytes())
+    doc = S.parse((S.OUT / S.JSON).read_bytes())
+    assert key == "7c04ab7cee9e0dee09bbde4b81d2c4fbef14a6eefdc62fd27a05da3199d3293a"
+    assert doc["selected"] == "conditioned"
+    assert doc["manifest"] == source["origin"]["manifests"]["combined"]

@@ -26,3 +26,7 @@ def test_rounding_comparison_stops_before_a_different_request_changes_motion():
     b["motion"][1, 0] = 1e-10
     with pytest.raises(ValueError, match="before"):
         blind.measure(a, b)
+
+
+def test_all_blind_trajectories_are_accounted_for():
+    blind.release(blind.L.HERE, verify=True)

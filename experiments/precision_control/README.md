@@ -2,6 +2,8 @@
 
 [Fixed controller comparison](PROTOCOL.md) · [Velocity follow-up](VELOCITY.md) · [Scoring and example selection](REVIEW.md) · [Frozen pose model](../precision_motion/SELECTION.md)
 
+**[Position results and paired examples](RESULTS.md)** · [Downloadable offline review](evidence/review.html) · [Separate outage experiment](hybrid/README.md)
+
 Both experiments are disconnected computer simulations. Each policy starts with the same requested path, simulated parked disparity, measured origin, mechanical fixture and noise sequence. Its own requests then change its simulated motion, gyro readings and stereo imagery. A route refused before departure remains in the denominator. The controller receives no wheel readings or subsequent position fixes. An independent contact or tilt latch can inhibit a request. Physical motion, including any continued motion after inhibition, is scored separately.
 
 There is no hardware transport, route authority, calibration procedure or timing guarantee. The simulated wheel servo still has internal state. The scene is static and the mount, suspension, control response and tire interactions are provisional. Blind motion after an available parked survey is a stress diagnostic. A real loss of vision would need an independently validated response.
@@ -25,6 +27,12 @@ The compact evidence can be checked without a renderer. Use the repository root,
 export PYTHONPATH="$PWD/experiments:$PWD/ros2_ws/src/rover_replay"
 python -m precision_control.ledger
 python -m precision_control.velocity.ledger
+p=experiments/precision_control
+python -m precision_control.interventions "$p/evidence" "$p/evidence" --verify
+python -m precision_control.returns "$p/evidence" "$p/evidence" --verify
+python -m precision_control.blind "$p/evidence" --verify
+python -m precision_control.missed "$p/evidence" --verify
+python -m precision_control.hybrid.screen "$p/hybrid/evidence" --primary "$p/evidence" --verify
 ```
 
 The two ledgers independently check every row's position in the design, timing, label criteria, refusal and contact consistency. They recreate the paired bootstrap comparisons, disagreement IDs and decision from the CSV files. The score includes all supplied requests. Drift, terminal error and request variation are summarized over all **departures**, including later holds and strikes. Repeated optical interventions share base roads. Only the separately drawn combined blocks in the velocity follow-up are pooled.
