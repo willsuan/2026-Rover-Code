@@ -128,3 +128,34 @@ The [small recorded input](D172.json) supports exact [standalone reproduction](R
 A reaction delay can change the steering as well as the distance traveled. The physical margin depends on the simulated drivetrain and terrain. These examples establish neither an allowable delay nor a braking distance for a real rover.
 
 [Reproduction](README.md#reconstruct-a-passive-suspension-warning) checks the original traces, 169 signaling policy runs and 684 distinct cut-time replays. A confirmed signal may select the same cut as a delayed one. The repeated result has SHA-256 `9f6255aa36efde0856ada6ba16b4993205e1e77c0798f67d12abdb15d2b4cb91`. The [compact ledger](evidence/README.md) retains each cut's first strike verdict and timing.
+
+## Can 20 ms change the result?
+
+A separate diagnostic after inspecting the results used the two [standalone examples](README.md#small-standalone-delay-example). It holds the original observations, alarm and steering history fixed up to the cut. Every 20 ms from zero through 600 ms after that alarm, it repeats the zero request on a fresh copy, including cuts after an original strike. Each branch retains the corresponding unchanged prefix. The numbers describe a grid on two selected examples. They cannot establish a reaction threshold.
+
+* **B/129** cleared at delays of 0 through 100 ms on the nominal grid and struck at every delay from 120 ms onward. At +120 ms the first strike was at 3,930 ms. At +200 ms it was at 3,816 ms. From +260 ms through +600 ms it matched the original 3,802 ms event.
+* **D/172** struck at all 31 delays despite the unchanged drive clearing. The earliest strike, 3,046 ms, occurred at +200 ms. At +0, contact began at 3,558 ms. At +600 it began at 3,292 ms.
+
+### Sensitivity to the mechanical model
+
+Change one parameter at a time. The queue changes by one 20 ms command on both sides. The response times change by 10% on both sides. The obstacle is the first block on B/129 and the second on D/172. Lateral shifts follow the simulation's y axis. The table uses the original 2 ms solver step. Each range lists the sampled **extra delays that struck**, inclusive. “All” covers every tested delay. “None” means every tested cut avoided a strike. No permanent cut earns an arrival.
+
+| Change | B/129 uncut | B/129 strike delays ms | D/172 uncut | D/172 strike delays ms |
+| --- | --- | ---: | --- | ---: |
+| Nominal | Hit | 120–600 | Clear | All |
+| Payload −2 kg | Hit | 40–600 | Clear | All |
+| Payload +2 kg | Hit | 280–600 | Clear | 0–580 |
+| Queue −20 ms | Hit | 120–600 | Clear | All |
+| Queue +20 ms | Hit | 120–600 | Clear | All |
+| Response times −10% | Hit | 20–600 | Hit | All |
+| Response times +10% | Clear | None | Clear | 0–580 |
+| Height −5 mm | Clear | None | Clear | None |
+| Height +5 mm | Hit | 20–600 | Hit | All |
+| Block y −15 mm | Hit | All | Hit | All |
+| Block y +15 mm | Clear | None | Clear | 80–440 |
+
+On D/172 with y shifted +15 mm, both the earliest and latest cuts avoided strikes, but the intermediate cuts caused one. A single boundary between success and failure cannot summarize that behavior.
+
+Across 1, 2 and 4 ms integration steps, all 22 uncut verdicts and 679 of 682 cut verdicts agreed. The 4 ms step removed two B/129 strikes, at +280 ms with 2 kg more payload and +20 ms with the block 5 mm taller. It added a D/172 strike at +600 ms with 2 kg more payload. Those margins are sensitive to solver resolution.
+
+The [delay table](evidence/delay_profile.csv) covers 66 unchanged references and 2,046 branches. Repeating the entire procedure reproduced SHA-256 `eea459e3d5337c69daadd8da29211988c67e68afccbafa8aec6a8eabd4e1c584`. This diagnostic reuses the original four cuts and a subset of the B/129 sensitivity settings. It adds no independent roads.
