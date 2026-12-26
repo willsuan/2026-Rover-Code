@@ -1,0 +1,25 @@
+# A heading check that never takes a position fix
+
+[Earlier attitude filter](../attitude.py) · [Camera-only comparison](../trails/PROTOCOL.md) · [Sparse position anchors](../anchors/README.md)
+
+The reduced stereo path gave accurate distance estimates over short windows yet accumulated an extra 1.65 m of lateral error across a 268 m connected prefix on section 04. The missed change in direction matters. A good chord length alone is compatible with a rotated path. This follow-up tests whether asynchronous independent direction measurements can limit heading drift and whether they can make a confident error worse.
+
+## What data are available
+
+Use the [University of Toronto traverse records and sensor calibration](https://asrl.utias.utoronto.ca/datasets/devon-island-rover-navigation/rover-traverse.html). Credit P. T. Furgale, P. Carle, J. Enright and T. D. Barfoot, *The Devon Island Rover Navigation Dataset*, International Journal of Robotics Research, 2012. This is a pushcart with an inclinometer and a dedicated sun sensor. No CU rover is known here to have a sun sensor. Its analogue would require independent measured directions and a validated extrinsic calibration. A generated horizon, the location of a bright pixel or the camera's own estimated rotation cannot stand in for an independent measurement.
+
+Keep the original rectified stereo intrinsics and the two readers frozen at the [earlier selection](../trails/TUNING.md). Each reader uses unadjusted metric motion. Hold the same measured initial camera-to-ENU attitude for all methods. The dataset's organizers estimated that attitude using stationary sun and inclination measurements. Each sensor observation in the rest of the replay comes from the raw angle logs with its own capture time. Use the published [site center](https://asrl.utias.utoronto.ca/datasets/devon-island-rover-navigation/) and UTC date for a [solar ephemeris approximation](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) independent of the trajectory. Neither the pose reader nor any filter reads GPS positions. Use the camera's topocentric position record only once estimates are sealed. Preserve measured start orientation and all axis signs. Do not align an estimated track to the GPS path.
+
+Use image and sensor **timestamps alone** to choose the two unused sections with the largest count of intervals before a 3 s camera gap. Section 05 offers 1,150 and section 11 offers 819. Both have more than 200 raw measurements of each direction on that prefix. No position, angle or imagery from these sections is used for development. Keep their prefix scores closed until after the code, settings and selection are committed. If the visual stream breaks earlier, preserve the lost portion. This selection favors long sequences with directional evidence and cannot support a claim about the entire expedition.
+
+## Experiment
+
+Work on section 22, 20, 12, 04 and 18 as development routes only. Retain the 21 immediate loss and 08 short-travel launch as functional checks. Compare vision, tilt, the previous tilt plus single anchored solar cue, and absolute solar direction updates. Test robust rotation fusion with independent tilt, large innovation rejection, stale and missing updates, and optionally a change in the visual heading bias. Each result must be causal at the second exposure of each pair. Never revise an older pose. Keep a missing or stale sensor explicit. Estimate only through the uninterrupted launch prefix. Calibration and solver parameters are common across sections.
+
+Select one method on the reduced-feature development routes by mean per-route RMS horizontal error divided by survey arc length. Give all five routes equal weight. Retain all comparisons. Freeze the code, settings, measured inputs and selected method before the two new routes. Include these fixed diagnostic interventions on the same readings at test time.
+
+* Suppress the sun for the middle third of the prefix. Keep tilt measurements and the visual increments.
+* Rotate every seventh sun direction by 30 degrees around the local measured camera vertical, preserving a unit vector. Where a contemporaneous gravity direction is unavailable, use the nominal sensor vertical with that limitation explicit.
+* Introduce a persistent 3 degree heading error into the solar observations from one third onward. Include the injected change, counts and final effect. A smooth bias may be indistinguishable from true motion. Verify that missing readings reduce to the corresponding unaided method.
+
+Compare both camera paths. For the primary **reduced** path require lower horizontal RMS and terminal horizontal error on each new uninterrupted prefix than both vision and the older anchored tilt-plus-sun reader. Require all visual intervals to remain covered and no attempt to move through a gap. Show absolute altitude error, peak horizontal error, 10 m bearing and 3D chord errors, update counts and the effect of each fault. A pass only supports further offline tests on a rig with the required sensors. Keep the stronger comparison to full-size features visible and report adverse outcomes even on a pass.
