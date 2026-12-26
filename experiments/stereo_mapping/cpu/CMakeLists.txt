@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.21)
+project(stereo_mapping_cpu LANGUAGES CXX)
+
+find_package(Python 3.11 REQUIRED COMPONENTS Interpreter Development.Module)
+find_package(pybind11 CONFIG REQUIRED)
+pybind11_add_module(_mapping_cpu MODULE NO_EXTRAS mapping.cpp)
+target_compile_features(_mapping_cpu PRIVATE cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+  target_compile_options(_mapping_cpu PRIVATE
+    -Wall -Wextra -Wpedantic -Werror -fno-fast-math -ffp-contract=off)
+endif()
+if(APPLE)
+  find_library(VECLIB Accelerate REQUIRED)
+  target_link_libraries(_mapping_cpu PRIVATE "${VECLIB}")
+  target_compile_definitions(_mapping_cpu PRIVATE MAPPING_ACCELERATE ACCELERATE_NEW_LAPACK)
+endif()
