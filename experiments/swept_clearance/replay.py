@@ -14,7 +14,7 @@ from drive_review import export as viewer
 from rover_replay.records import canonical, digest, seal
 from terrain_forecast.preview import RES, X_MIN, Y_MIN
 
-from . import drive, geometry, planner, score
+from . import capture, drive, geometry, planner, score
 
 
 def png(gray):
@@ -142,15 +142,15 @@ def course(setup, recipe, package, arrays):
 def build(setup, root, examples):
     courses, sources = [], {}
     for label in examples:
-        block, number = label.split("/")
-        index = int(number)
-        if block in ("devA", "devB"):
+        block = label.split("/")[0]
+        part, seed, index = capture.resolve(label)
+        if block in capture.DEVELOPMENT:
             # Development clips are regenerated, never counted as fresh roads.
             recipe = dict(
                 block=block,
-                part="combined",
+                part=part,
                 lag=0,
-                seed=771941 if block == "devA" else 771961,
+                seed=seed,
                 arms=["selected", "candidate"],
             )
             row, arrays = drive.produce(recipe, setup, index, reuse=False)

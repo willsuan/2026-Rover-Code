@@ -58,7 +58,7 @@ Each block can run separately. The first execution shares a simulation only for 
 
 ## Review one saved measurement
 
-The standalone reader loads the frozen stereo network and fitted residuals. It requires neither MuJoCo nor a live camera. Use the same calibrated synthetic optics as the study. Save three NumPy arrays in a local `.npz` file with the following exact names.
+The standalone reader loads the frozen stereo network and fitted residuals. It requires neither MuJoCo nor a live camera. Use the same calibrated synthetic optics as the study. Use `capture` in the full simulation environment to reproduce a synthetic measurement. It regenerates the parked pair and saves just three arrays for review. The reader also accepts local `.npz` files with these exact names.
 
 | Name | Shape | Meaning |
 | --- | --- | --- |
@@ -67,8 +67,14 @@ The standalone reader loads the frozen stereo network and fitted residuals. It r
 | `route` | 3 | Requested length, offset and bow in metres |
 
 ```sh
+# In the full environment, before copying the .npz to a review machine.
+python -m swept_clearance.capture devA/225 "$D/input.npz"
+python -m swept_clearance.capture devA/225 "$D/input.npz" --verify
+# On the review machine, with both native sweep modules.
 python -m swept_clearance.camera "$R/height-models" "$D/residuals.json" \
   "$D/input.npz" "$D/review.json"
+python -m swept_clearance.camera "$R/height-models" "$D/residuals.json" \
+  "$D/input.npz" "$D/review.json" --verify
 ```
 
 The JSON contains inferred geometry, route offsets, the sampled gap, a travel allowance, support and the reason for any refusal. A null gap means no block was inferred or no path was selected. Output offsets describe the requested curve for inspection. There are no wheel commands.
