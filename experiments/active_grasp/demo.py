@@ -288,6 +288,30 @@ def color_strip(pair, rgb, z, d, thresholds, measured):
     )
 
 
+def measured_end(plan):
+    """Axial observations in the same world frame as the handle center."""
+    from . import precise
+
+    d = plan.choices["all_sites"]
+    p = d.choice.pick
+    a = precise.axis(p.chosen.angle)
+
+    def point(x):
+        return precise.shift_point(p.anchor.point, a, x)
+
+    estimate = plan.estimates["learned"]
+    eyes = plan.eyes["learned"]
+    return dict(
+        anchor_m=p.anchor.point,
+        nominal_top_z_m=TABLE + 0.032,
+        tail_m=[point(x) for x in eyes] if eyes else [],
+        center_m=point(estimate.center_m) if estimate else None,
+        center_bounds_m=[point(estimate.lo), point(estimate.hi)] if estimate else [],
+        lever_lo_m=precise.B.shift(p) - estimate.hi if estimate else None,
+        minimum_m=precise.MIN_LEVER,
+    )
+
+
 def export(
     folder,
     name,
@@ -300,6 +324,7 @@ def export(
     verify=False,
     *,
     thresholds=None,
+    offsets=None,
 ):
     identifier(name)
     if item.label != "pick":
@@ -307,6 +332,8 @@ def export(
     spec, rgb, depth = calibrate.unpack(item)
     record = R.prepare(spec, rgb, depth)
     strip = None
+    if offsets is not None and thresholds is None:
+        raise ValueError("missing color calibration")
     if thresholds is None:
         result = P.inspect(spec, rgb, depth, readers, model, limits, only="guarded")
         available = result.decisions
@@ -315,18 +342,33 @@ def export(
         b = bundles.Bundle(readers, model, limits)
         outcome = confirm.inspect(spec, rgb, depth, b, thresholds)
         result = outcome.prior
-        available = outcome.decisions
-        methods = dict(
-            baseline="guarded" if kind == "prevented" else "baseline",
-            fused="corroborated",
-        )
+        if offsets is None:
+            available = outcome.decisions
+            source = "guarded"
+            methods = dict(
+                baseline="guarded" if kind == "prevented" else "baseline",
+                fused="corroborated",
+            )
+        else:
+            from . import precise
+
+            plan = precise.inspect(spec, rgb, depth, b, thresholds, offsets)
+            available = plan.choices
+            if available["all_sites"] != outcome.decisions["all_sites"]:
+                raise ValueError("different source proposal")
+            source = "stationary"
+            methods = (
+                dict(baseline="all_sites", fused="lever")
+                if kind == "balance_hold"
+                else dict(baseline="lever", fused="placed")
+            )
         strip = color_strip(
             record.final,
             rgb,
             depth,
-            available["guarded"],
+            outcome.decisions[source],
             thresholds,
-            outcome.scores["guarded"],
+            outcome.scores[source],
         )
     selected = {k: available[v] for k, v in methods.items()}
     outcomes = T.score(item, selected, profile=archive.previous.PROFILE)
@@ -394,6 +436,8 @@ def export(
         axial_missing=0,
         **frame(item),
     )
+    if offsets is not None:
+        doc["handle"] = measured_end(plan)
     path = folder / (name + ".json")
     key = R.save(path, canonical(doc) + b"\n", verify)
     return dict(id=name, file=path.name, kind=kind, sha256=key)
@@ -491,6 +535,32 @@ def confirmed(root, key, limits):
             yield found[tag]
 
 
+def placements(root, readers):
+    """First 10 mm gain and regression, and first correctly withheld lost grip."""
+    from . import precision_trial as trial
+
+    found = {}
+    for part in ("small", "stress", "solid", "mixed"):
+        rows, _ = trial.load(root, part, readers)
+        for row in rows:
+            d = row["outcomes"]
+            before, after = d["lever"], d["placed"]
+            if d["all_sites"]["lost"] and not before["proposed"]:
+                tag = "balance_hold"
+            elif before["verified"] and not before["within_10"] and after["within_10"]:
+                tag = "precision_gain"
+            elif before["within_10"] and not after["within_10"]:
+                tag = "precision_regression"
+            else:
+                continue
+            if tag not in found:
+                i = row["index"]
+                found[tag] = (f"placement-{part}-{i}", tag, trial.fixture(part, i), d)
+    for k in ("precision_gain", "balance_hold", "precision_regression"):
+        if k in found:
+            yield found[k]
+
+
 def maps_only(folder, b, verify=False):
     """Supply static pilot views without launching a contact trial."""
     examples = []
@@ -529,15 +599,29 @@ def main():
         type=Path,
         help="Second-study thresholds. Use that study's archive.",
     )
+    p.add_argument(
+        "--placement",
+        type=Path,
+        help="Third-study offsets. Requires --confirmation and a placement archive.",
+    )
     a = p.parse_args()
     b = bundles.load()
+    if a.placement and not a.confirmation:
+        p.error("--placement requires --confirmation")
     if a.confirmation and not a.archive:
         p.error("--confirmation requires --archive")
     if a.maps_only:
         print(maps_only(a.output, b, a.verify))
         return
-    thresholds = None
-    if a.confirmation:
+    thresholds = offsets = None
+    if a.placement:
+        from . import precision_trial
+
+        readers = precision_trial.Readers.load(a.confirmation, a.placement)
+        thresholds = readers.thresholds
+        offsets = readers.offsets
+        cases = placements(a.archive, readers)
+    elif a.confirmation:
         thresholds, key = confirm.limits(a.confirmation)
         cases = confirmed(a.archive, key, thresholds)
     else:
@@ -555,6 +639,7 @@ def main():
             expected=expected,
             verify=a.verify,
             thresholds=thresholds,
+            offsets=offsets,
         )
         print(entry, flush=True)
         episodes.append(entry)
