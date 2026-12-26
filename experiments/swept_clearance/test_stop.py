@@ -133,3 +133,22 @@ def test_pinned_warning_example_without_training_files():
     assert 0.14 < trials[3400]["travel_after_m"] < 0.16
     assert 3750 < trials[3600]["first_ms"] < 3900
     assert trials[3800]["first_ms"] == result["original"]["first_ms"]
+
+
+def test_adverse_stop_example_cannot_substitute_the_favorable_tape():
+    pytest.importorskip("_swept_clearance")
+    from . import stop_example
+
+    with pytest.raises(ValueError, match="D/172 source changed"):
+        stop_example.load(stop_example.FIXTURE.read_bytes(), road="D/172")
+    result = stop_example.demonstrate(road="D/172")
+    assert result["alarms"]["twist"] == 2400
+    assert result["alarms"]["confirmed"] == 2600
+    assert result["original"]["first_ms"] is None
+    branches = result["branches"]
+    assert set(branches) == {2400, 2500, 2600, 2800}
+    for t, data in branches.items():
+        assert not data["prefix_strike"]
+        assert data["first_ms"] > t and data["geometry"] == "arm_wheel_front_right"
+    assert branches[2400]["first_ms"] > branches[2800]["first_ms"]
+    assert branches[2400]["travel_after_m"] > 0.3

@@ -1,4 +1,4 @@
-"""Reconstruct the small B/129 simulator regression from its verified source."""
+"""Reconstruct one small simulator regression from its verified source."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ from pathlib import Path
 
 import numpy as np
 from rover_replay.records import canonical, digest, seal
-from . import drive, replay, score, stop_trial, warning, warning_score
+from . import drive, replay, score, stop_example, stop_trial, warning, warning_score
 
 
-def build(setup, root):
-    recipe, package, arrays, source = replay.fetch(setup, root, "B/129")
+def build(setup, root, road="B/129"):
+    recipe, package, arrays, source = replay.fetch(setup, root, road)
     name = "candidate"
     i = recipe["arms"].index(name)
     row = package["cases"][name]
@@ -39,7 +39,7 @@ def build(setup, root):
     return dict(
         format="swept-stop-example-1",
         scope="synthetic",
-        road="B/129",
+        road=road,
         arm=name,
         source=source,
         residuals=setup.key,
@@ -69,12 +69,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     drive.arguments(p)
     p.add_argument("fixture", type=Path)
+    p.add_argument("--road", choices=stop_example.EXAMPLES, default="B/129")
     p.add_argument("--verify", action="store_true")
     args = p.parse_args()
-    data = canonical(build(drive.Setup.open(args), args.out)) + b"\n"
+    data = canonical(build(drive.Setup.open(args), args.out, args.road)) + b"\n"
     if args.verify:
         if data != args.fixture.read_bytes():
-            raise ValueError("different B/129 example")
+            raise ValueError(f"different {args.road} example")
     else:
         seal(args.fixture, data)
     print(len(data), digest(data))

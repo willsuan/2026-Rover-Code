@@ -1,4 +1,4 @@
-"""Reproduce a single simulated warning, contact and delayed stop from B/129."""
+"""Reproduce a warning and the consequences of four simulated reaction delays."""
 
 from __future__ import annotations
 
@@ -19,10 +19,20 @@ FIXTURE = Path(__file__).with_name("B129.json")
 SHA256 = "8585b50077f8933a04ad2e21209272851d647996641a0b3419bbedb92400d5c8"
 
 
-def load(raw=None):
-    data = FIXTURE.read_bytes() if raw is None else raw
-    if digest(data) != SHA256:
-        raise ValueError("B/129 source changed")
+EXAMPLES = {
+    "B/129": (FIXTURE, SHA256),
+    "D/172": (
+        Path(__file__).with_name("D172.json"),
+        "4772df1d32cb2da5e0463f04f6f486a2c92fefb5a9b890d5db8dcab765c7b992",
+    ),
+}
+
+
+def load(raw=None, *, road="B/129"):
+    fixture, expected = EXAMPLES[road]
+    data = fixture.read_bytes() if raw is None else raw
+    if digest(data) != expected:
+        raise ValueError(f"{road} source changed")
     return parse(data)
 
 
@@ -87,8 +97,8 @@ def nearest(course, raw, cut, trial):
     return min((b["nearest"] for b in obstacles), key=lambda x: x["gap_m"])
 
 
-def demonstrate(*, verify=False, gaps=False):
-    example = load()
+def demonstrate(*, verify=False, gaps=False, road="B/129"):
+    example = load(road=road)
     alarms = observe(example["sensors"])
     cuts = stop_trial.schedule(alarms)
     # Neither the ground nor the archived demands are visible to the detector.
@@ -112,6 +122,7 @@ def demonstrate(*, verify=False, gaps=False):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--road", choices=EXAMPLES, default="B/129")
     p.add_argument(
         "--verify", action="store_true", help="require exact stored trace fingerprints"
     )
@@ -121,18 +132,13 @@ def main():
         help="replay physical capsule gaps in the full environment",
     )
     args = p.parse_args()
-    result = demonstrate(verify=args.verify, gaps=args.gaps)
+    result = demonstrate(verify=args.verify, gaps=args.gaps, road=args.road)
     alarm = result["alarms"]["twist"]
     base = result["original"]
-    print("B/129 candidate, selected synthetic illustration")
+    print(f"{args.road} candidate, selected synthetic illustration")
     print("First twist warning", alarm, "ms")
-    print(
-        "Original first strike",
-        base["first_ms"],
-        "ms, peak",
-        round(base["peak_n"], 2),
-        "N",
-    )
+    event = "none" if base["first_ms"] is None else f"{base['first_ms']} ms"
+    print(f"Original first strike {event}, peak {base['peak_n']:.2f} N")
     print("Delay ms   Cut ms   First strike ms   Peak N   Travel after cut mm")
     for t, r in result["branches"].items():
         first = "none" if r["first_ms"] is None else str(r["first_ms"])

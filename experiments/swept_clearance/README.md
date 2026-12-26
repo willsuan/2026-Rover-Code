@@ -4,6 +4,13 @@
 
 This experiment chooses a route in a disconnected simulator. A parked stereo pair, a measured startup pose and the requested route are its only inputs. The viewer shows physical outcomes after the choice. There is no actuator, radio or ROS interface.
 
+## Findings
+
+* [Single-survey routes](RESULTS.md) gained 21 contact-free arrivals across 1,024 requests but missed the registered criterion for changing the reference. Ten old strikes disappeared on newly declined requests.
+* [Choosing between two routes](GATE_RESULTS.md) recovered 11 net arrivals in 512 comparisons. A simpler wheel-demand rule reached two more targets than the learned gate. Both introduced new failures in at least one environment.
+* [Passive warnings](WARNING_RESULTS.md) fired before several strikes and also on successful drives. [Stopping on those warnings](STOP_RESULTS.md) introduced two new strikes in the independent candidate block. [B/129](B129.md) illustrates why actuator delays matter.
+* [Paired outcomes](evidence/README.md) provide the CSV, JSON summary, units, counts and an independent reader. The route, gate, warning and stop comparisons reuse 1,408 distinct simulated requests.
+
 ## What changes
 
 1. Run the frozen [image agreement network](../stereo_height/RESULTS.md). Form connected regions at a segmentation score of 0.35, keeping at least five cells. Estimate four edges and a top height per region. A robust ridge fit refines the edges using region shape, score moments and range. Add 6 mm to the fitted height for near blocks and 10 mm for blocks starting at least 1.65 m away. Extend the near face of a close block by 100 mm when measured support just in front of it falls below half.
@@ -170,6 +177,8 @@ python -m swept_clearance.stop_view "${branches[@]}"
 python -m swept_clearance.stop_view "${branches[@]}" --verify
 ```
 
+To reproduce the adverse cases, repeat the display commands from `cases=` onward with `cases=(D/172 D/255 D/32 D/66 D/204 C/24 changed/58)`. Use distinct filenames for the four output files, for example `adverse.json`, `adverse-warning.json`, `adverse-stop.json` and `adverse-crossing.json`. These cases were chosen after inspecting the registered results.
+
 A short pipeline check can use the smoke score and separate file names. The smoke examples may not contain any alerts. The physical intervention regression in `test_stop.py` also checks a known case where introducing a zero demand produces a new strike.
 
 ### Reading the timing views
@@ -182,7 +191,7 @@ Join each additional file to the replay using its SHA-256 source, case ID, run I
 
 ## Small standalone delay example
 
-[B129.json](B129.json) records a selected simulation failure. The [case study](B129.md) compares all four delays, fine shaft gaps and model sensitivity. Its sensor section contains the measured origin, estimated boxes, original timed path and the two pose streams and single completed body-velocity reading at each decision. The hidden scene and original simulated demands live in a separate section. The warning is recomputed before the physical playback. No training directory, archived video or full drive panel is needed.
+[B129.json](B129.json) and [D172.json](D172.json) record opposite outcomes. An immediate stop prevented a strike on [B/129](B129.md) and caused a strike on [D/172](STOP_RESULTS.md#independent-block-d). Each sensor section contains the measured origin, estimated boxes, original timed path and the two pose streams and single completed body-velocity reading at each decision. The hidden scene and original simulated demands live in a separate section. The warning is recomputed before the physical playback. No training directory, archived video or full drive panel is needed.
 
 Use the same Python, NumPy, OpenCV and MuJoCo versions as the [offline build](../../tools/offline/README.md), plus CMake, Ninja and pybind11. In a fresh directory outside the repository set `D` and run from the repository root.
 
@@ -194,13 +203,16 @@ cmake --build "$D/standalone"
 export PYTHONPATH="$D/standalone:$PWD/experiments:$PWD/ros2_ws/src/rover_replay:$PWD/ros2_ws/src/perception"
 python -m swept_clearance.stop_example
 python -m swept_clearance.stop_example --verify
+python -m swept_clearance.stop_example --road D/172 --verify
 ```
 
 Exact verification checks the alarm times and original and alternate trajectories against stored joint-position and force fingerprints. Rebuilding with another processor, numerical library or solver can change these bytes. With the full environment restored, including the paths and model directories in the reproduction section, check the source extraction and optional articulated gap probes.
 
 ```sh
 python -m swept_clearance.stop_extract "${panel[@]}" experiments/swept_clearance/B129.json --verify
+python -m swept_clearance.stop_extract "${panel[@]}" experiments/swept_clearance/D172.json --road D/172 --verify
 python -m swept_clearance.stop_example --verify --gaps
+python -m swept_clearance.stop_example --road D/172 --verify --gaps
 ```
 
 ### Checking how much the example depends on the simulator
