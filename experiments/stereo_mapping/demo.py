@@ -13,7 +13,7 @@ from rover_replay.records import parse
 from stereo_odometry import motion
 from stereo_odometry.window.source import resolve
 from study_io.opencv import serial
-from . import cloud, collect, filter, geometry as g, memory, quarry, render
+from . import cloud, collect, filter, geometry as g, memory, quality, quarry, render
 
 
 def traverse(root, section, start, frames):
@@ -50,8 +50,12 @@ def export(stream, output: Path, metadata, model=None):
     serial()
     cv.setRNGSeed(collect.SEED)
     models, identity = (None, None) if model is None else filter.load(model)
+    reliability = None
     if model is not None:
-        synthetic = parse(model.read_bytes()).get("domain") == "quarry"
+        bundle = parse(model.read_bytes())
+        synthetic = bundle.get("domain") == "quarry"
+        if synthetic:
+            reliability = quality.Model.load(bundle)
         if synthetic != (metadata["kind"] == "procedural"):
             raise ValueError("mapping model domain mismatch")
     output.mkdir(exist_ok=False, parents=True)
@@ -71,7 +75,7 @@ def export(stream, output: Path, metadata, model=None):
         def fixed(label, data):
             return image(label, np.rint(256 * data).clip(0, 65535).astype(np.uint16))
 
-        stats = {}
+        stats, diagnostics = {}, {}
         pred = baseline = support = scale = step = None
         if history is None:
             t0 = t
@@ -83,6 +87,18 @@ def export(stream, output: Path, metadata, model=None):
             step, one, rich, seen_one, seen, spread = predict(
                 history, pair.left, models
             )
+            if reliability is not None:
+                geometry = reliability.image(history.pair, pair.left, step)
+                scores = np.rint(geometry.probability * 255).astype(np.uint8)
+                diagnostics = dict(
+                    geometry_confidence=image("geometry-confidence", scores),
+                    projected_disparity=fixed(
+                        "projected-disparity", np.where(seen, step.right_prior.d, 0)
+                    ),
+                    corrected_disparity=fixed(
+                        "corrected-disparity", geometry.disparity
+                    ),
+                )
             pose = step.pose
             transform = transform @ motion.invert(pose.current_from_previous)
             one = np.rint(one).astype(np.uint8)
@@ -101,6 +117,12 @@ def export(stream, output: Path, metadata, model=None):
                 "inliers": pose.inliers,
                 "median_px": pose.median_px,
             }
+            if reliability is not None and ref is not None:
+                gate = geometry.probability >= quality.CUTOFF
+                stats["geometry_coverage"] = float(gate.mean())
+                if gate.any():
+                    correct = quality.good(step.right_prior.d, ref.right_d)
+                    stats["geometry_failure"] = float((~correct[gate]).mean())
         history = memory.update(pair, step)
         surfels.append(
             cloud.samples(
@@ -136,6 +158,7 @@ def export(stream, output: Path, metadata, model=None):
                 scale=scale,
                 stats=stats,
                 **extra,
+                **diagnostics,
             )
         )
         last_t = t
