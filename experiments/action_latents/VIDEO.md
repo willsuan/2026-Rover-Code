@@ -28,3 +28,44 @@ python -m action_latents.video_audit "$data/source" "$data/video-fp32" \
 ```
 
 The optional `--verify` flag requires the same feature audit. Timings are always kept separately.
+
+## Does lower precision preserve decisions?
+
+After fixing the [two fits and the calibration](locks/evaluation.json), replay the original screens using BF16 features. Count changed decisions for one forward goal and for all five goals together. These are held results. The [independent recount](recount.py) checks all three selectors.
+
+| Panel | Model | Admitted flags changed | Forward pick changed | All endpoint picks changed | All direct picks changed | All latent picks changed |
+|---|---|---:|---:|---:|---:|---:|
+| Nominal, 2,048 | Frozen | 2 | 4 | 12 | 14 | 13 |
+| Nominal | Combined | 2 | 2 | 12 | 14 | 12 |
+| Geometry, 1,024 | Frozen | 3 | 2 | 6 | 6 | 9 |
+| Geometry | Combined | 2 | 1 | 6 | 6 | 5 |
+| Lag and grip, 1,024 | Frozen | 4 | 2 | 11 | 22 | 16 |
+| Lag and grip | Combined | 2 | 1 | 3 | 8 | 5 |
+
+The nominal forward setting used 369 useful choices in FP32 and 366 in BF16 with the frozen encoder. The corresponding combined figures were 357 and 358. Both precisions selected zero strikes on the three panels with the strict screen. Across the panels the BF16 frozen variant added one hold and removed two. The BF16 combined variant removed three. Keep the original arithmetic when reproducing the study.
+
+## Smaller inputs after selection
+
+This separate sensitivity check uses the original **development set only**, scored with the now fixed calibration. A smaller input must have matching rotary positions. The [scale reader](video_size.py) resets the patch width in every encoder layer and checks the pooled layout. It runs one history at a time with FP16 weights rather than per-call weight casting. Two passes on the M4 ran the sizes in opposite orders. All 5,120 feature records repeated byte for byte. Library scheduling was shared with other processes. Count forward-goal changes versus A100 FP32 at 256 pixels with the same weights downstream.
+
+| Side in pixels | Median ms, pass 1 / 2 | 95th percentile ms, pass 1 / 2 | Changed, frozen / combined | Frozen Brier | Combined Brier |
+|---|---:|---:|---:|---:|---:|
+| 256 | 160.0 / 157.5 | 170.7 / 160.3 | 0 / 0 | .02081 | .02123 |
+| 192 | 96.2 / 96.6 | 98.5 / 103.6 | 14 / 42 | .02066 | .02213 |
+| 128 | 48.7 / 49.3 | 50.4 / 76.4 | 14 / 25 | .02571 | .02188 |
+| 96 | 39.2 / 38.1 | 43.2 / 44.0 | 11 / 28 | .02827 | .02390 |
+| 64 | 35.7 / 35.1 | 41.4 / 40.8 | 17 / 32 | .02867 | .02240 |
+
+The mixed 128-pixel version changed 127 of 5,120 endpoint choices across all goals. Reducing the grid changes the visual evidence and can affect calibration. At 256 pixels only one of the frozen direct actor's five-goal choices changed. A compact CPU model with the original inputs was much faster in this setup, even including its feature construction and final screen.
+
+To reproduce the exploratory check use a local directory `$data` with the source, observation and both video caches, a folder `$models` containing the two fitted heads, and the original calibration file `$cut`. Use the identities in [the index](locks/evaluation.json) for `$video` and `$identity`.
+
+```bash
+python -m action_latents.video_size "$data/source" "$data/video-fp32" \
+  "$checkpoint" "$out/scales" --timing "$out/first.json"
+python -m action_latents.video_size "$data/source" "$data/video-fp32" \
+  "$checkpoint" "$out/scales" --timing "$out/second.json" \
+  --sides 64 96 128 192 256 --verify
+python -m action_latents.size_decisions "$data" "$models" "$data" \
+  "$out/scales" "$cut" "$out/decisions.json" --video "$video" --identity "$identity"
+```
