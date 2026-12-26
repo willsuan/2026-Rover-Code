@@ -59,3 +59,14 @@ python -m ray_hazard.veto "$c" "$o" "$g/weights.json" "$g/gates.json" --verify
 ```
 
 For a smaller pipeline check, fit a new pilot predictor and limits in a fresh directory. Append `--pilot` consistently to the training, calibration, scoring, timing, example and both sensor archive commands. Use the original `confirmation.json` and `offsets.json` in either size. A pilot model is only accepted by pilot commands.
+
+## Check the published files
+
+The [checksums](SHA256SUMS) cover the full deterministic reports and example summaries. After running the documented commands, check the listed files from the repository root.
+
+```sh
+manifest="$PWD/experiments/ray_hazard/SHA256SUMS"
+(cd "$r" && shasum -a 256 -c "$manifest")
+```
+
+Use `--verify` on the respective reader, fit or replay command for an exact comparison of its own outputs. Timing measures the current host and produces no stable digest.
