@@ -7,7 +7,7 @@ from pathlib import Path
 import cv2 as cv
 from active_grasp import bundles
 from rover_replay.records import parse
-from . import decide, learn, models as M, replay, trial
+from . import bias, bias_report, decide, learn, models as M, replay, trial
 
 
 def main():
@@ -20,6 +20,9 @@ def main():
     p.add_argument("--thresholds", type=Path, default=root / "confirmation.json")
     p.add_argument("--offsets", type=Path, default=root / "offsets.json")
     p.add_argument("--policies", type=Path, default=Path(__file__).with_name("weights"))
+    p.add_argument(
+        "--corrected", action="store_true", help="Include common lift corrections"
+    )
     p.add_argument("--verify", action="store_true")
     p.add_argument("--pilot", action="store_true")
     a = p.parse_args()
@@ -33,8 +36,21 @@ def main():
     choices = {
         k: int(decide.select(policies, k, obs, goal).item()) for k in replay.DISPLAY
     }
+    correction = None
+    if a.corrected:
+        models, doc, identity = bias.load(a.policies, b.key, a.pilot)
+        bias_report.validate(doc, policies)
+        choices.update(
+            {
+                k: int(v.predict(obs).rank(goal).choice(obs.mask).item())
+                for k, v in models.items()
+            }
+        )
+        correction = models, identity
     case = (a.part, a.index, a.goal, "requested", row, obs, choices)
-    entry = replay.episode(a.output, b, policies, a.pilot, case, a.verify)
+    entry = replay.episode(
+        a.output, b, policies, a.pilot, case, a.verify, correction=correction
+    )
     print(replay.publish(a.output, [entry], a.verify))
     example = parse((a.output / entry["file"]).read_bytes())
     print(entry["id"], example["proposal"]["outcome"])
