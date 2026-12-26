@@ -182,7 +182,7 @@ Join each additional file to the replay using its SHA-256 source, case ID, run I
 
 ## Small standalone delay example
 
-[B129.json](B129.json) is a selected simulation recording of the candidate's failure. Its sensor section contains the measured origin, estimated boxes, original timed path and the two pose streams and single completed body-velocity reading at each decision. The hidden scene and original simulated demands live in a separate section. The warning is recomputed before the physical playback. No training directory, archived video or full drive panel is needed.
+[B129.json](B129.json) records a selected simulation failure. The [case study](B129.md) compares all four delays, fine shaft gaps and model sensitivity. Its sensor section contains the measured origin, estimated boxes, original timed path and the two pose streams and single completed body-velocity reading at each decision. The hidden scene and original simulated demands live in a separate section. The warning is recomputed before the physical playback. No training directory, archived video or full drive panel is needed.
 
 Use the same Python, NumPy, OpenCV and MuJoCo versions as the [offline build](../../tools/offline/README.md), plus CMake, Ninja and pybind11. In a fresh directory outside the repository set `D` and run from the repository root.
 
