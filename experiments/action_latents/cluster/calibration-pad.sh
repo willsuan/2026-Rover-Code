@@ -23,3 +23,21 @@ run_simulated_pad() {
     for part in "$@"; do save_rover_part "$category" "$part"; done
     cp "$local_root/first.json" "$local_root/repeat.json" "$ROVER_DATA/$category/"
 }
+
+run_memory_fit() {
+    local original="$1" rates="$2" records="$3" part dest="memory-$SLURM_JOB_ID"
+    for part in fit dev; do
+        load_rover_part source "$part"
+        load_rover_part "$records" "$part"
+    done
+    load_rover_part "$rates" model
+    load_rover_part "$original" sadl
+    load_rover_part "$original" no_wheels
+    local -a command=(python -u -m action_latents.identification.train
+        "$local_root" "$local_root/$rates/model" reference "$local_root/$original"
+        "$local_root/$records" "$local_root/$dest/model" --fit "$4" --dev "$5")
+    "${command[@]}" --timing "$local_root/times.json"
+    "${command[@]}" --verify
+    save_rover_part "$dest" model
+    cp "$local_root/times.json" "$ROVER_DATA/$dest/seconds.json"
+}
