@@ -78,6 +78,10 @@ def world(local_mm, basis):
 
 def forecast(policies, obs, goal, method, basis, expected):
     p = decide.predict(policies, method, obs, goal)
+    return ranked(p, obs, basis, expected)
+
+
+def ranked(p, obs, basis, expected):
     slot = int(p.choice(obs.mask).item())
     if slot != expected:
         raise ValueError("different replay choice")
@@ -103,7 +107,7 @@ def forecast(policies, obs, goal, method, basis, expected):
     return dict(selected=slot, values=values)
 
 
-def episode(folder, b, policies, pilot, case, verify):
+def episode(folder, b, policies, pilot, case, verify, *, correction=None):
     part, i, j, tag, row, obs, choices = case
     item = trial.fixture(part, i, pilot)
     name = f"release-{part}-{i}"
@@ -117,6 +121,20 @@ def episode(folder, b, policies, pilot, case, verify):
         k: forecast(policies, obs, goals[:, j : j + 1], k, basis, choices[k])
         for k in DISPLAY
     }
+    if correction is not None:
+        models, identity = correction
+        for k, model in models.items():
+            offset = model.predict(obs)
+            p = offset.rank(goals[:, j : j + 1])
+            extra = ranked(p, obs, basis, choices[k])
+            if extra["selected"] is not None:
+                extra.update(
+                    local_offset_mm=offset.offset_mm[0].tolist(),
+                    world_offset_mm=(offset.offset_mm[0] @ basis).tolist(),
+                    radius_mm=float(offset.radius_mm[0]),
+                    fixed_radius_mm=model.constant_mm,
+                )
+            ranking[k] = dict(**extra, correction=identity)
     paths = trajectory.predict(obs, policies) if obs.mask.any() else {}
     # The planner has already returned each choice. Only the following
     # section can access the simulated bodies, truth or episode outcomes.
