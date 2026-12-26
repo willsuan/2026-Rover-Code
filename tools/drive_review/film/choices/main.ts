@@ -93,7 +93,8 @@ async function open() {
     b.className = "slot";
     b.innerHTML = "<strong>" + letter + "</strong><i></i><b></b><em></em>";
     b.onclick = () => inspect(slot);
-    element("menu").append(b);
+    // Keep the list in the same left-to-right steering order as the plan labels.
+    element("menu").prepend(b);
     return b;
   });
   for (const [i, d] of book.cards.entries())

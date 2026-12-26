@@ -59,7 +59,7 @@ function scorecard(c: Ctx, d: Card, s: Selection, n: number) {
   line(c, [x + 26, y + 184], [x + 400, y + 184], "#42565b");
   tag(
     c,
-    n > 0 ? "Horizontal error" : "Model spread",
+    n > 0 ? "Error at " + (n * 0.5).toFixed(1) + " s" : "Model spread",
     x + 26,
     y + 224,
     paper,
@@ -165,7 +165,7 @@ export function cut(stage: Stage, c: Ctx) {
             ? "The suspension clips the step."
             : "First, try the straight command.",
           hit
-            ? "The open wheel cutaway reveals the first non-tire contact at " +
+            ? "The cutaway reveals the first non-tire contact at " +
                 ms(event.ms) +
                 "."
             : "Drive D has a " +

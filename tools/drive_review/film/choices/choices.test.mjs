@@ -76,6 +76,10 @@ test(
           el.dispatchEvent(new Event("input"));
         }, n);
       assert.equal(await page.locator("#menu button").count(), 7);
+      assert.deepEqual(
+        await page.locator("#menu button strong").allTextContents(),
+        Array.from("GFEDCBA"),
+      );
       assert.equal(await page.locator("#case option").count(), 5);
       assert.equal(await page.locator("#goal option").count(), 5);
       const mask = page.locator("#guard");
