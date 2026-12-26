@@ -1,0 +1,6 @@
+# CPython 3.11. The supplied readers use NumPy and OpenCV.
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+mujoco==3.3.7
+pytest==8.4.2
+# Optional for fitting a new ray kernel only: torch==2.8.0
