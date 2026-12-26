@@ -16,3 +16,15 @@ The following diagnostic was specified during the image replay, before viewing e
 * Do not infer a causal penalty for changing treatment. The changes coincide with variations in scene and severity. Earlier failures and restarts can affect later stages. These summaries cannot change the original score or selection.
 
 Only aggregate results may leave the private run. Keep recordings and per-window observations locally. No additional routes or camera interventions enter these checks.
+
+## Observed discrepancy
+
+The original statistic tolerance failed once, on the maximum for Uniform under the artificial veil in section 12. The maximum error from the independent calculation differed by 1.01734 nanometres from that of the integrated track. All 48 possible, supported and successful window counts agreed. The 1 nanometre criterion stays fixed. The strict command stops on the discrepancy. Select `--retain-failure` to emit the diagnostic table with its failed row marked. An empty check field means there was no supported window for that stream.
+
+To investigate after observing the discrepancy, compare each independently composed window vector `v` to the corresponding difference of integrated positions. The original full chain effectively measures `norm(R @ v)`, where `R` is the accumulated 3 × 3 rotation at the beginning of that window. An orthogonal matrix would leave this length unchanged. Floating-point products can accumulate a small departure from orthogonality. The extra columns report the largest individual gap before and after applying that start rotation for diagnosis and the largest Frobenius norm of `R.T @ R - I` across supported starts. Those columns never replace any error metric or change any count.
+
+On this stream, the largest individual difference was 1.1627233 nm. Including the accumulated start rotation for diagnosis reduced it to 0.0002967 nm. The maximum rotation defect was 3.14 × 10⁻¹⁰. The discrepancy is consistent with this numerical effect. The original check still fails.
+
+## Where the extra successes came from
+
+After seeing the total gains, we separated changes on shared windows from successes on windows Raw could not measure. Use `--show-coverage` to print those counts. For each condition, subtract losses on common windows from gains on common windows, add successes from restored coverage and subtract previously successful windows lost to a gap. This recovers the total change. The split is descriptive and has no effect on selection.

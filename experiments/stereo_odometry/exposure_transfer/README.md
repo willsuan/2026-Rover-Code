@@ -1,12 +1,14 @@
 # Exposure balance in stereo odometry
 
-[Question and decision rules](PROTOCOL.md) · [Development](DEVELOPMENT.md) · [Results](RESULTS.md) · [Frozen camera reader](../trails/scale.py)
+[Question and decision rules](PROTOCOL.md) · [Development](DEVELOPMENT.md) · [Results](RESULTS.md) · [Secondary checks](SENSITIVITY.md) · [Frozen camera reader](../trails/scale.py)
 
-A stereo camera can lose a metric track even when the scene is still visible in one eye. This experiment asks how much can be recovered by changing **only the pixels entering an existing estimator**. It uses previously studied recordings from the [Devon Island traverse](https://asrl.utias.utoronto.ca/datasets/devon-island-rover-navigation/rover-traverse.html). These are pushcart observations. The paired glare, unequal exposure and veil conditions are artificial transformations of those observations. There are no rover commands, newly recorded field faults or generated camera viewpoints.
+A stereo camera can lose a metric track even when the scene is still visible in one eye. This experiment asks how much can be recovered by changing **only the pixels entering an existing estimator**. It uses previously studied recordings from the [Devon Island traverse](https://asrl.utias.utoronto.ca/datasets/devon-island-rover-navigation/rover-traverse.html). These are pushcart observations. The paired glare, unequal exposure and veil conditions are artificial transformations of those observations. The recorded study uses no rover commands, newly recorded field faults or generated camera viewpoints.
+
+For a shareable, interactive example, [build the simulated quarry review](demo/README.md). It uses original synthetic stereo pairs with known poses, no recorded imagery and the same six camera readers. Its measurements are separate from the survey results.
 
 ## What changes
 
-The baseline is the fixed [reduced Trails reader](../trails/TUNING.md). Each stereo exposure receives one of six treatments, with identical calibration, 5/8 feature detection, original-size stereo patch search and four-interval motion refinement. A camera gap breaks the chain. There is no alignment, newly fitted metric scale, pose feedback or future frame in the image correction.
+The baseline is the fixed [reduced Trails reader](../trails/TUNING.md). Each stereo exposure receives one of six treatments, with identical calibration, feature detection at 5/8 scale, full-resolution recovery, original-size stereo patch search and four-interval motion refinement. A camera gap breaks the chain. There is no alignment, newly fitted metric scale, pose feedback or future frame in the image correction.
 
 * **Raw** passes the received exposure through unchanged. In the original condition all recorded feature hashes, losses and metric increments must reproduce the archived reduced Trails records.
 * **Uniform** applies the earlier [simulated reader's weighted normalization](../../precision_motion/exposure/optics.py) to every pair. Its attenuation of dark texture is a particular risk here.
@@ -31,6 +33,14 @@ The 24-pixel effective blur is wider than the 11 × 11 stereo correlation window
 ### Recorded versus altered
 
 The transfer study reuses sections 22, 08, 21, 12 and 20 only. The image intervention is a deterministic moving field drawn independently of pose and scene content. Each pass uses a section and cycle seed. Glare clips both eyes with a shared bright source. Unequal exposure combines a moving light in one lens with a different response in the other. Veil compresses contrast while keeping the result inside the intensity rails. These are controlled stress tests. Their frequency and severity cannot be inferred for a camera in the field.
+
+## Check the published counts
+
+From the repository root, the following command needs only Python 3.10 or later. It checks table completeness, support, gains, losses, threshold ordering, treatment counts and agreement between the two 10 m calculations. It then prints the success rate on the three artificial conditions for each reader and section. A table check cannot verify the underlying images or positions.
+
+```bash
+python experiments/stereo_odometry/exposure_transfer/audit_tables.py
+```
 
 ## Reproduce locally
 
@@ -74,10 +84,12 @@ do
 done
 python -m stereo_odometry.exposure_transfer.timing "$root" "$refs" "$out" "$run/latency.json"
 python -m stereo_odometry.exposure_transfer.report "$root" "$refs" "$out" experiments/stereo_odometry/exposure_transfer --verify
+python -m stereo_odometry.exposure_transfer.sensitivity "$root" "$refs" "$out" experiments/stereo_odometry/exposure_transfer/sensitivity.csv --retain-failure --show-coverage --verify
+python -m stereo_odometry.exposure_transfer.treatments "$root" "$refs" "$out" experiments/stereo_odometry/exposure_transfer/treatments.csv --verify
 ```
 
 The full replay can take over an hour. Capture resumes at complete condition and reader boundaries. Add `--verify` to capture to recompute every image and compare every archived observation. Each split has a manifest. Scoring verifies the manifest and all observations before reading survey coordinates. The loss checks do not read any survey. Use the same software and native binaries for byte verification. Timing makes fresh measurements, with exact output checks across both method orders.
 
-The last command checks the aggregate tables and figure against the full scored report. For a separate export, replace the final repository path with a fresh local directory and omit `--verify`.
+The last three commands check the aggregate tables and figure, repeat the 10 m arithmetic from individual relative transformations and compare support when treatment changes. For a separate export, replace those repository paths with fresh local destinations and omit `--verify`. The independent calculation exceeded the 1 nanometre statistic tolerance once, for Uniform with the veil on section 12. Without `--retain-failure` the strict command stops there. The flag records the failure in the table and prints it. Counts must match exactly either way. See the [arithmetic check](SENSITIVITY.md#observed-discrepancy).
 
 **Keep the local records private.** Only summary statistics and source identities belong in a general review. No images, transformed images, positions or camera trajectories ship here.
