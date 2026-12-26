@@ -63,6 +63,7 @@ def items(reference=None):
         "identification/*.cpp",
         "impact/rays/model.json",
         "impact/rays/weights.npz",
+        "envelope/*.py",
         "efficient/*.py",
         "efficient/CMakeLists.txt",
         "efficient/*.cpp",
