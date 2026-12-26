@@ -2,6 +2,8 @@
 
 The [view-dependent check](../views/README.md) can suppress a convincing but misplaced rock. In development view 35, it also rejects almost every close pixel. This [separate trial](PROTOCOL.md) asks how much geometry can be recovered **without dropping a single existing hit**. The [results](RESULTS.md) compare the original map, direct geometric rules and fitted alternatives on hard side views. It is a retrospective display experiment on original simulated terrain.
 
+The [line-of-sight follow-up](../visibility/README.md) fixes the robust estimate and checks whether earlier cameras support free space in front of it. A separate bounded depth adjustment tests a different use of those observations.
+
 ## Run the comparison
 
 Use the [surface study environment](../README.md#reproduce) and the same `_surface_checks` build. No prior model, cart footage, GPU or network access is needed for these steps. Keep the same interpreter, extension and serial settings through training and evaluation. Run from the repository root with a fresh output directory outside the checkout.
