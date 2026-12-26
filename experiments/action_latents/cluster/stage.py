@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[3]
 DEPENDENCIES = {
     "ros2_ws/src/perception/perception": "post_observation",
     "ros2_ws/src/rover_replay/rover_replay": "camera clock drive geometry ground guard identification records wire",
-    "experiments/rover_dynamics": "episodes features motion observations predict response run scene scores snapshot",
+    "experiments/rover_dynamics": "articulation episodes features motion observations predict response run scene scores snapshot",
     "experiments/terrain_forecast": "corpus dataset decisions fork linear native observer predict preview sensor tracks",
     "experiments/contact_study": "evidence metrics predict replay scenarios screen",
 }
