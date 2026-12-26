@@ -9,6 +9,7 @@ This experiment chooses a route in a disconnected simulator. A parked stereo pai
 * [Single-survey routes](RESULTS.md) gained 21 contact-free arrivals across 1,024 requests but missed the registered criterion for changing the reference. Ten old strikes disappeared on newly declined requests.
 * [Choosing between two routes](GATE_RESULTS.md) recovered 11 net arrivals in 512 comparisons. A simpler wheel-demand rule reached two more targets than the learned gate. Both introduced new failures in at least one environment.
 * [Passive warnings](WARNING_RESULTS.md) fired before several strikes and also on successful drives. [Stopping on those warnings](STOP_RESULTS.md) introduced two new strikes in the independent candidate block. [B/129](B129.md) illustrates why actuator delays matter.
+* [Reopening declined starts](RESCUE_RESULTS.md) on a further 512 requests added six arrivals over tight fallback and two strikes. Keep the less permissive rule for further simulation.
 * [Paired outcomes](evidence/README.md) provide the CSV, JSON summary, units, counts and an independent reader. The route, gate, warning and stop comparisons reuse 1,408 distinct simulated requests.
 
 ## What changes
@@ -229,6 +230,16 @@ done
 
 These are open-loop perturbations of one case. The altered physical models do not regenerate sensor observations or steering. The controls illuminate numerical and mechanical dependence. They have no assigned real-world frequencies and do not constitute further trial roads.
 
+### Compare both recordings at 20 ms increments
+
+The [dense delay check](STOP_RESULTS.md#can-20-ms-change-the-result) holds each recorded observation sequence fixed. It compares every command tick in the 600 ms after the first warning, including the instant of warning. Use the standalone environment above.
+
+```sh
+python -m swept_clearance.stop_profile --verify
+```
+
+To write a new table outside the repository, pass an output path and omit `--verify`. The [column definitions](evidence/README.md#diagnostic-delay-grid) explain how to read the 66 rows. These paired examples were selected because their outcomes differ. Counts of mechanical variants are not frequencies of real conditions.
+
 ## Search only after a declined request
 
 The [separate conditional comparison](RESCUE_PROTOCOL.md) uses two further combined blocks. It leaves every original departure and every departure granted by the frozen fallback unchanged. It attempts another bounded route search on eligible remaining clearance refusals. The projected tire rectangle can be conservative for a low step. The suspension check stays independent.
@@ -246,6 +257,14 @@ python -m swept_clearance.rescue_score "${outcomes[@]}"
 python -m swept_clearance.rescue_score "${outcomes[@]}" --verify
 python -m swept_clearance.rescue_timing "${outcomes[@]}" "$D/rescue-timing.json"
 python -m swept_clearance.rescue_export "${outcomes[@]}" experiments/swept_clearance/evidence/conditional --verify
+wheels=("${outcomes[@]}" "$D/rescue-wheels.json" --view "$D/rescue-view.json")
+python -m swept_clearance.rescue_witness "${wheels[@]}"
+python -m swept_clearance.rescue_witness "${wheels[@]}" --verify
+python -m swept_clearance.fallback "${outcomes[@]}" "$D/fallback-timing.json"
 ```
 
 For a development check on the first 12 D roads use `--pilot` on the study, score and timing commands with separate result paths and the full gate weights. The timing input begins with the parked pair, requested route and measured origin. It includes the two initial proposals, intervention checks and any extra search. The timed code has no access to the true ground or the identity of the road.
+
+The separate wheel check uses the solved physical traces **after** scoring. It covers all new conditional departures. The `swept-rescue-view-1` display contains a `courses` list. Each item contains the parked survey, requested route, fixture, original swept hold in `runs[0]`, conditional drive in `runs[1]` and observed wheel contacts in `measured.tires`. Poses and non-tire impact events use the [same units and order](#inspect-a-decision) as the earlier viewer. First and last tire contact times bracket all forces over 1 N for that wheel and block. Intervening contact can be intermittent. `peak_n` and `point_m` describe the largest individual normal force and its world position.
+
+For fallback alone, `fallback.choose` computes the earlier proposal only if a swept hold can change to a departure under the frozen gate. The separate timing check compares this shortcut with always computing the earlier proposal. It checks all decisions against the archived E and F records after each timed call. This shortcut does not apply to the effort or learned choices on a pair of departing routes.
