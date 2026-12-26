@@ -134,6 +134,10 @@ python -m swept_clearance.gate_fit "${fit[@]}"
 python -m swept_clearance.gate_fit "${fit[@]}" --verify
 python -m swept_clearance.gate_score "${test_gate[@]}"
 python -m swept_clearance.gate_score "${test_gate[@]}" --verify
+python -m swept_clearance.gate_timing "${panel[@]}" "$D/gate-weights.json" \
+  "$D/gate-outcomes.json" "$D/gate-timing.json"
 ```
 
 For a short pipeline check, use `gate_fit --smoke` with a separate output file and pass that file and the smoke score to `gate_score`. The smoke fit cannot be used for the measured comparison.
+
+The separate gate timing uses block C and alternates the candidate alone with the combined gate. The two proposals share a single stereo pass. The timing includes both contour calculations, both route searches, the extra geometry checks, the learned scores and all four gate choices. It rechecks those choices against the archived decisions. The time to rank the two proposals is also reported separately.

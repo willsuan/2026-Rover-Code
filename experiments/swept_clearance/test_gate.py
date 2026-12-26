@@ -125,3 +125,13 @@ def test_geometry_gain_alone_cannot_be_credited_to_learning():
     assert gate_score.verdict(gate_score.table(cases))["learned_advantage"]
     cases["learned"] = [dict(entry(0, strike=True), source="selected")] + new[1:]
     assert not gate_score.verdict(gate_score.table(cases))["qualifies"]
+
+
+def test_timing_gives_each_road_one_median():
+    from . import gate_timing
+
+    rows = np.array([[[1, 10], [100, 1000], [2, 20]], [[3, 30], [4, 40], [5, 50]]])
+    values = np.broadcast_to(rows[:, :, None, :], (2, 3, 4, 2))
+    report = gate_timing.describe(values)
+    assert report["wall"]["candidate"]["p50_ms"] == 3
+    assert report["thread_cpu"]["ranking"]["p50_ms"] == 30
