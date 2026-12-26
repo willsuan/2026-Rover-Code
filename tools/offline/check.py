@@ -17,6 +17,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULES = {
+    "completion_cpu": "_completion_cpu",
     "contact_sampling": "_contact_sampling",
     "corridor_sweep": "_corridor_sweep",
     "ground_alignment": "_ground_alignment",
