@@ -2,7 +2,9 @@
 
 [Fixed controller comparison](PROTOCOL.md) · [Velocity follow-up](VELOCITY.md) · [Scoring and example selection](REVIEW.md) · [Frozen pose model](../precision_motion/SELECTION.md)
 
-**[Position results and paired examples](RESULTS.md)** · [Downloadable offline review](evidence/review.html) · [Separate outage experiment](hybrid/README.md)
+**[Position results](RESULTS.md)** · [Position review](evidence/review.html) · **[Velocity results](velocity/RESULTS.md)** · [Velocity review](velocity/evidence/review.html)
+
+**Simulation decision.** Keep the existing 10 Hz Incumbent as the comparison controller. Better position estimates helped with the same velocity input. On separate roads, correcting velocity increased arrivals against the uncorrected control but introduced new strikes. The [separate outage experiment](hybrid/README.md) has a development screen and a registered design. Its new closed-loop evaluation has not been run.
 
 Both experiments are disconnected computer simulations. Each policy starts with the same requested path, simulated parked disparity, measured origin, mechanical fixture and noise sequence. Its own requests then change its simulated motion, gyro readings and stereo imagery. A route refused before departure remains in the denominator. The controller receives no wheel readings or subsequent position fixes. An independent contact or tilt latch can inhibit a request. Physical motion, including any continued motion after inhibition, is scored separately.
 
@@ -28,9 +30,12 @@ export PYTHONPATH="$PWD/experiments:$PWD/ros2_ws/src/rover_replay"
 python -m precision_control.ledger
 python -m precision_control.boundaries position
 python -m precision_control.velocity.ledger
+python -m precision_control.boundaries velocity
 p=experiments/precision_control
 python -m precision_control.interventions "$p/evidence" "$p/evidence" --verify
 python -m precision_control.returns "$p/evidence" "$p/evidence" --verify
+python -m precision_control.interventions "$p/velocity/evidence" "$p/velocity/evidence" --velocity --verify
+python -m precision_control.returns "$p/velocity/evidence" "$p/velocity/evidence" --velocity --verify
 python -m precision_control.blind "$p/evidence" --verify
 python -m precision_control.missed "$p/evidence" --verify
 python -m precision_control.hybrid.screen "$p/hybrid/evidence" --primary "$p/evidence" --verify

@@ -44,6 +44,4 @@ def test_refusal_has_no_return_evidence_but_retains_the_road_clock():
 @pytest.mark.parametrize("velocity", [False, True])
 def test_published_return_events(velocity):
     folder = (R.V if velocity else R.L).HERE
-    if velocity and not (folder / R.CSV).exists():
-        pytest.skip("return events not released")
     R.release(folder, folder, velocity=velocity, verify=True)

@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 692" width="1080" height="692" font-family="Arial,sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">How much does the 80 mm limit matter?</title>
+<desc id="desc">Distance sensitivity on 384 simulated requests and one terminal label for every policy and road. See the adjacent JSON for all values.</desc>
+<rect width="100%" height="100%" fill="#f7faf9"/>
+<text x="30" y="30" text-anchor="start" fill="#006963" font-size="13" font-weight="700">CU ROVER  /  SIMULATION  /  VELOCITY</text>
+<text x="30" y="68" text-anchor="start" fill="#102f3b" font-size="31" font-weight="700">How much does the 80 mm limit matter?</text>
+<text x="30" y="95" text-anchor="start" fill="#466069" font-size="16" font-weight="400">All 384 combined requests. Only the distance limit varies. Other arrival criteria stay fixed.</text>
+<path d="M68 127 L95 127" stroke="#006963" stroke-width="4"/>
+<text x="103" y="132" text-anchor="start" fill="#006963" font-size="15" font-weight="700">Weighted</text>
+<path d="M258 127 L285 127" stroke="#375893" stroke-width="4"/>
+<text x="293" y="132" text-anchor="start" fill="#375893" font-size="15" font-weight="700">Precision</text>
+<path d="M448 127 L475 127" stroke="#ab5118" stroke-width="4"/>
+<text x="483" y="132" text-anchor="start" fill="#ab5118" font-size="15" font-weight="700">Incumbent</text>
+<text x="660" y="132" text-anchor="end" fill="#466069" font-size="14" font-weight="700">Arrival rate</text>
+<rect x="290.0" y="164.0" width="148" height="199" fill="#e4efed"/>
+<text x="58" y="368.0" text-anchor="end" fill="#466069" font-size="13" font-weight="400">0%</text>
+<path d="M68 363.0 L660.0 363.0" stroke="#d4e1df" stroke-width="1"/>
+<text x="58" y="328.2" text-anchor="end" fill="#466069" font-size="13" font-weight="400">20%</text>
+<path d="M68 323.2 L660.0 323.2" stroke="#d4e1df" stroke-width="1"/>
+<text x="58" y="288.4" text-anchor="end" fill="#466069" font-size="13" font-weight="400">40%</text>
+<path d="M68 283.4 L660.0 283.4" stroke="#d4e1df" stroke-width="1"/>
+<text x="58" y="248.6" text-anchor="end" fill="#466069" font-size="13" font-weight="400">60%</text>
+<path d="M68 243.6 L660.0 243.6" stroke="#d4e1df" stroke-width="1"/>
+<text x="58" y="208.8" text-anchor="end" fill="#466069" font-size="13" font-weight="400">80%</text>
+<path d="M68 203.8 L660.0 203.8" stroke="#d4e1df" stroke-width="1"/>
+<text x="58" y="169.0" text-anchor="end" fill="#466069" font-size="13" font-weight="400">100%</text>
+<path d="M68 164.0 L660.0 164.0" stroke="#d4e1df" stroke-width="1"/>
+<text x="68.0" y="385" text-anchor="middle" fill="#466069" font-size="14" font-weight="400">0</text>
+<text x="142.0" y="385" text-anchor="middle" fill="#466069" font-size="14" font-weight="400">20</text>
+<text x="216.0" y="385" text-anchor="middle" fill="#466069" font-size="14" font-weight="400">40</text>
+<text x="290.0" y="385" text-anchor="middle" fill="#466069" font-size="14" font-weight="400">60</text>
+<text x="364.0" y="385" text-anchor="middle" fill="#102f3b" font-size="14" font-weight="700">80</text>
+<text x="438.0" y="385" text-anchor="middle" fill="#466069" font-size="14" font-weight="400">100</text>
+<text x="512.0" y="385" text-anchor="middle" fill="#466069" font-size="14" font-weight="400">120</text>
+<text x="586.0" y="385" text-anchor="middle" fill="#466069" font-size="14" font-weight="400">140</text>
+<text x="660.0" y="385" text-anchor="middle" fill="#466069" font-size="14" font-weight="400">160</text>
+<text x="364.0" y="409" text-anchor="middle" fill="#466069" font-size="14" font-weight="400">Distance limit in millimetres</text>
+<path d="M364.0 164.0 L364.0 363.0" stroke="#819896" stroke-width="1.4"/>
+<polyline points="68.0,363.00 86.5,361.96 105.0,359.37 123.5,353.67 142.0,346.42 160.5,341.75 179.0,334.50 197.5,322.58 216.0,313.77 234.5,306.51 253.0,297.70 271.5,287.86 290.0,279.05 308.5,267.65 327.0,261.43 345.5,255.73 364.0,251.58 382.5,249.51 401.0,245.36 419.5,241.73 438.0,239.66 456.5,237.07 475.0,233.96 493.5,231.89 512.0,230.85 530.5,229.82 549.0,229.82 567.5,229.30 586.0,229.30 604.5,228.26 623.0,227.74 641.5,227.22 660.0,226.71" fill="none" stroke="#ab5118" stroke-width="3.2"/>
+<circle cx="364.0" cy="251.58" r="5.3" fill="#ab5118" stroke="white" stroke-width="1.7"/>
+<polyline points="68.0,363.00 86.5,362.48 105.0,359.89 123.5,356.26 142.0,350.56 160.5,344.34 179.0,340.20 197.5,334.50 216.0,329.83 234.5,320.51 253.0,313.25 271.5,307.03 290.0,301.33 308.5,292.52 327.0,286.30 345.5,278.53 364.0,271.79 382.5,270.76 401.0,266.09 419.5,261.43 438.0,256.24 456.5,252.62 475.0,250.54 493.5,248.47 512.0,246.92 530.5,246.40 549.0,243.29 567.5,241.22 586.0,239.66 604.5,238.62 623.0,238.11 641.5,237.07 660.0,237.07" fill="none" stroke="#375893" stroke-width="3.2"/>
+<circle cx="364.0" cy="271.79" r="5.3" fill="#375893" stroke="white" stroke-width="1.7"/>
+<polyline points="68.0,363.00 86.5,360.93 105.0,355.23 123.5,341.23 142.0,328.28 160.5,318.43 179.0,307.03 197.5,289.93 216.0,280.08 234.5,268.68 253.0,261.95 271.5,256.76 290.0,253.65 308.5,252.10 327.0,247.43 345.5,244.84 364.0,242.77 382.5,241.22 401.0,240.70 419.5,239.14 438.0,238.62 456.5,237.59 475.0,236.03 493.5,236.03 512.0,234.48 530.5,232.92 549.0,232.92 567.5,232.92 586.0,232.92 604.5,232.41 623.0,232.41 641.5,232.41 660.0,232.41" fill="none" stroke="#006963" stroke-width="3.2"/>
+<circle cx="364.0" cy="242.77" r="5.3" fill="#006963" stroke="white" stroke-width="1.7"/>
+<text x="711" y="133" text-anchor="start" fill="#102f3b" font-size="18" font-weight="700">Same winner from 60 to 100 mm</text>
+<text x="711" y="158" text-anchor="start" fill="#466069" font-size="15" font-weight="400">Weighted compared with Precision</text>
+<text x="711" y="198" text-anchor="start" fill="#006963" font-size="24" font-weight="700">29 of 66</text>
+<text x="711" y="221" text-anchor="start" fill="#466069" font-size="14" font-weight="400">gains at 80 mm</text>
+<text x="877" y="198" text-anchor="start" fill="#375893" font-size="24" font-weight="700">4 of 10</text>
+<text x="877" y="221" text-anchor="start" fill="#466069" font-size="14" font-weight="400">losses at 80 mm</text>
+<text x="711" y="259" text-anchor="start" fill="#102f3b" font-size="16" font-weight="700">Arrivals at selected limits</text>
+<text x="884" y="286" text-anchor="end" fill="#466069" font-size="14" font-weight="400">60 mm</text>
+<text x="959" y="286" text-anchor="end" fill="#466069" font-size="14" font-weight="400">80 mm</text>
+<text x="1034" y="286" text-anchor="end" fill="#466069" font-size="14" font-weight="400">100 mm</text>
+<text x="711" y="311" text-anchor="start" fill="#006963" font-size="15" font-weight="700">Weighted</text>
+<text x="884" y="311" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">211</text>
+<text x="959" y="311" text-anchor="end" fill="#102f3b" font-size="15" font-weight="700">232</text>
+<text x="1034" y="311" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">240</text>
+<text x="711" y="335" text-anchor="start" fill="#375893" font-size="15" font-weight="700">Precision</text>
+<text x="884" y="335" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">119</text>
+<text x="959" y="335" text-anchor="end" fill="#102f3b" font-size="15" font-weight="700">176</text>
+<text x="1034" y="335" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">206</text>
+<text x="711" y="359" text-anchor="start" fill="#ab5118" font-size="15" font-weight="700">Incumbent</text>
+<text x="884" y="359" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">162</text>
+<text x="959" y="359" text-anchor="end" fill="#102f3b" font-size="15" font-weight="700">215</text>
+<text x="1034" y="359" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">238</text>
+<text x="711" y="385" text-anchor="start" fill="#466069" font-size="13" font-weight="400">Other radii use conservative rounding.</text>
+<text x="711" y="405" text-anchor="start" fill="#466069" font-size="13" font-weight="400">Only 80 mm counts toward the decision.</text>
+<path d="M30 428 L1050 428" stroke="#b1c6c3" stroke-width="1"/>
+<text x="30" y="457" text-anchor="start" fill="#102f3b" font-size="19" font-weight="700">One label per request at 80 mm</text>
+<text x="30" y="481" text-anchor="start" fill="#466069" font-size="14" font-weight="400">Read from left to right. Count the first failed check only. Distance is the only failure in its column.</text>
+<text x="36" y="509" text-anchor="start" fill="#466069" font-size="14" font-weight="700">Policy</text>
+<text x="287" y="509" text-anchor="end" fill="#466069" font-size="14" font-weight="700">Refused</text>
+<text x="411" y="509" text-anchor="end" fill="#466069" font-size="14" font-weight="700">Strike</text>
+<text x="535" y="509" text-anchor="end" fill="#466069" font-size="14" font-weight="700">Other hold</text>
+<text x="659" y="509" text-anchor="end" fill="#466069" font-size="14" font-weight="700">Unsettled</text>
+<text x="783" y="509" text-anchor="end" fill="#466069" font-size="14" font-weight="700">Heading</text>
+<text x="907" y="509" text-anchor="end" fill="#466069" font-size="14" font-weight="700">Distance</text>
+<text x="1031" y="509" text-anchor="end" fill="#466069" font-size="14" font-weight="700">Arrived</text>
+<rect x="30" y="516" height="28" width="1020" fill="#eaf2f0"/>
+<text x="36" y="536" text-anchor="start" fill="#006963" font-size="15" font-weight="700">Weighted</text>
+<text x="287" y="536" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">11</text>
+<text x="411" y="536" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">44</text>
+<text x="535" y="536" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">0</text>
+<text x="659" y="536" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">65</text>
+<text x="783" y="536" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">6</text>
+<text x="907" y="536" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">26</text>
+<text x="1031" y="536" text-anchor="end" fill="#102f3b" font-size="15" font-weight="700">232</text>
+<text x="36" y="565" text-anchor="start" fill="#102f3b" font-size="15" font-weight="400">Direct</text>
+<text x="287" y="565" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">11</text>
+<text x="411" y="565" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">43</text>
+<text x="535" y="565" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">0</text>
+<text x="659" y="565" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">69</text>
+<text x="783" y="565" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">5</text>
+<text x="907" y="565" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">17</text>
+<text x="1031" y="565" text-anchor="end" fill="#102f3b" font-size="15" font-weight="700">239</text>
+<rect x="30" y="574" height="28" width="1020" fill="#eaf2f0"/>
+<text x="36" y="594" text-anchor="start" fill="#375893" font-size="15" font-weight="700">Precision</text>
+<text x="287" y="594" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">11</text>
+<text x="411" y="594" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">42</text>
+<text x="535" y="594" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">0</text>
+<text x="659" y="594" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">71</text>
+<text x="783" y="594" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">11</text>
+<text x="907" y="594" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">73</text>
+<text x="1031" y="594" text-anchor="end" fill="#102f3b" font-size="15" font-weight="700">176</text>
+<text x="36" y="623" text-anchor="start" fill="#102f3b" font-size="15" font-weight="400">Targeted native</text>
+<text x="287" y="623" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">11</text>
+<text x="411" y="623" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">43</text>
+<text x="535" y="623" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">0</text>
+<text x="659" y="623" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">57</text>
+<text x="783" y="623" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">6</text>
+<text x="907" y="623" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">52</text>
+<text x="1031" y="623" text-anchor="end" fill="#102f3b" font-size="15" font-weight="700">215</text>
+<rect x="30" y="632" height="28" width="1020" fill="#eaf2f0"/>
+<text x="36" y="652" text-anchor="start" fill="#ab5118" font-size="15" font-weight="700">Incumbent</text>
+<text x="287" y="652" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">11</text>
+<text x="411" y="652" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">43</text>
+<text x="535" y="652" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">0</text>
+<text x="659" y="652" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">55</text>
+<text x="783" y="652" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">8</text>
+<text x="907" y="652" text-anchor="end" fill="#102f3b" font-size="15" font-weight="400">52</text>
+<text x="1031" y="652" text-anchor="end" fill="#102f3b" font-size="15" font-weight="700">215</text>
+</svg>

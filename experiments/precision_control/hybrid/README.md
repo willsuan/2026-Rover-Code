@@ -2,6 +2,8 @@
 
 [Locked design](PROTOCOL.md) · [Development screen](SCREEN.md) · [Controller and installation](../README.md)
 
+**Status.** The [development screen](../RESULTS.md#a-separate-hypothesis-for-short-outages) is complete. This folder also contains the registered comparison and its tests. The new paired drives, first-return replays and timing passes below are a reproducible experiment to run next. There are no held results for this design yet.
+
 The same stereo reader estimates position and body speed on adjacent 100 ms image pairs. A dropped exposure also breaks the interval ending at the first image that returns. This experiment tries a forecast while that velocity is unavailable and a separate position measurement at the first return. Every case is a disconnected computer simulation. Nothing here authorizes a drive during camera loss.
 
 ## What the candidate sees

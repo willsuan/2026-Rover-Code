@@ -69,7 +69,7 @@ def test_stability_uses_both_endpoints_and_protects_rounding():
         assert z["lower"][i] == z["upper"][i] == z["arrival"]
 
 
-@pytest.mark.parametrize("study", ["position"])
+@pytest.mark.parametrize("study", ["position", "velocity"])
 def test_released_sensitivity_uses_the_whole_assigned_set(study):
     folder = B.STUDIES[study][0].HERE
     B.release(study)
