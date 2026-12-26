@@ -93,7 +93,11 @@ A separate post hoc [blind comparison](blind.py) reconstructs the two numerical 
 ```bash
 python -m precision_control.blind "$run/precision_control/results" --archive "$run/precision_control/data"
 python -m precision_control.blind "$run/precision_control/results" --archive "$run/precision_control/data" --verify
+python -m precision_control.missed "$run/precision_control/results" --archive "$run/precision_control/data"
+python -m precision_control.missed "$run/precision_control/results" --archive "$run/precision_control/data" --verify
 ```
+
+The [additional contact display](missed.py) includes every interval exceeding 1 N on drives where the sampling check missed all contacts. Each row of `missed.csv` gives a 20 ms start time and eleven normal force readings in newtons. The first ten are [substep solves](../contact_study/instrumented.py) at offsets from 0 through 18 ms. The final column records the additional solve at the 20 ms endpoint. They are simulator diagnostics.
 
 The [camera return analysis](RETURNS.md) checks how soon support returns, how much motion error remains and whether the loss overlaps the final two seconds of planned movement. The [supplementary image check](INTERVENTIONS.md) compares each policy with itself on the same road when only the motion imagery changes. It confirms that physical state cannot diverge before commands change, and that commands cannot diverge before the first altered exposure can reach a plan. Omitting `--archive` checks the event CSV and recreates the summaries without reconstructing sensor and force histories.
 
