@@ -7,4 +7,12 @@ The [primary comparison](PROTOCOL.md), image treatments, decision rules and test
 3. **Do overlapping windows dominate?** Start at each of 0, 2, 4, 6 and 8 m of surveyed travel in turn. For each offset, sample a sequence of windows that share at most an endpoint. Begin the next window at the previous end, even if that window was unsupported. Report all offsets for each route. These are correlated subsamples of the same experiment. Give no independent sample confidence claim.
 4. **Does better distance imply better direction?** Compare Raw and Adaptive on their shared launch prefix using the same surveyed initial camera orientation. Measure horizontal bearing error over 10 m of travel. Also compare the magnitude of 3D turns over adjacent 10 m legs on every paired continuous chain, using [the existing shape diagnostic](../trails/drift.py). This second measure is invariant to the unknown heading at a restart. It loses the sign of the turn.
 
+## Additional camera-only check
+
+The following diagnostic was specified during the image replay, before viewing evaluation results. A treatment that changes with exposure may make features less consistent across two consecutive frames. Count transitions on the same evaluation routes without loading any surveyed positions.
+
+* Assign each pair of successive frames to exactly one group based on the two Adaptive treatment states. Keep steady unchanged, steady corrected and changed treatment separate. Assign any transition touching an unusable exposure to a fourth group. A transition between two different corrections counts as a change.
+* Use exactly those frame pairs across all six methods. Count intervals, accepted estimates, losses and gains against Raw, full-resolution recovery attempts, and median and 10th percentile stereo support. Include every rejected interval with zero usable inliers. This convention measures available support across the whole clock.
+* Do not infer a causal penalty for changing treatment. The changes coincide with variations in scene and severity. Earlier failures and restarts can affect later stages. These summaries cannot change the original score or selection.
+
 Only aggregate results may leave the private run. Keep recordings and per-window observations locally. No additional routes or camera interventions enter these checks.
