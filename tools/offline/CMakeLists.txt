@@ -12,4 +12,5 @@ foreach(component IN ITEMS
   add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../${component}" "${component}")
 endforeach()
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/stereo_mapping/cpu" stereo_mapping)
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/stereo_mapping/surfaces" surface_checks)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/swept_clearance" swept_clearance)
