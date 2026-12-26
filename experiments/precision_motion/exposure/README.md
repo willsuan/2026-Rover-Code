@@ -1,6 +1,6 @@
 # Recovering motion through a moving light
 
-[Precommitted comparison](PROTOCOL.md) · [Pixel checks](optics.py) · [Streaming estimator](tracker.py) · [Matched replays](replay.py)
+[Measured outcomes](RESULTS.md) · [Precommitted comparison](PROTOCOL.md) · [Pixel checks](optics.py) · [Streaming estimator](tracker.py) · [Matched replays](replay.py)
 
 This is an independent **synthetic replay** experiment. A strong learned motion estimator can still confidently follow a patch of glare. The question is whether changing the image evidence alone is enough to recover useful estimates. The underlying recurrent models and calibration geometry stay fixed. All inputs come from an original simulated vehicle and procedural camera. There is no field recording, command output or live controller in this package.
 
@@ -33,6 +33,7 @@ done
 python -m precision_motion.exposure.replay "$run" dev
 python -m precision_motion.exposure.replay "$run" cal a b c
 python -m precision_motion.exposure.score "$run"
+python -m precision_motion.exposure.table "$run" experiments/precision_motion/exposure/held.csv --verify
 python -m precision_motion.exposure.timing "$run" "$run/timing.json"
 ```
 
@@ -50,3 +51,28 @@ Select a block (`a`, `b` or `c`), row 0–95 and one of `clean`, `glare`, `sweep
 * `closure_m` is the smaller discrepancy from the short path across the available one-second matches, or −1 when the check was unavailable or unnecessary. Values above `veto_m` mark rejected long edges.
 * `poses` follows `methods` and `truth` is the reference. Both start at `seconds[1]`. Coordinates are forward and left in metres and yaw in radians, relative to launch. `scale_m` contains the original and adapted recurrent radii in `diagnostics` order. `adaptive_radius_m` includes the new calibration multiplier.
 * `state` includes launch and uses the `states` labels. `reason` starts at the first estimate and uses the `reasons` labels. Each `quality` field is the larger per-lens fraction of near-rail pixels or extreme-brightness cells in the diagnostic region. None of those fields indicates a successful maneuver.
+
+## Review paired stereo and errors offline
+
+Build a standalone HTML file from the scored histories. It bundles the actual simulated pixels without downsampling. The page works without a server or external assets. Open the **generated file** in a current browser. The checked-in HTML is only a template.
+
+```bash
+python -m precision_motion.exposure.review "$run" "$run/review.html"
+python -m precision_motion.exposure.review "$run" "$run/review.html" --verify
+```
+
+Use **Glare** and **Clean** to compare the same motion. **Typical** is the drive nearest the median change on that glare panel. **Regression** shows the largest increase against the released reader. **Blank** and **Missing** separate a delivered white image from an absent measurement. Step in 100 ms increments, change lenses, switch the comparison model and inspect the recalibrated radius. The lower row reports the entire corresponding panel of 96 drives. All examples are selected retrospectively.
+
+Optional display tests use the local [drive review](../../../tools/drive_review) browser test dependencies and an installed Chromium browser. Set `CHROME_PATH` if needed.
+
+```bash
+node experiments/precision_motion/exposure/preview.mjs "$run/review.html" "$run/screenshots"
+```
+
+## Repeat the earlier failure as a diagnostic
+
+The earlier experiment informed this one. Its trajectories remain development evidence. Once the [earlier score and stress outputs](../REPLAY.md) are available under `$o` and `$g`, the optional diagnostic checks their identities and replays both camera conditions with the selected reader.
+
+```bash
+python -m precision_motion.exposure.historical "$o" "$g" "$run/historical.json"
+```

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<meta name="color-scheme" content="dark">
+<title>CU Rover · Exposure review</title>
+<style>/* STYLES */</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none">
+  <symbol id="brand" viewBox="0 0 44 34"><path d="M4 21 14.5 8l10 7 5.5-6 11 12M11 5h15l3-3M13 22l7-8 5 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><g stroke="none" fill="currentColor"><circle cx="5.5" cy="26" r="4.9"/><circle cx="21.5" cy="26" r="4.9"/><circle cx="38" cy="26" r="4.9"/></g></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="M5 5v14M18 5l-9 7 9 7z"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M19 5v14M6 5l9 7-9 7z"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></symbol>
+</svg>
+<header>
+  <div class="brand"><svg aria-hidden="true"><use href="#brand"/></svg><div><strong>CU ROVER</strong><span>Exposure review</span></div></div>
+  <nav id="tabs" aria-label="Selected simulations"></nav>
+  <label class="choice compact"><select id="select" aria-label="Selected simulation"></select><svg><use href="#down"/></svg></label>
+  <div class="about"><span class="badge">Simulation</span><button id="about" class="icon" title="About these replays" aria-label="About these replays"><svg><use href="#info"/></svg></button></div>
+</header>
+<noscript>Enable JavaScript to inspect the local replays.</noscript>
+<p id="startup" role="status">Loading simulated camera pairs…</p>
+<main id="desk" hidden>
+ <div id="first">
+  <section class="cameras" aria-label="Camera images at the selected time">
+    <div class="camera-head">
+      <div><strong>Simulated images</strong><span id="imageTime"></span></div>
+      <div class="toggle" role="group" aria-label="Stereo view">
+        <button id="left" aria-pressed="true">Left</button><button id="right" aria-pressed="false">Right</button>
+      </div>
+    </div>
+    <div class="pictures">
+      <figure>
+        <div class="screen"><canvas id="source" width="192" height="120" aria-label="Received grayscale image"></canvas><span id="sourceText" hidden></span></div>
+        <figcaption><b>Received</b><span id="clipping"></span></figcaption>
+      </figure>
+      <figure>
+        <div class="screen"><canvas id="processed" width="192" height="120" aria-label="Actual input to broad image registration"></canvas><span id="processedText" hidden></span></div>
+        <figcaption><b>Broad search</b><span id="trace"></span></figcaption>
+      </figure>
+    </div>
+    <div class="event"><span id="update"></span><span id="cycle"></span></div>
+  </section>
+  <aside>
+    <div>
+      <div class="kicker" id="sourceID"></div>
+      <h1 id="name"></h1>
+      <p id="detail"></p>
+    </div>
+    <div class="result">
+      <div class="minor">Endpoint error at 5 s</div>
+      <div class="compare">
+        <div><span id="baseName"></span><strong class="base" id="before"></strong><small>mm</small></div>
+        <svg aria-hidden="true"><use href="#arrow"/></svg>
+        <div><span>Adaptive</span><strong class="active" id="after"></strong><small>mm</small></div>
+      </div>
+    </div>
+    <div class="scope">Examples selected after scoring against Released.</div>
+  </aside>
+ </div>
+ <section class="chart" aria-label="Horizontal position error over five seconds">
+   <div class="transport">
+     <div class="buttons">
+       <button class="icon" id="back" title="Previous 100 ms" aria-label="Previous 100 milliseconds"><svg><use href="#prev"/></svg></button>
+       <button class="icon" id="playButton" title="Play or pause (space)" aria-label="Play"><svg><use id="playIcon" href="#play"/></svg></button>
+       <button class="icon" id="forward" title="Next 100 ms" aria-label="Next 100 milliseconds"><svg><use href="#next"/></svg></button>
+       <label class="choice"><select id="rate" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select><svg><use href="#down"/></svg></label>
+       <output id="clock"></output>
+       <button id="event" title="Jump to the marked exposure"><svg><use href="#pin"/></svg>Event</button>
+     </div>
+     <div class="legend">
+       <span class="axis">Error · mm</span>
+       <span class="pair base"><i></i><label class="choice"><select id="reference" aria-label="Comparison reader">
+          <option value="stacked">Released</option><option value="keyframe">Keyframe</option><option value="sticky">Switch</option>
+          <option value="always">Always</option><option value="uniform">Uniform</option>
+       </select><svg><use href="#down"/></svg></label><b id="e1"></b></span>
+       <span class="pair active"><i></i>Adaptive<b id="e2"></b></span>
+       <label class="pair radius"><input id="bound" type="checkbox">Radius<b id="e3"></b></label>
+     </div>
+   </div>
+   <div class="plot">
+    <canvas id="error" role="img" aria-label="Error curves, current sample and clipped pixels at each exposure"></canvas>
+    <input id="seek" type="range" min="0" max="50" step="1" aria-label="Sample time" value="0">
+   </div>
+   <div class="note"><span><i class="solid"></i>Near-rail pixels</span><span><i class="diamond"></i>Rejected 1 s match</span><span>5 Hz stereo · 10 Hz estimates</span></div>
+ </section>
+ <section class="cohort" aria-label="Whole held comparison">
+    <div><div class="minor">Held comparison</div><h2 id="cohort"></h2></div>
+    <div><span>Mean endpoint</span><div id="mean"></div></div>
+    <div><span>95th percentile</span><div id="tail"></div></div>
+    <div><span>Above 80 mm</span><div id="count"></div></div>
+ </section>
+ <footer>Original simulation · Horizontal error uses a separate reference trajectory. The reader has no access to it. <button id="methods">Methods and limits</button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="heading">
+ <div class="dialog-head"><h2 id="heading">Reading this replay</h2><button class="icon" id="close" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+ <div class="text">
+ <h3>What is measured?</h3>
+ <p>These are synthetic drives on a simulated vehicle with procedural ground texture. Each of 288 held motions has seven matched camera histories. The tabs show examples chosen after evaluation. The bottom row covers all 96 drives of the indicated type under the same camera condition. The caption always describes selection against the released reader, even if you change the comparison.</p>
+ <p>Each point is a horizontal position error relative to launch. The reference motion is used only for evaluation. The estimator gets issued requests, gyro, initial up and stereo at 200 ms intervals. It continues estimating between exposures. The scrubber moves in 100 ms steps, holding the last camera slot until the next one.</p>
+ <h3>What changes?</h3>
+ <p>The adaptive reader checks each image for bright or dark regions, normalizes affected matches and suppresses dark boundaries. It compensates for lost visible area in broad matching. The second image shows those actual search pixels. Fine matching uses unboosted detail and can reprocess an earlier frame when needed.</p>
+ <p>A clipped sequence can produce a bad one-second match. During clipping the reader checks that match against five consecutive shorter displacements. A diamond marks rejection when all available long estimates disagree with the short path by more than 100 mm. No evidence is invented across a gap.</p>
+ <h3>Comparison readers</h3>
+ <p><b>Released</b> uses the original learned estimator. <b>Keyframe</b> uses the older broad matches. <b>Switch</b> changes from Released to Keyframe permanently at the first detected exposure problem. <b>Always</b> normalizes all delivered images. <b>Uniform</b> uses the tuned weighted normalization and rejects blank pairs, with no extra gain or loop check.</p>
+ <h3>Uncertainty and limits</h3>
+ <p>Near-rail is the larger fraction of pixels at or beyond 3 or 252 in rows 16–79 of the two lenses. Radius shows the adaptive reader’s calibrated horizontal uncertainty. Its scale was measured on 96 separate motions across all views and times. An individual estimate may exceed that radius. The 80 mm count is a study metric. These results do not authorize driving.</p>
+ <h3>Controls</h3>
+ <p>Use Space to play or pause. Arrow keys move one sample. Event returns to the marked exposure. Change the orange reader to compare controls.</p>
+ <p class="source-hash" id="digest"></p>
+ </div>
+</dialog>
+<script id="recording" type="application/json">__CASES__</script>
+<script>/* SCRIPT */</script>
+</body>
+</html>
