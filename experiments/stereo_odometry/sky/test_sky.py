@@ -187,3 +187,17 @@ def test_gate_compares_both_controls_and_requires_coverage():
     assert not study.decision(rec, "steady")["anchored_last"]
     rec["stopped"] = "insufficient_tracks"
     assert not study.decision(rec, "steady")["coverage"]
+
+
+def test_blind_propagation_must_match_every_increment():
+    s = fixture()
+    tiny = s.turns[0].copy()
+    tiny[0, 0] += 1.5e-9
+    s = replace(s, turns=(tiny,) * s.intervals)
+    paths = m.run(s, "no_vectors")["forecasts"]
+    assert study.verify_blind(s, paths) > 1e-7
+    paths["yaw"]["path"][3][1] += 1e-12
+    with pytest.raises(ValueError, match="unexplained"):
+        study.verify_blind(s, paths)
+    with pytest.raises(ValueError, match="missing blind"):
+        study.verify_blind(s, {})

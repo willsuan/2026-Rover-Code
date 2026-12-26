@@ -111,7 +111,33 @@ def replay(root, folder, out, route, camera, fault, verify, *, sweep=False):
     return dict(id=identity, file=file)
 
 
-def compare(root, route, stored):
+def verify_blind(session, predictions):
+    """Check every coordinate against an independent propagation without updates.
+
+    The observers return R0.T @ (R0 @ dR). With rounded stereo inputs R0.T
+    is not an exact inverse. Reproduce that round trip, without any sensor
+    or estimator calls. Comparing only the RMS hid the source of this error.
+    """
+    a = session.initial
+    increments = []
+    for original in session.turns:
+        current = a @ original[:3, :3]
+        delta = original.copy()
+        delta[:3, :3] = a.T @ current
+        increments.append(delta)
+        a = current
+    direct = np.asarray(methods.path(session.initial, session.turns))
+    reference = np.asarray(methods.path(session.initial, increments))
+    if set(predictions) != set(methods.ALL):
+        raise ValueError("missing blind control")
+    for name, value in predictions.items():
+        expected = direct if name == "vision" else reference
+        if value["counts"] or not np.array_equal(value["path"], expected):
+            raise ValueError("unexplained direction change during blindness")
+    return float(np.linalg.norm(direct - reference, axis=1).max())
+
+
+def compare(root, route, stored, *, folder=None):
     raw = stored["file"].read_bytes()
     if digest(raw) != stored["id"]:
         raise ValueError("changed historical output")
@@ -124,15 +150,15 @@ def compare(root, route, stored):
     gps = gps[: doc["intervals"] + 1]
     travel = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(gps, axis=0), axis=1))]
     estimates = doc.pop("forecasts")
+    if doc["perturbation"] == "no_vectors":
+        session = observations.open_session(root, folder, route, doc["reader"])
+        if session.inputs != doc["camera"]:
+            raise ValueError("changed camera control")
+        doc["round_trip_peak_m"] = verify_blind(session, estimates)
     result = {}
     for name, entry in estimates.items():
         path = entry.pop("path")
         result[name] = dict(**entry, **score(path, gps, travel))
-    if doc["perturbation"] == "no_vectors":
-        vision = result["vision"]["horizontal_m"]["rms"]
-        for value in result.values():
-            if abs(value["horizontal_m"]["rms"] - vision) > 1.0e-7:
-                raise ValueError("unexplained direction change during blindness")
     return dict(**doc, trace=stored["id"], travel_m=float(travel[-1]), methods=result)
 
 
@@ -219,7 +245,7 @@ def test(root, folder, out, routes, expected, verify):
                 )
                 print(key, trials[(n, key)]["id"], flush=True)
     for (n, tag), item in trials.items():
-        reports[tag] = compare(root, routes[n], item)
+        reports[tag] = compare(root, routes[n], item, folder=folder)
     checks = {
         str(n): decision(reports[f"{n:02}-{PRIMARY}-clean"], choice) for n in TEST
     }
