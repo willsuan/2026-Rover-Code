@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from . import warning, warning_replay, warning_score
+from . import warning, warning_score
 
 
 def route():
@@ -48,6 +48,9 @@ def test_exact_release_and_second_confirmation_without_tire_alarms():
     # The uncorrected left tire overlaps the block. Only the corrected
     # position puts the suspension shaft on a collision course.
     boxes = [[0.96, 0.445, 1.01, 0.47, 0.14]]
+    pytest.importorskip("drive_review")
+    from . import warning_replay
+
     monitor, stream = warning_score.observations(sensors(), boxes, 4)
     records = list(stream)
     assert warning.first_alerts(records) == dict(
@@ -62,6 +65,9 @@ def test_exact_release_and_second_confirmation_without_tire_alarms():
 def test_prefix_replay_is_unaffected_by_future_or_extra_truth():
     pytest.importorskip("_swept_clearance")
     boxes = [[0.96, 0.445, 1.01, 0.47, 0.14]]
+    pytest.importorskip("drive_review")
+    from . import warning_replay
+
     initial = sensors()
     monitor, stream = warning_score.observations(initial, boxes, 4)
     expected = [warning_replay.decision(monitor, r) for r in stream]
@@ -148,6 +154,9 @@ def test_nuisance_counts_preserve_failed_arrivals_and_declines():
 
 
 def test_diagnostic_separates_lateral_offset_from_longitudinal_lag():
+    pytest.importorskip("drive_review")
+    from . import warning_replay
+
     path = route()
     path[:, 1] = 0.5 * path[:, 0]
     info = warning_replay.deviation(1002, np.array([0.80, 0.46, 0.04]), path)
