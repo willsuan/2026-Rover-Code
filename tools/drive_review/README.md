@@ -4,6 +4,8 @@ Open the exported HTML file in a current browser. The 11 recorded drives, three-
 
 The [seven-drive viewer](film/choices/README.md) restores a single state seven ways, including a missed strike. It ships with a compact simulation and can be built directly from this checkout.
 
+[After the warning](film/stops/README.md) compares two drives on the same clock. Change the timing of a zero request, inspect the suspension and look up every measured delay.
+
 A separate [simulation film and offline player](film/README.md) combine stereo reconstruction, route search and a tool pickup. The two viewers share the same mechanical model.
 
 ## What to inspect

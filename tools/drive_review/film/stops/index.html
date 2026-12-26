@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data: blob:;style-src 'unsafe-inline';script-src 'unsafe-inline';font-src data:;worker-src blob:"
+    />
+    <title>After the warning · CU Rover</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --gold: #ffca62;
+        --ice: #74e1db;
+        --line: #324046;
+        --quiet: #adb7bb;
+        --hit: #ff8055;
+        --bg: #0b1013;
+        --surface: #10181c;
+        --mono: "SF Mono", Menlo, Consolas, monospace;
+        font:
+          15px/1.5 "Helvetica Neue",
+          Helvetica,
+          Arial,
+          sans-serif;
+        background: var(--bg);
+        color: #f6f7f2;
+      }
+      body {
+        max-width: 1536px;
+        margin: auto;
+        padding: 0 clamp(14px, 3.4vw, 56px) 46px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(28px, 3vw, 46px);
+        letter-spacing: -0.048em;
+        line-height: 1.1;
+      }
+      h2 {
+        font-size: 21px;
+        letter-spacing: -0.04em;
+        line-height: 1.22;
+      }
+      p {
+        color: var(--quiet);
+        font-size: 14px;
+        max-width: 80ch;
+      }
+      header,
+      .wrap,
+      .toolbar,
+      .playbar,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header {
+        height: 68px;
+        font-size: 15px;
+        font-weight: 750;
+        letter-spacing: 0.07em;
+        border-bottom: 1px solid var(--line);
+      }
+      .label,
+      small,
+      .pill {
+        font: 600 12px/1.3 var(--mono);
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--quiet);
+      }
+      .pill {
+        margin-left: auto;
+        color: var(--gold);
+      }
+      .ice {
+        color: var(--ice);
+      }
+      .gold {
+        color: var(--gold);
+      }
+      .hit {
+        color: var(--hit);
+      }
+      .wrap {
+        margin: 24px 0 18px;
+        justify-content: space-between;
+      }
+      .wrap p {
+        margin-top: 5px;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        min-width: 0;
+      }
+      button,
+      select {
+        font-size: 14px;
+        font-weight: 550;
+        color: inherit;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 6px;
+        cursor: pointer;
+        padding: 9px 13px;
+        line-height: 1.2;
+        min-height: 40px;
+      }
+      select {
+        padding-right: 24px;
+        max-width: 100%;
+      }
+      button:disabled {
+        opacity: 0.44;
+        cursor: default;
+      }
+      button:enabled:hover,
+      select:hover {
+        background-color: #243238;
+        border-color: #60757a;
+      }
+      button[aria-pressed="true"],
+      button.primary {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 3px;
+      }
+      input {
+        accent-color: var(--gold);
+      }
+      #play {
+        min-width: 70px;
+        color: #151810;
+        background: var(--gold);
+        border-color: transparent;
+        font-weight: 700;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(295px, 26%);
+        gap: 20px;
+        align-items: start;
+      }
+      .theater {
+        min-width: 0;
+        border: 1px solid var(--line);
+        overflow: hidden;
+        border-radius: 10px;
+        background: var(--surface);
+      }
+      .stage {
+        position: relative;
+        aspect-ratio: 16/9;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        touch-action: pan-y;
+      }
+      #load {
+        position: absolute;
+        inset: 30% 5% auto;
+        padding: 1em;
+        background: #0e151ce8;
+        text-align: center;
+        overflow-wrap: anywhere;
+      }
+      .playbar {
+        padding: 10px;
+        border-top: 1px solid var(--line);
+        gap: 8px;
+      }
+      #time {
+        font: 600 14px var(--mono);
+        font-variant-numeric: tabular-nums;
+        min-width: 72px;
+        text-align: center;
+      }
+      #seek {
+        flex: 1;
+        min-width: 60px;
+      }
+      .toolbar {
+        margin-top: 12px;
+      }
+      .spacer {
+        flex: 1;
+      }
+      aside {
+        display: grid;
+        gap: 18px;
+      }
+      aside section {
+        display: grid;
+        gap: 9px;
+      }
+      .callout {
+        border-left: 3px solid var(--gold);
+        padding-left: 12px;
+      }
+      .group {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .group button {
+        font: 600 13px var(--mono);
+        padding: 9px 2px;
+        min-height: 38px;
+      }
+      nav {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        margin-top: 2px;
+      }
+      nav button {
+        text-align: left;
+        padding: 9px 11px;
+        font-size: 13px;
+      }
+      nav b {
+        display: block;
+        color: var(--gold);
+        font: 600 14px var(--mono);
+        margin-top: 4px;
+      }
+      table {
+        font: 500 13px var(--mono);
+        width: 100%;
+        border-collapse: collapse;
+      }
+      td,
+      th {
+        text-align: right;
+        padding: 7px 2px;
+        white-space: nowrap;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+        color: var(--quiet);
+        font:
+          500 13px "Helvetica Neue",
+          Helvetica,
+          Arial,
+          sans-serif;
+      }
+      th {
+        font-size: 12px;
+      }
+      tbody tr {
+        border-top: 1px solid var(--line);
+      }
+      article {
+        border-top: 1px solid var(--line);
+        margin-top: 24px;
+        padding-top: 3px;
+      }
+      article .wrap {
+        margin-bottom: 12px;
+      }
+      .marks {
+        display: grid;
+        grid-template-columns: repeat(31, minmax(0, 1fr));
+        gap: clamp(1px, 0.3vw, 6px);
+        padding: 4px 0;
+      }
+      .marks button {
+        background: var(--ice);
+        border: 0;
+        color: #121719;
+        font: 700 17px/1 var(--mono);
+        min-height: 34px;
+        padding: 1px;
+        border-radius: 2px;
+      }
+      .marks button.hit {
+        background: var(--hit);
+      }
+      .marks button:hover {
+        filter: brightness(1.2);
+        background: var(--ice);
+      }
+      .marks button.hit:hover {
+        background: var(--hit);
+      }
+      .marks button[aria-pressed="true"] {
+        outline: 2px solid white;
+        outline-offset: 2px;
+      }
+      .scale {
+        display: flex;
+        justify-content: space-between;
+        gap: 3px;
+        margin: 5px 0 14px;
+        font: 12px var(--mono);
+        color: var(--quiet);
+      }
+      #cell {
+        font-family: var(--mono);
+        font-size: 14px;
+      }
+      .details {
+        margin-top: 14px;
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(2, 1fr);
+      }
+      details {
+        margin-top: 28px;
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+      }
+      details p {
+        margin-top: 10px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font: 12px/1.5 var(--mono);
+        color: var(--quiet);
+      }
+      kbd {
+        font: 12px var(--mono);
+      }
+      body.movie {
+        max-width: 1400px;
+      }
+      body.movie :is(.wrap, aside, article, details, .toolbar) {
+        display: none;
+      }
+      body.movie .layout {
+        display: block;
+        margin-top: 14px;
+      }
+      body.movie .theater {
+        max-width: calc((100vh - 175px) * 16 / 9);
+        margin: auto;
+      }
+      body.export {
+        padding: 0;
+        max-width: none;
+      }
+      body.export :is(header, .playbar) {
+        display: none;
+      }
+      body.export .layout {
+        margin-top: 0;
+      }
+      body.export .theater {
+        border: none;
+        border-radius: 0;
+        max-width: none;
+      }
+      @media (max-width: 1050px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          gap: 28px;
+        }
+        .wrap {
+          margin-top: 16px;
+        }
+      }
+      @media (max-width: 640px) {
+        :root {
+          font-size: 14px;
+        }
+        header {
+          height: 56px;
+          font-size: 14px;
+        }
+        .layout {
+          gap: 16px;
+        }
+        .wrap {
+          margin: 16px 0 12px;
+        }
+        .wrap p {
+          font-size: 13px;
+        }
+        select {
+          font-size: 14px;
+        }
+        .toolbar button,
+        .playbar button,
+        .playbar select {
+          padding: 7px 9px;
+          font-size: 13px;
+          min-height: 34px;
+        }
+        .playbar #seek {
+          order: -1;
+          flex-basis: 100%;
+          height: 22px;
+        }
+        .playbar {
+          gap: 5px;
+          justify-content: space-between;
+          padding: 6px;
+        }
+        #play {
+          min-width: 54px;
+        }
+        #time {
+          font-size: 12px;
+          min-width: 60px;
+        }
+        .toolbar {
+          gap: 6px;
+        }
+        .toolbar .spacer {
+          display: none;
+        }
+        .group button {
+          font-size: 12px;
+        }
+        aside,
+        .details {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 14px;
+        }
+        .marks button {
+          font-size: clamp(9px, 2.7vw, 14px);
+          min-height: 36px;
+        }
+        .scale {
+          font-size: 10px;
+        }
+        #cell {
+          font-size: 12px;
+        }
+        .headnote {
+          display: none;
+        }
+      }
+      #earlier,
+      #later {
+        font: 600 13px var(--mono);
+        padding: 8px 10px;
+      }
+      @media (max-width: 420px) {
+        #cell {
+          order: 2;
+          flex-basis: 100%;
+        }
+        #earlier,
+        #later {
+          font-size: 11px;
+          padding: 6px;
+          min-height: 34px;
+        }
+        article .row {
+          gap: 6px;
+        }
+        small {
+          font-size: 10px;
+        }
+        table {
+          font-size: 11px;
+        }
+        td:first-child,
+        th:first-child {
+          font-size: 11px;
+        }
+        .marks button[aria-pressed="true"] {
+          outline-offset: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <svg
+        width="31"
+        height="26"
+        viewBox="0 0 48 36"
+        fill="#ffca62"
+        aria-hidden="true"
+      >
+        <path
+          d="M5 22 24 6l19 16M24 6v16M23 2h12"
+          stroke="#ffca62"
+          stroke-width="3.2"
+          fill="none"
+        />
+        <circle cx="5" cy="30" r="4.5" />
+        <circle cx="24" cy="30" r="4.5" />
+        <circle cx="43" cy="30" r="4.5" />
+      </svg>
+      CU ROVER <span class="label headnote"> &nbsp; / &nbsp; Stop study</span
+      ><span class="pill">Simulation</span>
+    </header>
+    <div class="wrap">
+      <div>
+        <h1>After the warning</h1>
+        <p>
+          Replay the same drive twice. On the right, set both speed requests to
+          zero after the warning.
+        </p>
+      </div>
+      <select id="road" aria-label="Example">
+        <option value="0">
+          01 &nbsp; Rear suspension &nbsp; / &nbsp; B 129
+        </option>
+        <option value="1">
+          02 &nbsp; Front suspension &nbsp; / &nbsp; D 172
+        </option>
+      </select>
+    </div>
+    <main class="layout">
+      <section>
+        <div class="theater">
+          <div class="stage">
+            <canvas
+              id="stage"
+              role="img"
+              aria-label="Two synchronized simulated drives"
+            ></canvas>
+            <div role="status" id="load">Checking simulated trajectories…</div>
+          </div>
+          <div class="playbar">
+            <button type="button" id="play">Play</button>
+            <input
+              id="seek"
+              aria-label="Playback position"
+              type="range"
+              step="1"
+              min="0"
+              max="8200"
+              value="0"
+            />
+            <output id="time" for="seek"></output>
+            <select id="rate" aria-label="Speed">
+              <option value="0.1">0.1×</option>
+              <option value="0.25" selected>0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1">1×</option>
+              <option value="2">2×</option>
+            </select>
+            <button id="watch" class="primary">Watch cut</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button data-angle="track">Follow</button>
+          <button data-angle="plan">Paths</button>
+          <button data-angle="link">Cutaway</button>
+          <span class="spacer"></span>
+          <label><input type="checkbox" id="shells" /> Physics shapes</label>
+        </div>
+      </section>
+      <aside>
+        <section>
+          <h2>When should it react?</h2>
+          <p id="scenario" class="callout"></p>
+          <small>Delay after warning</small>
+          <div class="group" id="delays"></div>
+          <nav aria-label="Jump to event">
+            <button id="alarm">Warning<b></b></button
+            ><button id="zero">Request zero<b></b></button>
+            <button id="leftHit">Original strike<b></b></button
+            ><button id="rightHit">Cut strike<b></b></button>
+          </nav>
+        </section>
+        <section>
+          <h2>What changed?</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Sampled at <span id="sample"></span></th>
+                <th class="ice">Original</th>
+                <th class="gold">Cut</th>
+              </tr>
+            </thead>
+            <tbody id="stats"></tbody>
+          </table>
+          <p id="servo"></p>
+        </section>
+      </aside>
+    </main>
+    <article>
+      <div class="wrap">
+        <div>
+          <h2>Sensitivity to timing</h2>
+          <p>
+            Each cell is another replay. These settings change the scan below.
+            The 3D views always use nominal physics.
+          </p>
+        </div>
+        <div class="row">
+          <select id="change" aria-label="Mechanical change"></select>
+          <select id="step" aria-label="Physics step">
+            <option value="1">1 ms solve</option>
+            <option value="2" selected>2 ms solve</option>
+            <option value="4">4 ms solve</option>
+          </select>
+        </div>
+      </div>
+      <div class="marks" role="group" aria-label="Tested delays"></div>
+      <div class="scale">
+        <span>0 ms</span><span>100</span><span>200</span><span>300</span
+        ><span>400</span><span>500</span><span>600 ms</span>
+      </div>
+      <div class="row">
+        <button type="button" id="earlier" aria-label="Previous tested delay">
+          −20 ms</button
+        ><button type="button" id="later" aria-label="Next tested delay">
+          +20 ms</button
+        ><b id="cell" aria-live="polite"></b><span class="spacer"></span
+        ><small class="ice">○ No strike</small
+        ><small class="hit">× Strike</small>
+      </div>
+      <div class="details">
+        <p id="scan"></p>
+        <p>
+          Every 20 ms, from immediate action to a 600 ms delay. A clear replay
+          can still miss the goal. These two roads and their variants provide no
+          general rule for a real stop.
+        </p>
+      </div>
+    </article>
+    <details>
+      <summary>Evidence, assumptions and controls</summary>
+      <p>
+        Two selected simulated examples. The comparison replaces future requests
+        with zeros after the selected delay. Motor queues, filter state, inertia
+        and all preceding physics remain intact. The left and right targets can
+        respond at different times. A real brake can behave differently.
+      </p>
+      <p>
+        The monitor checks a 600 ms motion forecast every 200 ms against the
+        estimated terrain. An independent simulator marks non-tire normal
+        contact over 1 N every 2 ms, including interval endpoints. Body pose
+        samples every 20 ms are interpolated for display. The cutaway reveals a
+        suspension link. The highlighted point marks the first impact.
+      </p>
+      <p>
+        The path view draws the body center so far and a ring at the intended
+        destination. In the synchronized charts, L and R mean left and right
+        motor banks. The motion rows use the latest 20 ms sample. The response
+        targets are filtered speed requests, separate from the measured forward
+        speed.
+      </p>
+      <p>
+        Use Space to play or pause. Arrows step 20 ms. Hold Shift to step 200
+        ms. Home and End move to the first and last frame. Escape leaves the
+        short film.
+      </p>
+      <pre id="ids"></pre>
+    </details>
+    <script type="application/octet-stream" id="bundle" data-hash="__DIGEST__">
+      __DATA__
+    </script>
+    <script>
+      /* SCRIPT */
+    </script>
+  </body>
+</html>
