@@ -52,6 +52,8 @@ python -m swept_clearance.replay "${panel[@]}" "$D/dev.json" "${examples[@]}"
 python -m swept_clearance.replay "${panel[@]}" "$D/dev.json" "${examples[@]}" --verify
 python -m swept_clearance.witness "$D/dev.json" "$D/dev-witness.json"
 python -m swept_clearance.witness "$D/dev.json" "$D/dev-witness.json" --verify
+python -m swept_clearance.crossing "${panel[@]}" "$D/dev.json" "$D/dev-axes.json"
+python -m swept_clearance.crossing "${panel[@]}" "$D/dev.json" "$D/dev-axes.json" --verify
 ```
 
 Each block can run separately. The first execution shares a simulation only for identical timed references, correction methods and hold reasons on one road. Verification regenerates each policy independently and checks exact archive bytes. Timing warms both methods, alternates order and summarizes per-road medians across three passes. It excludes simulated sensing, logging and extra verification work. A planning call starts with the parked rectified pair.
@@ -96,3 +98,11 @@ The separate `witness` reader moves the parked joints rigidly to the requested w
 For the pose tolerance test, bound yaw displacement separately in x and y about the requested center. For a relative offset (u, v), the x bound is |u| (1 − cos 0.08) + |v| sin 0.08. Swap u and v for y. Evaluate the signed planar distance at the farthest corner of this interval box. Its increase under translation is at most the 80 mm position tolerance. Clamp the resulting planar distance at zero, combine it with the unchanged vertical separation and leave a further 0.020 mm reserve on the rounded display geometry.
 
 A positive slack is a conservative overlap witness for this rigid pose model. An empty list is inconclusive. A tire can climb a block, suspension joints move and the arrival score permits tire contact. Do not infer that a pose is physically unreachable from this diagnostic. Both the witness and the first-contact probe use privileged fixture geometry only after the drive.
+
+## Inspect a pass over an obstacle
+
+The `crossing` command replays the original unrounded commands and verifies the pose and contact fingerprint against the corresponding display run. It reads the actual articulated suspension at each 2 ms solve, including the extra solves on 20 ms boundaries. For each block it reports the minimum 3D surface gap to any suspension capsule, the time and the closest points in world metres. The 410 entries of `nearest.min_per_tick_m` give the minimum over each 20 ms interval. The first non-tire force over 1 N can occur before the smallest gap.
+
+A straddle requires every tire to pass from behind the block to ahead. At every solve with overlapping forward projections, the tire has to remain on its own side with more than 0.001 mm of lateral separation. Use the actual cylindrical tire projection, accounting for tilt. For a unit direction whose dot product with the axle is c, the projected half-width is radius × √(1 − c²) + half-width × |c|. Subtract both that half-width and the block’s projected extent from the center separation along the chosen lateral axis.
+
+The file reports two independent checks. `world` uses the obstacle axes, forward along positive x and left along positive y. `body` rotates with the current heading. Either can demonstrate a sampled straddle on its own. Negative values or a failed check do not imply physical contact. These are explanatory replays selected after observing performance. Neither the per-tire margins nor the closest points are inputs to the planner.
