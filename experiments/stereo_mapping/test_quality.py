@@ -59,3 +59,46 @@ def test_visibility_and_reliability_are_separate():
     assert metrics["accepted"] == forecast.seen.mean()
     assert metrics["accepted_bad"] == metrics["bad"]
     assert metrics["fused_mae"] < 0.1
+
+
+def test_geometry_maps_in_learned_clip(tmp_path):
+    import json
+    import cv2 as cv
+    from rover_replay.records import canonical
+    from . import demo
+
+    left, right = plane(), plane(2)
+    frames = []
+    for i, pair in enumerate((left, right)):
+        d = np.full(pair.camera.shape, 12, np.float32)
+        color = np.repeat(pair.left[:, :, None], 3, axis=2)
+        frames.append((i, i * 200_000, pair, quarry.Reference(np.eye(4), color, d, d)))
+    bundle = dict(
+        version=1,
+        domain="quarry",
+        columns=list(rays.INPUT),
+        geometry=reliability().export(),
+        models={k: v.export() for k, v in models().items()},
+    )
+    source = tmp_path / "model.json"
+    source.write_bytes(canonical(bundle))
+    clip = tmp_path / "demo"
+    threads = cv.getNumThreads()
+    try:
+        with pytest.raises(ValueError, match="domain mismatch"):
+            demo.export(frames, clip, dict(kind="research"), source)
+        demo.export(frames, clip, dict(kind="procedural"), source)
+    finally:
+        cv.setNumThreads(threads)
+    record = json.loads((clip / "scene.json").read_bytes())["frames"][1]
+
+    def read(name):
+        return cv.imread(str(clip / record[name]), cv.IMREAD_UNCHANGED)
+
+    seen = read("support") > 0
+    assert np.array_equal(seen, read("geometry_confidence") > 0)
+    for key in ("scale", "projected_disparity", "corrected_disparity"):
+        data = read(key)
+        assert data.dtype == np.uint16
+        assert np.array_equal(seen, data > 0)
+    assert record["stats"]["geometry_coverage"] == seen.mean()
