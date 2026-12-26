@@ -142,9 +142,6 @@ def test_blind_physics_matches_uncorrected_reader_without_refitting():
             )
 
 
-@pytest.mark.skipif(
-    not (ledger.HERE / ledger.L.CSV).exists(), reason="measurements not released"
-)
 def test_velocity_release():
     ledger.verify(ledger.HERE)
 

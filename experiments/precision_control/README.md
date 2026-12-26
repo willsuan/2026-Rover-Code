@@ -2,7 +2,9 @@
 
 [Fixed controller comparison](PROTOCOL.md) · [Velocity follow-up](VELOCITY.md) · [Scoring and example selection](REVIEW.md) · [Frozen pose model](../precision_motion/SELECTION.md)
 
-**[Position results and paired examples](RESULTS.md)** · [Downloadable offline review](evidence/review.html) · [Separate outage experiment](hybrid/README.md)
+**[Position results](RESULTS.md)** · [Position review](evidence/review.html) · **[Velocity results](velocity/RESULTS.md)** · [Velocity review](velocity/evidence/review.html)
+
+**Simulation decision.** Keep the existing 10 Hz Incumbent as the comparison controller. Better position estimates helped with the same velocity input. On separate roads, correcting velocity increased arrivals against the uncorrected control but introduced new strikes. The [separate outage experiment](hybrid/README.md) has a development screen and a registered design. Its new closed-loop evaluation has not been run.
 
 Both experiments are disconnected computer simulations. Each policy starts with the same requested path, simulated parked disparity, measured origin, mechanical fixture and noise sequence. Its own requests then change its simulated motion, gyro readings and stereo imagery. A route refused before departure remains in the denominator. The controller receives no wheel readings or subsequent position fixes. An independent contact or tilt latch can inhibit a request. Physical motion, including any continued motion after inhibition, is scored separately.
 
@@ -26,10 +28,14 @@ The compact evidence can be checked without a renderer. Use the repository root,
 ```bash
 export PYTHONPATH="$PWD/experiments:$PWD/ros2_ws/src/rover_replay"
 python -m precision_control.ledger
+python -m precision_control.boundaries position
 python -m precision_control.velocity.ledger
+python -m precision_control.boundaries velocity
 p=experiments/precision_control
 python -m precision_control.interventions "$p/evidence" "$p/evidence" --verify
 python -m precision_control.returns "$p/evidence" "$p/evidence" --verify
+python -m precision_control.interventions "$p/velocity/evidence" "$p/velocity/evidence" --velocity --verify
+python -m precision_control.returns "$p/velocity/evidence" "$p/velocity/evidence" --velocity --verify
 python -m precision_control.blind "$p/evidence" --verify
 python -m precision_control.missed "$p/evidence" --verify
 python -m precision_control.hybrid.screen "$p/hybrid/evidence" --primary "$p/evidence" --verify
@@ -106,6 +112,8 @@ python -m precision_control.missed "$run/precision_control/results" --archive "$
 ```
 
 The [additional contact display](missed.py) includes every interval exceeding 1 N on drives where the sampling check missed all contacts. Each row of `missed.csv` gives a 20 ms start time and eleven normal force readings in newtons. The first ten are [substep solves](../contact_study/instrumented.py) at offsets from 0 through 18 ms. The final column records the additional solve at the 20 ms endpoint. They are simulator diagnostics.
+
+The [terminal breakdown](BOUNDARIES.md) separates distance-only misses from contact, settling, heading and earlier failures. It also counts how often a paired difference survives every distance threshold from 60 to 100 mm while leaving the original 80 mm decision unchanged.
 
 The [camera return analysis](RETURNS.md) checks how soon support returns, how much motion error remains and whether the loss overlaps the final two seconds of planned movement. The [supplementary image check](INTERVENTIONS.md) compares each policy with itself on the same road when only the motion imagery changes. It confirms that physical state cannot diverge before commands change, and that commands cannot diverge before the first altered exposure can reach a plan. Omitting `--archive` checks the event CSV and recreates the summaries without reconstructing sensor and force histories.
 

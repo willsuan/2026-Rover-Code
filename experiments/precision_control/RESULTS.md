@@ -74,6 +74,14 @@ Mean distances below are in millimetres across departures. The first four column
 
 The final motion error dropped to 13.19 mm, but the rover still failed to settle on 61 Precision requests against 40 Incumbent requests. Even with the same Targeted position estimator, feeding its own optical velocity to the response fit changed 58 arrivals to 132. This motivated the [separate velocity experiment](VELOCITY.md). These closed-loop outcomes include changes in subsequent motion and imagery.
 
+### Does the 80 mm limit explain the difference?
+
+![Arrival sensitivity to the distance limit and mutually exclusive terminal labels](evidence/boundary.svg)
+
+Of the 59 gains against Targeted, 57 came on roads where Targeted missed distance alone. In the other two it failed to settle. All six losses were distance failures. Only 21 of the 59 gains and two of the six losses kept the same winner for **every** limit from 60 to 100 mm. Across those three displayed radii Incumbent remained ahead.
+
+Against Incumbent, Precision lost 48 arrivals. On 27 it missed distance alone, on 17 it failed to settle and on four it missed heading after passing the preceding checks. The [ordered count](BOUNDARIES.md) places a strike ahead of a settling failure, so 60 Precision failures appear in the unsettled column while 61 requests failed the physical settling check. The [full breakdown](evidence/boundary.json) includes every policy and panel. This is a retrospective diagnostic. The original 80 mm decision stands.
+
 ### Forces between observations
 
 ![Substep force readings and the corresponding 20 ms endpoints for every completely missed drive](evidence/missed.svg)
