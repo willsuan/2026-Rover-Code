@@ -52,3 +52,50 @@ do
     "$r/speed$s/roundoff.json" "$r/speed$s/position.json"
 done
 ```
+
+## Paired measurements
+
+The serial C++17 path with Accelerate met every numerical check on both recorded routes. **Median prediction CPU time fell from 133.3 to 60.6 ms and from 130.9 to 62.7 ms.** The gain including the unchanged measured stereo update was smaller, about 1.61× and 1.56×. These are ratios of the paired medians.
+
+The run used an arm64 Mac, Apple Clang 21 Release, Python 3.11.15, OpenCV 4.11.0 with one reported thread and NumPy 1.26.4. The four thread limits above were set to one. Other work was running on the host. Each cell lists **median / 95th percentile** in milliseconds. Prediction includes allocation and the image and scale rasters. Combined adds a fresh measured stereo update.
+
+| Route | Clock | Reference prediction | Native prediction | Reference combined | Native combined |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 20 | Process CPU | 133.3 / 153.7 | 60.6 / 76.0 | 192.2 / 214.3 | 119.6 / 138.4 |
+| 20 | Wall | 221.9 / 308.8 | 101.6 / 152.5 | 319.6 / 436.0 | 200.5 / 274.8 |
+| 12 | Process CPU | 130.9 / 163.3 | 62.7 / 78.2 | 190.3 / 228.7 | 122.1 / 142.9 |
+| 12 | Wall | 184.9 / 288.1 | 87.3 / 141.0 | 268.9 / 403.2 | 171.4 / 258.7 |
+
+Prediction took less CPU on all 4,202 accepted trials. Wall time improved on 1,441 of 1,442 and 2,745 of 2,760. The median paired reductions were 72.9 and 68.7 ms of CPU, 121.4 and 95.7 ms of wall time. Both engines refused the same five other transitions. Do not treat a laptop timing on accepted frames as an onboard deadline guarantee.
+
+| Stage, median process CPU (ms) | 20 reference | 20 native | 12 reference | 12 native |
+| --- | ---: | ---: | ---: | ---: |
+| Estimate pose | 23.61 | 24.03 | 28.29 | 28.06 |
+| Project two depth fields | 23.52 | 8.69 | 22.13 | 8.08 |
+| Construct the ray descriptors | 38.29 | 13.72 | 36.68 | 12.94 |
+| Filter and write both rasters | 47.28 | 14.08 | 43.96 | 13.11 |
+| Update from measured stereo | 58.78 | 59.14 | 59.47 | 59.47 |
+
+Pose and stereo update run unchanged. The measured update now takes nearly as much CPU as the entire optimized prediction. Stage medians need not sum to the combined median.
+
+### Numerical differences
+
+Both runs reproduced the original frame errors with the reference engine. The native path retained exactly the same camera transforms, inlier counts, support masks, depth fields, weights and next histories. Across **826,146,816 pixels**, just **212** changed after display rounding, all by one gray level.
+
+| Difference | 20 | 12 |
+| --- | ---: | ---: |
+| Largest intensity change | 0.00004578 | 0.00004578 |
+| Largest estimated error scale change | 0.00006866 | 0.00003433 |
+| Largest change in frame MAE | 1.58 × 10⁻⁸ | 1.82 × 10⁻⁸ |
+| Changed display bytes / pixels | 73 / 283,508,736 | 139 / 542,638,080 |
+
+### Independent position survey
+
+The shared camera motion estimate can drift over long paths. The two columns at right give absolute **chord length** errors in windows spanning at least 10 m of surveyed path. A chord check is insensitive to a wrong heading.
+
+| Route | Survey path | Continuous 10 m windows | Median | 95th percentile |
+| --- | ---: | ---: | ---: | ---: |
+| 20 | 290.63 m | 1,220 / 1,220 | 0.133 m | 0.186 m |
+| 12 | 557.10 m | 2,463 / 2,714 | 0.079 m | 0.135 m |
+
+The section 20 endpoint was **13.76 m** off horizontally and **27.77 m** off in 3D. Five tracking losses on section 12 prevented an end-to-end estimate. Windows that cross a break are omitted from the distance comparison and retained in the possible count. Both results caution against using a convincing image as evidence of global localization.
