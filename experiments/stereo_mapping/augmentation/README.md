@@ -47,6 +47,8 @@ Only [the inference interface](inference.py) produces estimates. It receives the
 
 Whole-frame MAE includes the previous right at unsupported pixels and through refusals. The bilinear baseline uses the same projected support and fallback. Coverage includes refusals as zero. Scores conditional on supported rays average per-frame means among usable frames. The 0.95 geometry threshold coverage includes all pixels on all requested intervals. Failure at that threshold pools accepted rays within each site and condition. The label applies to the **uncorrected** disparity. The separate corrected disparity error only compares projected rays where the renderer hits a finite surface.
 
+[The confidence follow-up](confidence/README.md) keeps this comparison fixed. It uses new sites to test corrections from measured depth agreement and image quality under combined faults.
+
 ## Shareable demonstration
 
 The first 24 instants of development seed 2027 use one camera track across five environments. This path matches [the earlier procedural clip](../SCENE.md). The new export has no point cloud. Both shutter-loss conditions have a black left image at zero-based frame 8. The right camera stays visible for later scoring.
