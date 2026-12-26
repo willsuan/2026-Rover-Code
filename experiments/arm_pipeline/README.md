@@ -53,11 +53,15 @@ For the 36-request software pilot add `--pilot` to both commands in a different 
 ## Replay a selected branch
 
 ```sh
-index=0
+index=166
 python -m arm_pipeline.demo "$r" "$r/example" --part matched --index "$index"
 python -m arm_pipeline.demo "$r" "$r/example" --part matched --index "$index" --verify
+python -m arm_pipeline.demo "$r" "$r/false" --part matched --index 131 --conditions nominal common
+python -m arm_pipeline.demo "$r" "$r/false" --part matched --index 131 --conditions nominal common --verify
 manifest="$PWD/experiments/arm_pipeline/SHA256SUMS"
 (cd "$r" && shasum -a 256 -c "$manifest")
 ```
 
 The [replay](demo.py) checks the original record first. The resulting `example.json` identifies the shared source, marker, policy choices, exact executed branches, 3D traces, impacts, sensor folders and terminal observations. The proposed action and physical trace are separate. A hold has no trace. Use `--conditions nominal moved common` to reproduce the paired sensor stress on the same physical branches. Examples selected after scoring are illustrations.
+
+The first command shows wrist correction on matched request 166. The second shows an admitted alternate contact on matched request 131. A disturbance carries the handle past 5 mm. Its nominal observation rejects the placement. With a coupled shift in the surveyed references, encoders and held request, the same physical branch receives a false confirmation.
