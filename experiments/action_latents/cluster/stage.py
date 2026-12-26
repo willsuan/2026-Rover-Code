@@ -56,6 +56,7 @@ def items(reference=None):
         "augmentation/*.py",
         "association/*.py",
         "impact/*.py",
+        "missing_rates/*.py",
         "impact/rays/model.json",
         "impact/rays/weights.npz",
         "efficient/*.py",
