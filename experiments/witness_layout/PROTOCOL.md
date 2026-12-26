@@ -1,0 +1,31 @@
+# Can the same two surveyed witnesses survive occlusion?
+
+The [prior independent reference method](../release_reference/RESULTS.md) lost 35 matched observations to a missing witness. This is a design study of the **same** two square witnesses, the same eight plate marks and the same two fixed lenses. Compare the original locations with one layout selected before generating new evaluation starts. Do not add physical marks. The existing reference results motivate this experiment. They are excluded from fitting and testing.
+
+## Choose locations from geometry on the earlier pilot only
+
+Use the 12 matched and 12 shifted software-pilot requests of [the preceding study](../release_reference/PROTOCOL.md). Include every available final observation and preserve prior holds separately. No access to full-test archives, optical decisions, marker detection, tool labels, requested position or endpoint success is needed for placement selection. Render the actual lens rays on each simulated state and record just the binary visibility of the table. Treat any foreground solid as an obstruction.
+
+Test candidate centers at 20 mm intervals in x and y, x magnitude between 40 and 180 mm and y between −180 and 180 mm. Include the two original locations. Keep the left and right markers on opposite sides, require at least the original center separation and exclude any expanded square reaching outside the 250 mm survey disk. Expand the 36 mm squares by 5 mm per edge. Require at least 10 mm extra space from the nearest plate square in at least one axis. A candidate must project within both 640 × 640 lenses with a four-pixel image margin.
+
+Rank pairs by the number of starts in which **both** expanded squares are unobstructed in **both** views. Break ties by the smaller total blocked pixel fraction, then by the higher minimum distance in pixels from those polygons to any non-table surface or image edge, then by the longer baseline and lexicographic order. Include the native pair as a control. Save the measured candidate scores and freeze the resulting two centers before the held comparison. The search assumes two independently mountable, flush survey points. Feasible placement and calibration quality on real hardware are unknown.
+
+## New paired physical starts
+
+Use the existing fixed-heading planner, hidden impulse distribution, independent gripper telemetry and [checked per-ray renderer](../release_render/PROTOCOL.md). Begin 144 matched, 96 shifted and 72 non-target requests at 1296100000, 1296101000 and 1296102000. Keep a separate software pilot of 12 each beginning at 1296120000 with the same spacing. Earlier holds stay held and a stopped transfer never resumes.
+
+For each transfer, keep exactly the same motion, pixels of the two depth windows, actuator readings, physical outcome, gripper reference, print errors, camera noise and occluding solids under both layouts. Only the two base witness centers move. Keep every [prior reference challenge](../release_reference/PROTOCOL.md#changes-to-the-observation-keeping-the-outcome-fixed), including common frame errors, plate motion, deliberate removal, all marks moving together, encoder bias and coupled marker and encoder rotation. Rotate the relocated marks about the same physical pivot as the originals. The geometry optimizer and sensor reviewers receive no challenge labels.
+
+The primary contrast is **relocated minus native Independent** under the shared 8 mm shift on all matched starts. Report true and false confirmations, accepted but inaccurate references, nominal cost and the corresponding changes under every challenge. A reference is inaccurate if its maximum registration error across the original surveyed disk exceeds 1 mm. Keep the entire native gate, including both witnesses in both views, the prior plane, quality and surveyed arm tests. Check native reproduction against the previous reviewer. The registration scale came from the original layout and has no calibration guarantee after relocation. Keep the absolute physical outcomes and all holds, wrong tools, mechanical refusals, losses and contacts separate.
+
+## Diagnose hidden marks and alternative readers
+
+Compare these secondary policies across the same observations. None may turn a decision to withhold into a physical command.
+
+* **Partial** extends Independent only when the reason for withholding is a missing witness. Require a healthy plate fit and depth plane, at least one common base witness in both eyes, every visible base mark within the original 1.5 mm discrepancy limit and independent gripper agreement in the candidate frame.
+* **Occlusion** also requires each missed detection to be consistent with a foreground surface measured by the actual depth window. Project its expected image footprint in the proposed frame. Require enough valid rays for a connected patch above the table. Deliberate removal in an otherwise visible region should fail.
+* **Adaptive** requires a valid plate hypothesis and depth plane. Use the unmodified observation if the gripper agrees with that frame. Otherwise use Occlusion. No branch can be selected using the measured tool position or forecast distance to the marker.
+
+Record the cost of these choices, including residual false positives and unconfirmed hits. Use the same 4,000 paired whole-start resamples for 95% intervals. Keep shifted data separate. Time warm decisions on the same decoded sensor windows with a single host thread.
+
+After sealing the sensor decisions, attribute unreadable marks in the nominal frames to the actual intervening solids. Separate tool, barrier, gripper and other arm occlusion from unobstructed pixels. Also bound a wrist-only move geometrically. The simulated lenses are fixed. Rotating the wrist cannot change their centers. If the rays to a missing square cannot intersect the full distal hand envelope, a wrist-only turn cannot reveal that square. Keep the placed tool still. Test a small, separately labeled additional camera location on a frozen state as an optical comparison only. Treat this as a hypothetical camera mount with no actuator, collision, mass or cable claim. Preserve a truly blocked example and a paired correction or failure for replay.
