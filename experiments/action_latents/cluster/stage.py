@@ -53,7 +53,7 @@ def items(reference=None):
         "locks/*.json",
     ):
         for path in sorted(folder.glob(pattern)):
-            if not path.name.startswith("test_"):
+            if not path.name.startswith("test_") and path.name != "example.py":
                 yield path.relative_to(ROOT).as_posix(), path
     if reference:
         for prefix, files in FITS.items():

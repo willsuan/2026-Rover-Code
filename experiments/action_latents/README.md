@@ -4,6 +4,22 @@ Predict what changes if the *same* rover requests a different turn. The inputs s
 
 Read the [design](PROTOCOL.md), [optimization choices](TRAINING.md) and [development decision](SELECTION.md). For a larger run use the [batch guide](cluster/README.md). The frozen video features are optional outside the full comparison.
 
+## See the seven alternatives immediately
+
+Install Python 3.11, NumPy and OpenCV, then run in a new shell from the repository root. No training dependencies are used by this example.
+
+```bash
+source experiments/action_latents/cluster/runtime.sh
+python -m action_latents.example 15
+python -m action_latents.example 0 --json
+```
+
+These two development inputs are small synthetic observation arrays without future labels. The [portable reader](portable.py) verifies the command schedule, uses the numerical references below and runs one 45,365-parameter student. Output slots 0 to 6 run from right turn to left turn in the forward-left body convention. Support means sufficient measurements, never clearance.
+
+The two examples deliberately illustrate different errors. In start 15, plan 3 scored 92.6% strike probability and struck at 1,546 ms. Plan 2 scored 63.2% despite getting through. In start 0, plan 5 scored only 0.072% and struck at 1,900 ms. These are pre-calibration probabilities. Neither table authorizes a decision.
+
+The [parity check](parity.py) compared the NumPy port to CPU PyTorch on all 1,024 development starts. Inputs were matched by digest. Six configurations (including the ensemble) saw five camera and gyro conditions, and a seventh saw absent wheel measurements. Maximum absolute state-component difference was below 4 × 10⁻⁷, maximum probability difference below 1.6 × 10⁻⁶. All 476,160 comparisons of support-only selections agreed across five goals and three methods. Those repeated choices share the same starts. This tests arithmetic and abstention, without applying calibrated probability thresholds or establishing physical transfer.
+
 ## Run a small fit locally
 
 Use Python 3.11, the [offline environment](../../tools/offline/README.md) and a new output directory outside the source tree. The example below uses the reference Python path. It runs from the repository root in Bash. Sixty-four starts are for exercising the program, not estimating accuracy.
