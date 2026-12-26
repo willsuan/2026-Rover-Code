@@ -49,3 +49,20 @@ python -m swept_clearance.ledger_export "${panel[@]}" "$D/results.json" \
 ```
 
 To reproduce in another empty directory, replace the final directory argument and omit `--verify`. The export joins the sealed archives and compares the generated table’s scores and incident counts against all four original reports. Missing or reordered roads are rejected.
+
+## Separate conditional recovery table
+
+The `conditional` directory contains another CSV, JSON summary and checksums for [E and F](../RESCUE_PROTOCOL.md). These are 512 additional screened requests. The two files use the same names as in the parent directory. The study records every original decline, including missing observations and unsuccessful second searches.
+
+| Columns | Interpretation |
+| --- | --- |
+| `block`, `seed`, `index` | Block E or F, combined camera seed and zero-based request index |
+| `original_reason` | Initial swept refusal. Blank means that the policy already departs and the request is outside the physical comparison |
+| `decision` | Result of the fallback or new search. `unchanged` means no intervention was attempted |
+| `candidates`, `geometry_pass`, `supported` | Lattice curves evaluated by the second search, then numbers in the shortlist passing the spatial and support checks |
+| `swept`, `earlier_if_available`, `fallback`, `strict`, `search` | Physical outcomes using the same labels as above. All five are blank for unchanged requests |
+| `shaft_m`, `tire_m`, `allowance_m` | Minimum raw shaft and planar tire margins and maximum sampling allowance in metres on a new route |
+| `support`, `demand_m` | Observed fraction of the route and wheel distance demand in metres |
+| `end_m`, `hit_ms` | Final position error in metres and first non-tire strike in milliseconds after departure. No strike leaves the time blank |
+
+The last seven detail fields are populated only when the new search releases a path. `fallback` and `strict` here denote physical outcomes. In the original table the gate columns point to a policy. The conditional summary reports absolute counts only for triggered roads. For differences per screened request, the unchanged roads contribute exactly zero. A blank outcome cannot be used as a failed arrival. From the same lightweight environment run `python -m swept_clearance.rescue_ledger` to verify the table. The full [reproduction commands](../README.md#search-only-after-a-declined-request) also check the extraction against observed trajectories.

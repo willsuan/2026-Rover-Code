@@ -92,3 +92,53 @@ def test_missing_confirmation_cannot_remove_a_success():
     assert data["stops"]["delay_200"]["added"] == 1
     assert data["stops"]["delay_200"]["lost"] == 1
     assert data["stops"]["confirmed"]["success"] == 1
+
+
+def test_conditional_ledger_leaves_unchanged_requests_unobserved():
+    from . import rescue_ledger as r
+
+    untouched = dict.fromkeys(r.HEADER, "")
+    untouched.update(
+        block="E",
+        seed="983341",
+        index="0",
+        decision="unchanged",
+        candidates="0",
+        geometry_pass="0",
+        supported="0",
+    )
+    offered = dict(
+        untouched,
+        index="1",
+        decision="released",
+        original_reason="terminal_clearance",
+        candidates="800",
+        geometry_pass="22",
+        supported="18",
+        swept="decline",
+        earlier_if_available="decline",
+        fallback="decline",
+        strict="decline",
+        search="arrival",
+        shaft_m="0.040",
+        tire_m="-0.06",
+        allowance_m="0.012",
+        support="0.76",
+        demand_m="4.8",
+        end_m="0.052",
+    )
+    for valid in (untouched, offered):
+        r.validate(valid)
+    for bad in (
+        dict(untouched, search="miss"),
+        dict(offered, shaft_m="0.030"),
+        dict(offered, tire_m="-0.08"),
+        dict(offered, strict="arrival"),
+    ):
+        with pytest.raises(ValueError):
+            r.validate(bad)
+    stats = r.summarize([untouched, offered, dict(offered, index="2", search="miss")])
+    assert stats["screened"] == 3 and stats["triggered"] == 2
+    effect = stats["search_minus"]["fallback"]
+    assert effect["screened"]["difference"]["success"]["mean"] == pytest.approx(1 / 3)
+    assert effect["triggered"]["difference"]["success"]["mean"] == 0.5
