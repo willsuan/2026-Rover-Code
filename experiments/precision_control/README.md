@@ -2,6 +2,8 @@
 
 [Fixed controller comparison](PROTOCOL.md) · [Velocity follow-up](VELOCITY.md) · [Scoring and example selection](REVIEW.md) · [Frozen pose model](../precision_motion/SELECTION.md)
 
+**[Position results and paired examples](RESULTS.md)** · [Downloadable offline review](evidence/review.html) · [Separate outage experiment](hybrid/README.md)
+
 Both experiments are disconnected computer simulations. Each policy starts with the same requested path, simulated parked disparity, measured origin, mechanical fixture and noise sequence. Its own requests then change its simulated motion, gyro readings and stereo imagery. A route refused before departure remains in the denominator. The controller receives no wheel readings or subsequent position fixes. An independent contact or tilt latch can inhibit a request. Physical motion, including any continued motion after inhibition, is scored separately.
 
 There is no hardware transport, route authority, calibration procedure or timing guarantee. The simulated wheel servo still has internal state. The scene is static and the mount, suspension, control response and tire interactions are provisional. Blind motion after an available parked survey is a stress diagnostic. A real loss of vision would need an independently validated response.
@@ -25,6 +27,12 @@ The compact evidence can be checked without a renderer. Use the repository root,
 export PYTHONPATH="$PWD/experiments:$PWD/ros2_ws/src/rover_replay"
 python -m precision_control.ledger
 python -m precision_control.velocity.ledger
+p=experiments/precision_control
+python -m precision_control.interventions "$p/evidence" "$p/evidence" --verify
+python -m precision_control.returns "$p/evidence" "$p/evidence" --verify
+python -m precision_control.blind "$p/evidence" --verify
+python -m precision_control.missed "$p/evidence" --verify
+python -m precision_control.hybrid.screen "$p/hybrid/evidence" --primary "$p/evidence" --verify
 ```
 
 The two ledgers independently check every row's position in the design, timing, label criteria, refusal and contact consistency. They recreate the paired bootstrap comparisons, disagreement IDs and decision from the CSV files. The score includes all supplied requests. Drift, terminal error and request variation are summarized over all **departures**, including later holds and strikes. Repeated optical interventions share base roads. Only the separately drawn combined blocks in the velocity follow-up are pooled.
@@ -53,7 +61,7 @@ python -c 'import _ground_alignment, _stereo_preview, _corridor_sweep'
 python -m pytest -q experiments/precision_control
 ```
 
-Keep output roots separate. The following commands perform two independent physical runs and rebuild the summaries twice. For an initial wiring check use a different root and add `--pilot` to each archive, score, review and intervention invocation. A pilot has two cases per panel and cannot pass. With no discordant cases in a small velocity pilot, there may be no registered example to show.
+Keep output roots separate. The following commands perform two independent physical runs and rebuild the summaries twice. For an initial wiring check use a different root and add `--pilot` to each invocation. A pilot has two cases per panel and cannot pass. With no discordant cases in a small velocity pilot, there may be no registered example to show.
 
 ```bash
 for study in precision_control precision_control.velocity
@@ -79,6 +87,8 @@ do
   python -m precision_control.review "$dest/data" "$dest/results" "$dest/review" --full "${flags[@]}" --verify
   python -m precision_control.interventions "$dest/results" "$dest/checks" --archive "$dest/data" "${flags[@]}"
   python -m precision_control.interventions "$dest/results" "$dest/checks" --archive "$dest/data" "${flags[@]}" --verify
+  python -m precision_control.returns "$dest/results" "$dest/checks" --archive "$dest/data" "${flags[@]}"
+  python -m precision_control.returns "$dest/results" "$dest/checks" --archive "$dest/data" "${flags[@]}" --verify
 done
 ```
 
@@ -86,7 +96,18 @@ An interrupted archive resumes complete groups. `--verify` regenerates all group
 
 The [measurement audit](audit.py) regenerates the parked survey, checks that deliveries obey the assigned clock, reconstructs the velocity inputs and headings, rebuilds every plan from completed prefixes and verifies the exact requests through inhibition and coast. The [follow-up audit](velocity/score.py) also checks correction eligibility, stale observations and the measured displacement reconstructed independently by each velocity pair. The [terminal scorer](../corridor_study/score.py) verifies end conditions and all contact events without consulting predicted positions.
 
-The [supplementary image check](INTERVENTIONS.md) compares each policy with itself on the same road when only the motion imagery changes. It confirms that physical state cannot diverge before commands change, and that commands cannot diverge before the first altered exposure can reach a plan. Omitting `--archive` checks the event CSV and recreates the summaries without reconstructing sensor and force histories.
+A separate post hoc [blind comparison](blind.py) reconstructs the two numerical integration orders using the same command and gyro model. Run it on the completed position study. Each CSV row records the first different issued request in milliseconds, maximum horizontal estimate difference in metres through that instant, maximum simulated center separation in metres over the whole drive and whether arrival and strike labels agree. An empty change time means identical requests. Omitting `--archive` checks the compact evidence only.
+
+```bash
+python -m precision_control.blind "$run/precision_control/results" --archive "$run/precision_control/data"
+python -m precision_control.blind "$run/precision_control/results" --archive "$run/precision_control/data" --verify
+python -m precision_control.missed "$run/precision_control/results" --archive "$run/precision_control/data"
+python -m precision_control.missed "$run/precision_control/results" --archive "$run/precision_control/data" --verify
+```
+
+The [additional contact display](missed.py) includes every interval exceeding 1 N on drives where the sampling check missed all contacts. Each row of `missed.csv` gives a 20 ms start time and eleven normal force readings in newtons. The first ten are [substep solves](../contact_study/instrumented.py) at offsets from 0 through 18 ms. The final column records the additional solve at the 20 ms endpoint. They are simulator diagnostics.
+
+The [camera return analysis](RETURNS.md) checks how soon support returns, how much motion error remains and whether the loss overlaps the final two seconds of planned movement. The [supplementary image check](INTERVENTIONS.md) compares each policy with itself on the same road when only the motion imagery changes. It confirms that physical state cannot diverge before commands change, and that commands cannot diverge before the first altered exposure can reach a plan. Omitting `--archive` checks the event CSV and recreates the summaries without reconstructing sensor and force histories.
 
 ## Data dictionary
 

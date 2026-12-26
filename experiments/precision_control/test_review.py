@@ -83,7 +83,7 @@ def test_released_examples_are_selected_from_the_scored_runs(velocity):
 
     module = second if velocity else ledger
     file = module.HERE / "review.html"
-    if not file.exists():
+    if velocity and not file.exists():
         pytest.skip("examples not released")
     page = file.read_bytes()
     doc = parse(

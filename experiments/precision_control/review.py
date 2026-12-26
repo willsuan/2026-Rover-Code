@@ -180,6 +180,12 @@ def page(data):
     marker = "__MEASUREMENTS__"
     if template.count(marker) != 1:
         raise ValueError("interactive review template")
+    outage = ""
+    if data.get("study") == "hybrid":
+        outage = (Path(__file__).parent / "hybrid" / "outage.js").read_text(
+            encoding="utf-8"
+        )
+    template = template.replace("/*__OUTAGE_VIEW__*/", outage)
     payload = canonical(data).decode("ascii").replace("<", "\\u003c")
     return template.replace(marker, payload).encode("utf-8")
 
