@@ -1,6 +1,6 @@
 # Reconstruct the terrain and predict a missing camera
 
-[Recorded comparison](RESULTS.md) · [Missing regions](completion/README.md) · [Image protocol](PROTOCOL.md) · [Frozen decisions](SELECTION.md) · [Procedural fixture](PROCEDURAL.md) · [Visual augmentation](augmentation/README.md) · [Surface checks](surfaces/README.md) · [CPU checks](cpu/README.md) · [Five-frame outages](OUTAGE.md) · [Scene format](SCENE.md)
+[Recorded comparison](RESULTS.md) · [Missing regions](completion/README.md) · [Patch agreement](patches/README.md) · [Image protocol](PROTOCOL.md) · [Frozen decisions](SELECTION.md) · [Procedural fixture](PROCEDURAL.md) · [Visual augmentation](augmentation/README.md) · [Surface checks](surfaces/README.md) · [CPU checks](cpu/README.md) · [Five-frame outages](OUTAGE.md) · [Scene format](SCENE.md)
 
 Given the current left camera and the preceding stereo pairs, predict the current **right** exposure. Project an image-space map of inverse depth to both new focal planes, resolve competing depth layers and sample the left view at each visible right ray. A small learned filter compares nearby hypotheses with **both older cameras** before mixing the available appearances. The current right image stays outside prediction and supplies the test answer. A separate voxel cloud reconstructs the measured terrain for offline inspection.
 
@@ -50,7 +50,7 @@ python -m stereo_mapping.demo "$r/devon-clip" --devon "$d" --model "$r/model.jso
 
 The last command exports only the development demonstration by default. Keep it private. Score files separate numerical outputs from host timings. Repeating a fit in a new directory lets you compare the exact model identity on the same host. [Optional native verification](cpu/README.md) checks the serialized frame errors before a separate survey of the estimated camera path.
 
-The [missing-region experiment](completion/README.md) needs the additional section 08 archive. It estimates brightness only in the part of the image where the base model carries the previous right pixel. It preserves every supported estimate and never increases geometric coverage.
+The [missing-region experiment](completion/README.md) needs the additional section 08 archive. It estimates brightness only in the part of the image where the base model carries the previous right pixel. It preserves every supported estimate and never increases geometric coverage. The [reciprocal patch check](patches/README.md) independently measures disparity disagreement at a small fraction of distinctive corners on the same recording.
 
 ## Where the evidence enters
 
