@@ -2,7 +2,7 @@
 
 A receiving camera can report a precise position in the wrong coordinate frame. This offline study compares a plate survey, two physically separate reference marks, a depth plane and the measured silhouette of the raised gripper. The gripper check uses the existing paired depth and one independent joint reading. It needs no marker on the arm. The simulation assumes known bridge geometry and a stationary calibrated base.
 
-[Registered protocol and pilot amendment](PROTOCOL.md) · [Held results](RESULTS.md) · [Renderer sensitivity](../release_render/PROTOCOL.md)
+[Registered protocol and pilot amendment](PROTOCOL.md) · [Held results](RESULTS.md) · [Renderer sensitivity](../release_render/RESULTS.md)
 
 ## Try a small recording
 

@@ -94,3 +94,30 @@ def test_never_remove_holds_when_comparing_renderers(inputs):
         assert control["transfer"]["holds"] == 1
         assert control["methods"]["jaw_interval"]["withheld"] == 1
     assert output["depth"]["pixels"] == 0
+
+
+def test_scalar_reader_requires_synthetic_opt_in(mixture, tmp_path):
+    from . import reader as R
+    from optical_release.demo import capture
+
+    row, payload = mixture
+    data = T.recover(row)
+    observed = data["measurements"]["blind"]
+    goal = data["plan"]["marker_mm"]
+    obs, eyes, _, z = payload["blind"]
+    capture(tmp_path, "example", eyes, z, obs.timestamps(), observed["slides"], False)
+    checked = R.review(tmp_path, goal, scalar=True)
+    profile, bank = R.issued()
+    expected = score.note(data, "blind", profile, bank)
+    assert checked["optical"]["distance_mm"] == expected["distance_mm"]
+    assert checked["optical"]["radius_mm"] == expected["radius_mm"]
+    assert checked["empirical"]["position_score"] == expected["position_score"]
+    assert checked["approval"] is False and checked["calibration"] == R.PROFILE
+    assert R.review(tmp_path, goal)["empirical"] is None
+    path = tmp_path / "capture.json"
+    spec = parse(path.read_bytes())
+    spec["source"] = "recorded"
+    path.write_bytes(canonical(spec))
+    recorded = R.review(tmp_path, goal, scalar=True)
+    assert recorded["approval"] is False and recorded["calibration"] is None
+    assert recorded["empirical"] is None and recorded["optical"]["radius_mm"] is None

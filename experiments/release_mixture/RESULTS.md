@@ -1,6 +1,6 @@
 # The camera exposed false confirmations with no access to the disturbance
 
-This is the [registered mixed-force comparison](PROTOCOL.md) using the original bulk depth renderer. A later gripper pilot found differences at some box edges between the bulk and per-ray intersections. Keep this result with its [renderer sensitivity check](../release_render/PROTOCOL.md). The physical transfers and contact records were scored independently of these post-release pixels.
+This is the [registered mixed-force comparison](PROTOCOL.md) using the original bulk depth renderer. A later gripper pilot found differences at some box edges between the bulk and per-ray intersections. Keep this result with its [renderer sensitivity check](../release_render/RESULTS.md). The physical transfers and contact records were scored independently of these post-release pixels.
 
 ## Every request remains in the ledger
 
