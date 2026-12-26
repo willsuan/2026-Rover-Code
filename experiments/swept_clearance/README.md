@@ -1,6 +1,6 @@
 # Swept suspension clearance
 
-[Fixed comparisons](PROTOCOL.md) · [Development](DEVELOPMENT.md) · [Earlier arrival study](../visual_motion/reacquire/ARRIVALS.md) · [First-contact geometry](../single_survey/IMPACT.md)
+[Fixed comparisons](PROTOCOL.md) · [Development](DEVELOPMENT.md) · [Route gate protocol](GATE_PROTOCOL.md) · [Earlier arrival study](../visual_motion/reacquire/ARRIVALS.md) · [First-contact geometry](../single_survey/IMPACT.md)
 
 This experiment chooses a route in a disconnected simulator. A parked stereo pair, a measured startup pose and the requested route are its only inputs. The viewer shows physical outcomes after the choice. There is no actuator, radio or ROS interface.
 
@@ -116,3 +116,24 @@ The file reports two independent checks. `world` uses the obstacle axes, forward
 For terrain, match the raw connected regions once with the [development rule](DEVELOPMENT.md). Count missed blocks and unmatched detections. Compare the raw, fitted and buffered estimates on those same pairs. The inward error records how far an estimated face falls inside the actual box. It is zero on an outward error. The 95th percentile is descriptive and cannot bound errors on an unseen surface.
 
 For tracking, compare both predicted paths against the first actual crossing of each positive forward station, interpolated between recorded poses in the parked frame. Include all runs that produced forecasts, including impacts and stops. Report unvisited stations separately and give each drive with a measured crossing equal weight. The model can lower average error and still miss a particular contact.
+
+## Compare two complete routes
+
+The [gate follow-up](GATE_PROTOCOL.md) asks whether the earlier complete route is sometimes worth retaining. It uses a subset of the same paired drives. The original comparison and its decision remain unchanged. Block B was already visible during this development. Several logistic feature sets, penalties and decision thresholds were explored on historical trajectories. The compact six-feature model and controls were fixed before drawing C, D and the four stress blocks.
+
+`gate.evaluate` accepts the request, measured pose, two preflight proposals and frozen model parameters. The learned rule and both restricted controls permit the same fallback for a clearance refusal. This fallback tolerates limited overlap of a tire rectangle while maintaining a separate clearance requirement for the complete suspension. It cannot override insufficient camera evidence. When both proposals depart, only the effort and learned rules can switch from the candidate. The permissive control simply prefers departure.
+
+`gate_score` finishes all choices before reading the corresponding outcomes. It rechecks both original route decisions and recomputes their physical arrival labels from the paired archives. Looking up an outcome is valid only for one of those two exact options with the same controller, noise and initial state. There is no interpolation between physical drives. A new combination of actions would require another simulation.
+
+After obtaining the paired score above, run these commands.
+
+```sh
+fit=("${models[@]}" "$D/residuals.json" "$R/reacquire-drives" "$D/gate-weights.json")
+test_gate=("${panel[@]}" "$D/gate-weights.json" "$D/results.json" "$D/gate-outcomes.json")
+python -m swept_clearance.gate_fit "${fit[@]}"
+python -m swept_clearance.gate_fit "${fit[@]}" --verify
+python -m swept_clearance.gate_score "${test_gate[@]}"
+python -m swept_clearance.gate_score "${test_gate[@]}" --verify
+```
+
+For a short pipeline check, use `gate_fit --smoke` with a separate output file and pass that file and the smoke score to `gate_score`. The smoke fit cannot be used for the measured comparison.
