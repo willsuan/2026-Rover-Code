@@ -1,12 +1,12 @@
 # Causal stereo fusion
 
-[Comparison criteria](PROTOCOL.md) · [Data splits](DATA.md) · [Fit and controls](FIT.md)
+[Comparison criteria](PROTOCOL.md) · [Data splits](DATA.md) · [Fit and controls](FIT.md) · [Timing, uncertainty and glare](UNCERTAINTY.md) · [Rebuild the comparison](REPLAY.md)
 
 This offline experiment compares 16 fixed rules and six learned filters on the same simulated drives. Each combines camera displacement constraints with a command and gyro estimate. A single recent match can support at most one extra interval of extrapolation. During a longer outage the underlying estimate keeps evolving. The inferred offset holds until fresh evidence arrives.
 
 ## Checkpoint
 
-Only the small end-to-end pilot is complete. Two epochs used 72 training, 30 development and 30 calibration examples. The selected pilot rule was `direct_1_0.75`. Across 90 small test drives, 50 time steps and all 22 candidates, the streaming and batch estimates agreed within 4.45 × 10⁻¹⁶. This checks implementation agreement. It provides no evidence for deploying the pilot winner. Full data capture, training and independent scoring are unfinished.
+The first check used a small end-to-end pilot. Two epochs used 72 training, 30 development and 30 calibration examples. The selected pilot rule was `direct_1_0.75`. Across 90 small test drives, 50 time steps and all 22 candidates, the streaming and batch estimates agreed within 4.45 × 10⁻¹⁶. This checks implementation agreement. It provides no evidence for deploying the pilot winner. Full-scale measurements are in progress.
 
 ## Resume or reproduce
 
@@ -38,7 +38,12 @@ python -m precision_motion.control "$p" "$c" "${tests[@]}"
 python -m precision_motion.capture "${args[@]}" train{0,1,2,3} dev cal extra-train{0,1,2,3} extra-dev extra-cal
 python -m precision_motion.train "${args[@]}" "$m" instant memory residual stacked hold coarse
 python -m precision_motion.select "${args[@]}" "$m"
+```
+
+Repeat the development runs and record the selection digest as described in [the replay procedure](REPLAY.md). Only then capture the held presentations.
+
+```bash
 python -m precision_motion.capture "${args[@]}" "${tests[@]}"
 ```
 
-These steps end at test capture. Check repeatability, freeze the development selection and apply the protocol before drawing conclusions. The moving glare stress test and target hardware measurements remain open.
+Continue with the [independent replay, stress and timing checks](REPLAY.md#join-the-test-archive).
