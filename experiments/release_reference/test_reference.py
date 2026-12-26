@@ -142,3 +142,127 @@ def test_disjoint_starts():
     }
     assert len(seeds) == 396
     assert min(seeds) > T.T.PILOT + 3000
+
+
+@pytest.fixture
+def recording(episode, tmp_path):
+    from . import demo
+
+    row, payload, _ = episode
+    _, _, _, obs, cameras, z, images, q = payload["both"]
+    demo.write(
+        tmp_path,
+        "review",
+        cameras,
+        z,
+        obs,
+        row["measurements"]["raw"]["slides"],
+        images,
+        q,
+        False,
+    )
+    return tmp_path
+
+
+def test_archive_replay_and_no_sensor_trust(recording, episode):
+    from . import capture
+
+    row = episode[0]
+    goal = row["plan"]["marker_mm"]
+    report = capture.inspect(recording, goal)
+    assert report["approval"] is False
+    assert report["review"]["methods"]["independent"] == T.answer(
+        row, "both", "independent"
+    )
+    withheld = capture.inspect(recording, goal, without_joints=True)
+    assert withheld["review"]["methods"]["independent"]["reason"] == "arm_unavailable"
+    assert withheld["synthetic_arm"] is None
+
+
+@pytest.mark.parametrize(
+    "what",
+    [
+        "stale",
+        "calibration",
+        "timing",
+        "identity",
+        "unreferenced",
+        "command",
+        "nonfinite",
+        "crossed",
+    ],
+)
+def test_refuse_unbound_sensor_evidence(recording, what):
+    from . import capture
+
+    path = recording / "references.json"
+    value = parse(path.read_bytes())
+    if what == "stale":
+        value["arm"]["ms"] -= 9
+    if what == "calibration":
+        value["frames"][1]["calibration_id"] = "unknown"
+    if what == "timing":
+        value["frames"][0]["image_ms"] -= 7
+        value["frames"][1]["error_ms"] = 2
+    if what == "identity":
+        value["capture_sha256"] = "0" * 64
+    if what == "unreferenced":
+        value["arm"]["referenced"][0] = False
+    if what == "command":
+        value["arm"]["provenance"] = "commanded"
+    if what == "nonfinite":
+        value["arm"]["q_rad"][0] = "infinite"
+    if what == "crossed":
+        value["frames"].reverse()
+    path.write_bytes(canonical(value) + b"\n")
+    with pytest.raises(ValueError):
+        capture.load(recording)
+
+
+def test_no_image_arm_check_requires_no_marker_claim(recording):
+    from . import capture
+
+    path = recording / "references.json"
+    header = parse(path.read_bytes())
+    header.update(frames=None, layout_sha256=None, plate_id=None, witness_id=None)
+    path.write_bytes(canonical(header) + b"\n")
+    result = capture.inspect(recording, [0.0, 0.0])
+    assert result["review"]["methods"]["independent"]["reason"] == "missing_images"
+    assert result["review"]["methods"]["arm_only"]["reason"] == "arm_mismatch"
+
+
+def test_recorded_data_has_no_synthetic_confidence(recording):
+    from . import capture
+    from rover_replay.records import digest
+
+    spec_path = recording / "capture.json"
+    path = recording / "references.json"
+    header = parse(path.read_bytes())
+    spec = dict(parse(spec_path.read_bytes()), source="recorded")
+    spec_path.write_bytes(canonical(spec) + b"\n")
+    header.update(source="recorded", capture_sha256=digest(spec_path.read_bytes()))
+    path.write_bytes(canonical(header) + b"\n")
+    result = capture.inspect(recording, [0.0, 0.0])
+    assert result["synthetic_arm"] is result["optical"] is result["table"] is None
+    assert all(v["state"] != "confirmed" for v in result["review"]["methods"].values())
+
+
+def test_one_pose_fallback_matches_original_reference_choice(episode):
+    from . import portable, bench
+
+    row, payload, profile = episode
+    for key in ("nominal", "both", "missing", "shared", "coupled"):
+        _, _, _, _, eyes, z, images, q = payload[key]
+        r = portable.observe(
+            eyes,
+            z,
+            row["measurements"]["raw"]["slides"],
+            images,
+            q,
+            row["plan"]["marker_mm"],
+            profile,
+        )
+        assert len(r["frames"]) <= 1
+        bench.verify(
+            r["decision"], r["frames"], row["observed"][key]["review"], "portable"
+        )
