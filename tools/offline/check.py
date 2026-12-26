@@ -20,6 +20,7 @@ MODULES = {
     "completion_cpu": "_completion_cpu",
     "contact_sampling": "_contact_sampling",
     "corridor_sweep": "_corridor_sweep",
+    "future_inputs": "_future_inputs",
     "ground_alignment": "_ground_alignment",
     "lease_v3": "_rover_pulse",
     "response_native": "_camera_response",

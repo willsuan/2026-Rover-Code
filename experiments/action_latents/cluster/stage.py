@@ -50,6 +50,9 @@ def items(reference=None):
         "cluster/*.sh",
         "cluster/*.slurm",
         "cluster/*.txt",
+        "efficient/*.py",
+        "efficient/CMakeLists.txt",
+        "efficient/*.cpp",
         "locks/*.json",
     ):
         for path in sorted(folder.glob(pattern)):
