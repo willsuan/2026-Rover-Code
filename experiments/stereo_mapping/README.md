@@ -1,6 +1,6 @@
 # Reconstruct the terrain and predict a missing camera
 
-[Recorded comparison](RESULTS.md) · [Image protocol](PROTOCOL.md) · [Frozen decisions](SELECTION.md) · [Procedural fixture](PROCEDURAL.md) · [CPU checks](cpu/README.md) · [Five-frame outages](OUTAGE.md) · [Scene format](SCENE.md)
+[Recorded comparison](RESULTS.md) · [Image protocol](PROTOCOL.md) · [Frozen decisions](SELECTION.md) · [Procedural fixture](PROCEDURAL.md) · [Visual augmentation](augmentation/README.md) · [CPU checks](cpu/README.md) · [Five-frame outages](OUTAGE.md) · [Scene format](SCENE.md)
 
 Given the current left camera and the preceding stereo pairs, predict the current **right** exposure. Project an image-space map of inverse depth to both new focal planes, resolve competing depth layers and sample the left view at each visible right ray. A small learned filter compares nearby hypotheses with **both older cameras** before mixing the available appearances. The current right image stays outside prediction and supplies the test answer. A separate voxel cloud reconstructs the measured terrain for offline inspection.
 
