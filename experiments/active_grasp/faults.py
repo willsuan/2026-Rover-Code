@@ -128,6 +128,16 @@ def interventions(item, i, r):
         captures=changed_inputs,
         yaw_deg=shifted,
         evidence=probes,
+        # A later detector can only veto a frozen primary proposal. Keep
+        # these pre-physics inputs separate from all mechanical outcomes.
+        readings={
+            c: dict(
+                frames=d.frames,
+                site=asdict(d.choice.pick) if d.proposed else None,
+            )
+            for c in CONDITIONS
+            for d in (decisions[c + ".placed"],)
+        },
         outage=missing,
     )
     return decisions, data
@@ -166,6 +176,12 @@ def vector(row):
     for c in CONDITIONS:
         p = values[c + ".placed"]
         g = values[c + ".independent"]
+        proposal = row["readings"][c]
+        site = proposal["site"]
+        if proposal["frames"] != p["frames"] or p["site"] != (
+            digest(canonical(site)) if site else None
+        ):
+            raise ValueError("changed observed grip")
         if (g["proposed"] or not p["proposed"]) and g != p:
             raise ValueError("range screen changed a proposal")
         for k in METHODS:
