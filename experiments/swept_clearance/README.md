@@ -216,3 +216,24 @@ done
 ```
 
 These are open-loop perturbations of one case. The altered physical models do not regenerate sensor observations or steering. The controls illuminate numerical and mechanical dependence. They have no assigned real-world frequencies and do not constitute further trial roads.
+
+## Search only after a declined request
+
+The [separate conditional comparison](RESCUE_PROTOCOL.md) uses two further combined blocks. It leaves every original departure and every departure granted by the frozen fallback unchanged. It attempts another bounded route search on eligible remaining clearance refusals. The projected tire rectangle can be conservative for a low step. The suspension check stays independent.
+
+When the inferred block is no taller than the 140 mm nominal tire radius, add 100 mm to the tire's planar margin during search. Keep the raw margin as a separate penalty of 200 times squared negative overlap in metres, summed across blocks. Every shaft margin and every adjusted tire margin must be at least 20 mm plus the largest interpolation allowance across the nominal, predicted and timed reference. On release the generic route field `chosen_gap` reports the minimum raw shaft margin. The two raw channels and sampling allowance are kept for the independent check. The strict control rechecks the identical path without tire credit.
+
+The full procedure first stores all 512 parked measurements. On a declined request it then records the stationary control, the earlier option if available and the additional route if released. Methods that make the same choice share that exact physical replay. Independent verification regenerates the screened and driven archives. No new method takes credit for a motion on an untriggered request.
+
+```sh
+rescue=("${panel[@]}" "$D/gate-weights.json")
+outcomes=("${rescue[@]}" "$D/rescue-results.json")
+python -m swept_clearance.rescue_study "${rescue[@]}"
+python -m swept_clearance.rescue_study "${rescue[@]}" --verify
+python -m swept_clearance.rescue_score "${outcomes[@]}"
+python -m swept_clearance.rescue_score "${outcomes[@]}" --verify
+python -m swept_clearance.rescue_timing "${outcomes[@]}" "$D/rescue-timing.json"
+python -m swept_clearance.rescue_export "${outcomes[@]}" experiments/swept_clearance/evidence/conditional --verify
+```
+
+For a development check on the first 12 D roads use `--pilot` on the study, score and timing commands with separate result paths and the full gate weights. The timing input begins with the parked pair, requested route and measured origin. It includes the two initial proposals, intervention checks and any extra search. The timed code has no access to the true ground or the identity of the road.

@@ -229,9 +229,9 @@ def report(data):
     )
 
 
-def publish(folder, *, verify=True):
+def publish(folder, *, verify=True, derive=report):
     data = (folder / CSV).read_bytes()
-    summary = report(data)
+    summary = derive(data)
     raw = canonical(summary) + b"\n"
     checks = f"{digest(data)}  {CSV}\n{digest(raw)}  {JSON}\n".encode("ascii")
     for filename, contents in ((JSON, raw), (CHECKS, checks)):
