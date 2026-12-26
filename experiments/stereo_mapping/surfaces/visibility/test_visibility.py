@@ -159,3 +159,33 @@ def test_validation_rejects_mixed_model_and_timing(monkeypatch, tmp_path):
     )
     with pytest.raises(ValueError, match="evidence"):
         compare.validate(tmp_path)
+
+
+def test_post_evaluation_selection_is_paired_and_reproducible():
+    from . import cases
+
+    def request(index, counts):
+        return dict(
+            index=index,
+            rankings={
+                k: dict(p30=dict(wrong=n, kept=50))
+                for k, n in zip(("frames", "path"), counts, strict=True)
+            },
+        )
+
+    rows = [request(0, (10, 12)), request(1, (10, 3)), request(2, (10, 30))]
+    result = cases.select({1: dict(queries=rows)})
+    assert result == dict(high=(7 / 50, 1, 1), low=(-20 / 50, 1, 2))
+    rows[2]["rankings"]["path"]["p30"]["kept"] = 48
+    with pytest.raises(ValueError, match="quota"):
+        cases.select({1: dict(queries=rows)})
+
+
+def test_sensitivity_keeps_near_camera_outliers():
+    from . import diagnose
+
+    summary = diagnose.reference(np.array([[0, 10, 99, 1000]], np.float32))
+    assert summary["finite"] == 3 and summary["above_direct_range"] == 2
+    assert summary["closer_than_raster"] == summary["reference_png_clipped"] == 1
+    assert summary["nearest_m"] == pytest.approx(compare.FB / 1000)
+    assert diagnose.spread([1, 2, 100]) == dict(median=2, omit_low=1.5, omit_high=51.0)
