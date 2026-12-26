@@ -33,3 +33,7 @@ The primary comparison is the state-only projected search against state-only int
 Measure wall and process times on 30 starts per target group with one host thread, including image preparation, grip screening, prediction and command checks. Compare the original geometric, continuous inverse and latent search paths with the lean geometric, state and projected readers. Keep waiting for the physical lift, file access, model loading, rendering and physics outside the timers. Alternate timing order and check every chosen release during measurement.
 
 Keep replayable examples of a geometric improvement, a regression, a held task and any available physical failure. The earlier [forced low-friction intervention](../arm_futures/INTERRUPTIONS.md) remains a separate demonstration of why the independent monitor matters. It does not contribute to this new test.
+
+### Secondary precision replication
+
+The completed [continuous comparison](../arm_futures/CONTINUOUS.md) tied at 5 mm across all flexible methods, despite different mean errors. After seeing that tie, inspect the existing results at 1, 2, 3 and 4 mm as an exploratory analysis. Repeat those thresholds on the new, still untouched starts here. Report the inverse network against latent search, geometry and the fused correction on mean error conditional on paired verification. Use paired differences, with lower error preferred, and retain all starts for the hit counts. Keep 5 mm as the primary measure and report 10 mm as before.

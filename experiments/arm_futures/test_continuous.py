@@ -143,6 +143,21 @@ def test_checked_radial_clips_are_counted_in_a_canonical_report():
     assert b'"radial_clip":1' in canonical(stats)
 
 
+def test_finer_precision_comparisons_keep_holds_and_only_pair_verified_errors():
+    from . import command_resolution as R, continuous as P
+
+    errors = {k: [None, 1.2, 2.6] for k in P.METHODS}
+    errors["inverse"] = [None, 0.9, None]
+    result = R.summarize(errors)
+    assert result["hits"]["inverse"]["1"] == result["hits"]["inverse"]["10"] == 1
+    assert result["hits"]["analytic"]["10"] == 2
+    difference = result["inverse_minus"]["analytic"]
+    assert difference["both_verified"] == 1
+    assert difference["error_mm"]["mean"] == pytest.approx(-0.3)
+    assert difference["hits_pp"]["1"]["mean"] == pytest.approx(100 / 3)
+    assert difference["hits_pp"]["10"]["mean"] == pytest.approx(-100 / 3)
+
+
 def test_held_archive_keeps_the_original_scene_index(monkeypatch):
     from . import command_trial as T
 
