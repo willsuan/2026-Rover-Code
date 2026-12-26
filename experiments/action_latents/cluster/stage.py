@@ -51,6 +51,7 @@ def items(reference=None):
         "cluster/*.slurm",
         "cluster/*.txt",
         "imagine/*.py",
+        "augmentation/*.py",
         "efficient/*.py",
         "efficient/CMakeLists.txt",
         "efficient/*.cpp",
