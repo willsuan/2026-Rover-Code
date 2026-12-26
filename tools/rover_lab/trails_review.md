@@ -11,10 +11,14 @@ Use the [offline Python packages](../offline/requirements.txt) with CMake 3.21 o
 ```bash
 set -e
 b="$(mktemp -d)"
-cmake -S tools/offline -B "$b" -DCMAKE_BUILD_TYPE=Release \
-    -DPython_EXECUTABLE="$(command -v python)" -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
-cmake --build "$b" --target _stereo_window _stereo_patch --parallel 2
-export PYTHONPATH="$b/stereo_window:$b/stereo_patch:$PWD/experiments:$PWD/ros2_ws/src/rover_replay:$PWD/ros2_ws/src/perception:$PWD/tools/rover_lab"
+for src in tools/stereo_window experiments/stereo_odometry/trails
+do
+    out="$b/${src##*/}"
+    cmake -S "$src" -B "$out" -DCMAKE_BUILD_TYPE=Release \
+        -DPython_EXECUTABLE="$(command -v python)" -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
+    cmake --build "$out" --parallel 2
+done
+export PYTHONPATH="$b/stereo_window:$b/trails:$PWD/experiments:$PWD/ros2_ws/src/rover_replay:$PWD/ros2_ws/src/perception:$PWD/tools/rover_lab"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1
 python -m pytest -q -rs experiments/stereo_odometry/trails tools/rover_lab/test_trails_review.py
 ```
