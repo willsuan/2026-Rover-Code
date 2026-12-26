@@ -8,6 +8,8 @@ The [held comparison](RESULTS.md) measures wrong accepted hits, including where 
 
 The [view-dependent follow-up](views/README.md) keeps these original scores and masks intact. It checks whether trust changes across a disk and separates a fresh simulated comparison from a past-only recorded-camera diagnostic.
 
+The [close-surface follow-up](consensus/README.md) revisits the original per-frame observations. Every method must keep the same projected support. View 35 shows where a robust estimate recovers more of the rock than a fitted mixture.
+
 ## Reproduce
 
 Run from the repository root in the [offline environment](../../../tools/offline/README.md). Use a C++17 compiler, CMake, pybind11, Python 3.11, NumPy, OpenCV and CPU PyTorch. The module here is separate from [the camera accelerator](../cpu/README.md). No recorded images or outside assets are needed.

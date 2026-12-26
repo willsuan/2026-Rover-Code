@@ -135,3 +135,18 @@ def test_mixture_export_and_guardrails(monkeypatch, kind):
         net.predict(x)
     with pytest.raises(ValueError, match="parameters"):
         model.Model(kind, {})
+
+
+def test_rgb_uses_single_prior_frame_and_preserves_unsupported():
+    from .illustrate import source_colors, fixed
+
+    result = fixture()
+    colors = [np.array([[j, 0, 255 - j]], np.uint8) for j in range(6)]
+    rgb = np.full((16, 16, 3), 77, np.uint8)
+    selected = source_colors(colors, result, rgb)
+    assert selected.reshape(-1, 3)[20].tolist() == [4, 0, 251]
+    assert np.sum(selected != rgb) == 3
+    assert fixed(np.array([0, 1, 1.5, 300])).tolist() == [0, 256, 384, 65535]
+    result.evidence.samples[0, :] = -1
+    with pytest.raises(ValueError, match="no source"):
+        source_colors(colors, result, rgb)
