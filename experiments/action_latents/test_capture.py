@@ -1,6 +1,8 @@
 """Check sensor boundaries, independent integration and artifact identity."""
 
 from dataclasses import replace
+from importlib.util import find_spec
+from pathlib import Path
 import numpy as np
 import pytest
 import torch
@@ -14,7 +16,7 @@ from . import cache, capture, corpus, frozen, observe, render
 
 @pytest.fixture(scope="module")
 def example():
-    return capture.generate("fit", 0)
+    return capture.generate("fit", 0, native=find_spec("_contact_sampling") is not None)
 
 
 def test_render_does_not_influence_physics(example):
@@ -163,3 +165,22 @@ def test_video_pool_geometry_and_preprocessing(example, tmp_path):
     (tmp_path / "model.safetensors").write_bytes(b"unrecognized")
     with pytest.raises(ValueError):
         frozen.check_files(tmp_path)
+
+
+def test_bundled_history_reader_never_needs_targets(example):
+    reference = Path(__file__).with_name("reference")
+    reader = observe.Reader.load(reference, native=False)
+    x = reader.inspect(**example.observation)
+    assert x["risk"].shape == (7,) and x["support"].dtype == bool
+    np.testing.assert_array_equal(x["plans"], example.observation["plans"])
+    assert np.isfinite(x["timeline"]).all()
+    inputs = dict(example.observation)
+    del inputs["encoder"]
+    absent = reader.inspect(**inputs)
+    assert not absent["history"][:, 3:].any()
+    np.testing.assert_array_equal(absent["adaptive"], absent["rigid"])
+    np.testing.assert_array_equal(absent["paired"], absent["rigid"])
+    blocked = reader.inspect(
+        **dict(inputs, disparity=np.zeros_like(inputs["disparity"]))
+    )
+    assert not blocked["support"].any()

@@ -11,7 +11,7 @@ save_rover_part() {
     local category="$1" part="$2"
     local src="$local_root/$category/$part" dir="$ROVER_DATA/$category"
     local final="$dir/$part.tar" temp="$dir/$part.tmp-$SLURM_JOB_ID"
-    [[ "$category" =~ ^[a-z0-9_-]+$ && "$part" =~ ^[a-z0-9_-]+$ ]]
+    [[ "$category" =~ ^[a-z0-9_-]+$ && "$part" =~ ^[a-z0-9_-]+$ ]] || return 1
     test ! -e "$final" && test ! -e "$temp" || return 1
     mkdir -p "$dir"
     tar -C "$src" -cf "$local_root/$category-$part.tar" .
@@ -25,7 +25,7 @@ save_rover_part() {
 load_rover_part() {
     local category="$1" part="$2"
     local src="$ROVER_DATA/$category/$part" dst="$local_root/$category/$part"
-    [[ "$category" =~ ^[a-z0-9_-]+$ && "$part" =~ ^[a-z0-9_-]+$ ]]
+    [[ "$category" =~ ^[a-z0-9_-]+$ && "$part" =~ ^[a-z0-9_-]+$ ]] || return 1
     mkdir -p "$dst"
     if [[ -f "$src.tar" ]]; then
         # Only local experiment bundles. Reject paths escaping the part,

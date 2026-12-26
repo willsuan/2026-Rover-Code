@@ -20,10 +20,12 @@ source experiments/action_latents/cluster/local.sh
 for part in "$@"; do
     load_rover_part source "$part"
 done
-python -u -m action_latents.frozen "$local_root/source" "$ROVER_MODEL" "$local_root/features" \
-    --device cuda --batch 16 --precision "${ROVER_PRECISION:-fp32}" \
+mode="${ROVER_PRECISION:-fp32}"
+case "$mode" in fp32|bf16|fp16) ;; *) exit 1 ;; esac
+python -u -m action_latents.frozen "$local_root/source" "$ROVER_MODEL" "$local_root/video-$mode" \
+    --device cuda --batch 16 --precision "$mode" \
     --report "$local_root/time.json" "$@"
 for part in "$@"; do
-    save_rover_part features "$part"
+    save_rover_part "video-$mode" "$part"
 done
-cp "$local_root/time.json" "$ROVER_DATA/features/time-${SLURM_JOB_ID}.json"
+cp "$local_root/time.json" "$ROVER_DATA/video-$mode/time-${SLURM_JOB_ID}.json"

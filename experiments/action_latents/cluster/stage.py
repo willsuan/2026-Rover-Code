@@ -45,7 +45,13 @@ def items(reference=None):
             path = ROOT / "tools" / prefix / name
             yield path.relative_to(ROOT).as_posix(), path
     folder = ROOT / "experiments/action_latents"
-    for pattern in ("*.py", "cluster/*.sh", "cluster/*.slurm", "cluster/*.txt"):
+    for pattern in (
+        "*.py",
+        "cluster/*.sh",
+        "cluster/*.slurm",
+        "cluster/*.txt",
+        "locks/*.json",
+    ):
         for path in sorted(folder.glob(pattern)):
             if not path.name.startswith("test_"):
                 yield path.relative_to(ROOT).as_posix(), path
@@ -80,6 +86,8 @@ def pack(destination, reference=None):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("destination", type=Path)
-    p.add_argument("--reference", type=Path)
+    p.add_argument(
+        "--reference", type=Path, default=ROOT / "experiments/action_latents/reference"
+    )
     args = p.parse_args()
     print(pack(args.destination, args.reference), args.destination.name)
