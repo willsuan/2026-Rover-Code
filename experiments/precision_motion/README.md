@@ -6,7 +6,7 @@ This offline experiment compares 16 fixed rules and six learned filters on the s
 
 ## Checkpoint
 
-The first check used a small end-to-end pilot. Two epochs used 72 training, 30 development and 30 calibration examples. The selected pilot rule was `direct_1_0.75`. Across 90 small test drives, 50 time steps and all 22 candidates, the streaming and batch estimates agreed within 4.45 × 10⁻¹⁶. This checks implementation agreement. It provides no evidence for deploying the pilot winner. Full-scale measurements are in progress.
+The first check used a small end-to-end pilot. Two epochs used 72 training, 30 development and 30 calibration examples. The selected pilot rule was `direct_1_0.75`. Across 90 small test drives, 50 time steps and all 22 candidates, the streaming and batch estimates agreed within 4.45 × 10⁻¹⁶. This checks implementation agreement. It provides no evidence for deploying the pilot winner. The [full comparison](RESULTS.md) selected a different reader. The latter met the pose and total runtime requirements for a controller experiment. The radius missed coverage on low progress, and moving glare exposed a large error.
 
 ## Resume or reproduce
 
