@@ -11,6 +11,7 @@ These paths use prepared images and recorded data. Keep hardware disconnected. U
 | Repeated alignment | [Precision review](precision_review.md) | Trace recent and one-second image constraints, reacquisition and coverage on a synthetic five-second sequence |
 | Lower camera rate | [Keyframe review](keyframe_review.md) | Compare 5 and 10 Hz, including missing frames and the return of a usable match |
 | Camera-only odometry | [Rolling stereo](window_review.md) | Compare pair and five-frame geometry on another rectified rig, with explicit breaks |
+| Stereo feature budget | [Paired replay](trails_review.md) | Compare sparse and full-size feature detection on exactly the same camera exposures |
 | Camera recovery | [Return after loss](gap_review.md) | Check both bounding images, the delayed position offset and drift on return |
 | Camera motion and slip | [Stereo](visual.md) and [floor alignment](floor_motion.md) | Displacement, explicit losses, predictive uncertainty and separate reference scores |
 | Calibration, geometry and refusal | [Stationary replay](#stationary-post-replay) | One receipt for each image pair, including every miss |
