@@ -1,0 +1,31 @@
+# What can a rover learn by watching the same start lead to seven different drives?
+
+This is a synthetic research benchmark. No flight or motor interface is in scope. The simulator uses the existing articulated placeholder and force solver. A result here describes this fixture. No branch is cleared for driving on hardware.
+
+## Unit of evidence
+
+Draw a new panel with seed 509231, separate from the earlier [contact screen](../contact_study/RESULTS.md). Assign whole starts to partitions. Sample **6,144 fit, 1,024 development, 3,072 calibration, 2,048 primary, 1,024 altered geometry and 1,024 altered traction and motor lag**. These are 14,336 histories and 100,352 simulated continuations. The last two partitions share random draws and commands with the corresponding primary starts. Never count their difference as an independent replication. Do not pool branches or camera frames as independent trials.
+
+Hold the state and all pending motor requests fixed across the seven drives from each start. The renderer uses actual body poses with a fixed world texture. It generates a left image at −1.5, −1, −0.5 and 0 seconds and independent, noisy binocular disparity at zero. The camera model and chosen times are simulated assumptions. The gyro is a yaw-rate channel. There are no measured six-axis IMU samples here. Preserve all 20 past command pairs and the six encoder rates at 100 ms boundaries.
+
+Only those fields and the seven alternative command sequences may enter inference. After the fork, measure horizontal pose and tilt, first non-tire contact above 1 N at all 2 ms integration samples and tick endpoints, and signed cumulative wheel travel less forward body travel. Call this last quantity a slip proxy in metres. It includes lift and scrub. Serialize future images and rates at 0.5 s intervals as training targets and held-out diagnostics. Generate them with a separate simulation data object. A missing sensor, an unsupported plan and an empty set of admitted plans are different states.
+
+## Comparisons
+
+1. Use ideal differential drive without lag, the previous adaptive motion model and the previous stereo residual model as fixed motion references. Re-evaluate the previous paired contact predictor on the new starts. Compare against a network with physical outcome supervision alone.
+2. Compare a short-history simulation encoder with a frozen public video encoder on the same histories and splits. Keep the geometric observations, commands and measured history available to both. Test a version without wheel readings or any feature derived from them. Mask all action-conditioned paths together in the unconditional control. Do not provide a candidate index.
+3. Train a joint embedding predictor with an average of past encoder weights for its detached targets. Compare no supply or demand regularization, a variance and covariance constraint, a distributional demand alone, and that demand plus the one-sided SADL correction. Monitor sample variation, effective rank and within-start future retrieval. Small loss alone cannot demonstrate a useful representation.
+4. Compare endpoint search, a direct goal-conditioned action choice and a search over predicted latent outcomes. Use the same seven options and geometric support masks. Direct choice is a discrete proposal policy inspired by INTACT. It cannot establish search-free continuous control. Compare an ensemble and a compact student. Price all shared preprocessing separately.
+5. Attach each prediction to the wrong command from the same start in a fixed nonidentity permutation. Report the change in physical errors and contact ranking within discordant starts. Independently check permutation equivariance when all representations of an action are permuted together.
+
+## Decision rule
+
+The primary navigation target is 1.20 m forward, zero lateral displacement and zero heading. Secondary targets vary lateral displacement by ±0.15 and ±0.30 m. Use planar distance plus 0.40 m per radian of absolute wrapped heading error. A **useful** selection avoids a strike and costs no more than 0.05 m above the best event-free alternative. Count a hold as a missed opportunity when an alternative exists. Also count terminal successes within 0.15 m and 15 degrees with no strike. This is a two-second, open-loop surrogate for reaching a local goal.
+
+Use only fit and development to choose a model. Freeze selections and model identities before opening calibration or held results. On calibration, use [the previous scene-wise order statistic](../contact_study/screen.py) at 1% and 5% among starts with any contact. Report strict admission, holds, missed opportunities, strikes among choices, and starts admitting any strike. Use the 1% rule as primary. Estimate uncertainty intervals from calibration maxima across alternatives, and score both marginal and full-start coverage. Keep calibrated thresholds fixed under distribution change. Distinguish a purely diagnostic selector from any choice with an independent geometric veto. Always abstain on insufficient image support. A prediction cannot by itself override a geometric veto.
+
+Report mean and tail endpoint distance, heading, path error, tilt, slip proxy error, strike average precision, Brier loss and equal-width ten-bin calibration error. Time unbatched starts, each containing all seven alternatives. Use paired resampling by start for choice comparisons. The primary claim requires a positive 95% paired interval for the change in useful choices against the previous paired system, no increase in selected strike count and no increase in holds. Include negative results, sensor faults and evidence gaps even when a method improves average error. No method earns a real-world safety claim.
+
+## Evidence boundaries
+
+Unseen geometry and traction are still generated by the same solver. The rendering is original mathematical scenery. Pretraining on unrelated videos does not turn it into observed rover footage. Do not join different vehicles' recordings to this action stream or substitute future telemetry for unavailable history. Validate on paired physical commands, exposure times, encoder health, inertial measurements, ground truth and independently observed contacts before making any rover transfer claim.

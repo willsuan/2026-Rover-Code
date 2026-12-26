@@ -1,0 +1,11 @@
+numpy==1.26.4
+mujoco==3.3.7
+opencv-python-headless==4.11.0.86
+ninja==1.13.0
+cmake==3.31.6
+pybind11==3.0.1
+pytest==8.4.2
+torch==2.8.0
+safetensors==0.7.0
+transformers==4.57.6
+pillow==12.3.0
