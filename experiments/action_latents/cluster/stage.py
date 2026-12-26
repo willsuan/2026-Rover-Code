@@ -55,6 +55,7 @@ def items(reference=None):
         "imagine/*.py",
         "augmentation/*.py",
         "association/*.py",
+        "alignment/*.py",
         "impact/*.py",
         "missing_rates/*.py",
         "identification/*.py",
