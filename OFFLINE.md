@@ -1,5 +1,7 @@
 # CU Rover software review
 
+[Recent measured comparisons, simulation results and short replays](EVIDENCE.md)
+
 Start with [the laptop checks](tools/offline/README.md). The short run exercises replay and recorded perception. The full run adds native code, learned model tests and physics fixtures. [The station rehearsal](tools/rover_lab/README.md#rehearse-the-offline-stations) creates mission-specific records that can be checked after the process exits.
 
 **Keep the physical drive and arm disconnected from these experiments.** The host timing study lost its command deadline under load. Mechanical studies still show collisions and grip losses. No test here qualifies a rover for operation.
