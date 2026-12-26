@@ -12,7 +12,7 @@ import numpy as np
 from rover_replay.records import canonical, digest, parse, seal
 from study_io import opencv
 
-from . import archive, audit, ledger, reader, simulate
+from . import archive, audit, ledger, simulate
 from .simulate import S
 
 PAIR = ("precision", "targeted")
@@ -92,18 +92,52 @@ def articulated(c, row, x, summary):
     return export.fixture(rig.model), entry
 
 
+def feedback(name, x, values):
+    """Stamp a new speed only when both completed intervals were available."""
+    rows = []
+    for j in range(1, S.COUNT):
+        i = 2 * j
+        stamp = dict(ms=100 * i)
+        if j >= values["calls"]:
+            stamp["code"] = "H"
+        else:
+            stamp["after"] = float(x["motion"][i - 1, 0])
+            if name == "weighted":
+                age = int(x["age"][j])
+                stamp.update(
+                    before=float(x["prior"][i - 1, 0]),
+                    code=values["status"][j - 1],
+                    age_ms=age * 100 if age >= 0 else None,
+                    correction=series(x["delta"][j - 1]),
+                )
+        rows.append(stamp)
+    return rows
+
+
 def example(repo, bank, item, *, full=False):
     config = repo.recipe
     part = config["part"]
     index = item["index"]
     row, raw = next(repo.read(index=index))
-    table, _, _ = audit.trial(config, bank, row, raw)
-    c, *_ = simulate.scenario(config["seed"], part, index, bank)
+    velocity = config["format"] == "precision-velocity-1"
+    if velocity:
+        from .velocity import score
+
+        table, _, _ = score.trial(config, bank, row, raw)
+    else:
+        table, _, _ = audit.trial(config, bank, row, raw)
+    c, *_ = simulate.scenario(
+        config["seed"],
+        "combined" if part == "repeat" else part,
+        row.get("source", index),
+        bank,
+    )
     base = dict(
         part=part,
         index=index,
         seed=config["seed"],
         roles=item["roles"],
+        study="velocity" if velocity else "position",
         scope="synthetic",
         source=repo.inventory()[1],
         lost=row["lost"],
@@ -114,10 +148,12 @@ def example(repo, bank, item, *, full=False):
     compact = []
     complete = []
     fixture = None
-    for name in PAIR:
-        i = reader.ARMS.index(name)
+    for name in ("weighted", "precision") if velocity else PAIR:
+        i = config["arms"].index(name)
         x = {k: v[i] for k, v in raw.items()}
         summary = track(name, x, table[name])
+        if velocity:
+            summary["feedback"] = feedback(name, x, table[name])
         compact.append(summary)
         if full:
             model, entry = articulated(c, row, x, summary)
@@ -148,11 +184,17 @@ def page(data):
     return template.replace(marker, payload).encode("utf-8")
 
 
-def release(source, evidence, out, *, pilot=False, full=False, verify=False):
+def release(
+    source, evidence, out, *, pilot=False, full=False, verify=False, velocity=False
+):
     opencv.serial()
     cv2.setRNGSeed(30)
     bank = S.setup(True)
-    key = ledger.verify(evidence, pilot)
+    if velocity:
+        from .velocity import ledger as record, archive as capture
+    else:
+        record, capture = ledger, archive
+    key = record.verify(evidence, pilot)
     doc = parse((evidence / ledger.JSON).read_bytes())
     cases = []
     hashes = {}
@@ -166,11 +208,18 @@ def release(source, evidence, out, *, pilot=False, full=False, verify=False):
             seal(dest, blob)
         hashes[filename] = digest(blob)
 
-    for part in ("combined", "glare", "blind"):
-        repo = archive.source(source, part, bank, pilot)
+    if velocity:
+        choices = {
+            k: [x for x in doc["examples"] if x["part"] == k]
+            for k in ("combined", "repeat")
+        }
+    else:
+        choices = {k: doc["examples"][k] for k in ("combined", "glare", "blind")}
+    for part, selected in choices.items():
+        repo = capture.source(source, part, bank, pilot)
         if repo.inventory()[1] != doc["origin"]["manifests"][part]:
             raise ValueError("viewed a different panel")
-        for item in doc["examples"][part]:
+        for item in selected:
             case, links = example(repo, bank, item, full=full)
             cases.append(case)
             if full:
@@ -178,7 +227,9 @@ def release(source, evidence, out, *, pilot=False, full=False, verify=False):
                 put(name, canonical(links) + b"\n")
     if not cases:
         raise ValueError("no paired departures available for review")
-    public = dict(source=key, scope="synthetic", pilot=pilot, cases=cases)
+    public = dict(
+        source=key, scope="synthetic", pilot=pilot, cases=cases, study=cases[0]["study"]
+    )
     put("review.html", page(public))
     if full:
         put("tracks.json", canonical(public) + b"\n")
@@ -192,6 +243,7 @@ def main():
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--verify", action="store_true")
     parser.add_argument("--pilot", action="store_true")
+    parser.add_argument("--velocity", action="store_true")
     print(release(**vars(parser.parse_args())))
 
 

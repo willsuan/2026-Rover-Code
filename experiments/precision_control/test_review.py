@@ -54,3 +54,22 @@ def test_template_is_self_contained_and_data_is_not_markup():
     _, section = html.split(b'<script type="application/json" id="data">')
     raw = section.split(b"</script>")[0]
     assert b"<" not in raw and parse(raw) == data
+
+
+def test_velocity_is_shown_only_at_the_decision_using_it():
+    x = dict(
+        motion=np.zeros((82, 3)),
+        prior=np.zeros((82, 3)),
+        age=np.full(36, -1),
+        delta=np.zeros((35, 2)),
+    )
+    x["motion"][1, 0] = 0.35
+    x["prior"][1, 0] = 0.30
+    x["age"][1] = 0
+    values = dict(calls=2, status="A" + "H" * 34)
+    rows = review.feedback("weighted", x, values)
+    assert rows[0] == dict(
+        ms=200, after=0.35, before=0.30, code="A", age_ms=0, correction=[0.0, 0.0]
+    )
+    assert rows[1] == dict(ms=400, code="H")
+    assert rows[-1] == dict(ms=7000, code="H")

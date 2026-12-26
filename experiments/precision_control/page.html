@@ -55,7 +55,7 @@ footer p { max-width:105ch }
 <header>
   <div>
     <div class="eyebrow" id="type">CU Rover · Synthetic closed-loop replay</div>
-    <h1>Where did the rover think it was?</h1>
+    <h1 id="heading">Where did the rover think it was?</h1>
     <p>Each steering decision changes the next camera view. Both runs start from the same survey and receive the same requested route.</p>
   </div>
   <label>Paired example<select id="case"></select></label>
@@ -81,8 +81,8 @@ footer p { max-width:105ch }
 </section>
 <main id="cards"></main>
 <footer>
-  <p>The dark mark on the dotted plan shows the timed target. The ring at the destination has an 80 mm radius. Arrows show heading. Both maps use the same scale, with positive X to the right and positive Y up. The display samples every 100 ms.</p>
-  <p>Camera strips show filled dots for optical support, open circles for other delivered pairs and crosses for missing scheduled pairs. The 5 Hz filter counts a nonzero camera update. The 10 Hz filter counts available measurements. The vertical line tracks replay time. A red tick marks first contact above 1 N.</p>
+  <p id="plan-note">The dark mark on the dotted plan shows the timed target. The ring at the destination has an 80 mm radius. Arrows show heading. Both maps use the same scale, with positive X to the right and positive Y up. The display samples every 100 ms.</p>
+  <p id="cameras">Camera strips show filled dots for optical support, open circles for other delivered pairs and crosses for missing scheduled pairs. The 5 Hz filter counts a nonzero camera update. The 10 Hz filter counts available measurements. The vertical line tracks replay time. A red tick marks first contact above 1 N.</p>
   <p>Arrival requires the position and heading limits, a settled final 200 ms, no hold and no non-tire strike. A hold suppresses requests. Displayed positions continue through the coast. These examples are selected for review. Use the complete paired results to compare policies.</p>
   <p id="source"></p>
 </footer>
@@ -91,7 +91,13 @@ footer p { max-width:105ch }
 "use strict";
 const el=id=>document.getElementById(id);
 const payload=JSON.parse(el("data").textContent);
-const labels={gains:"5 Hz arrival only",losses:"10 Hz arrival only",added:"5 Hz strike only",removed:"10 Hz strike only",departure:"Departure",failure:"5 Hz failure"};
+const followup=payload.study==="velocity";
+const armNames={weighted:"Weighted · 5 Hz",precision:"Precision · 5 Hz",targeted:"Targeted · 10 Hz"};
+const labels=followup?{gains:"Weighted arrival only",losses:"Precision arrival only",added:"Weighted strike only",removed:"Precision strike only"}:{gains:"5 Hz arrival only",losses:"10 Hz arrival only",added:"5 Hz strike only",removed:"10 Hz strike only",departure:"Departure",failure:"5 Hz failure"};
+if(followup){
+  el("heading").textContent="Can stereo help estimate speed?";
+  el("cameras").textContent="Both 5 Hz readers use the same position model. Weighted can use the newest stereo pair to adjust two completed velocity intervals. The readout shows the last interval at each 200 ms decision. Older corrections retain their timestamps in the two-second history. Filled dots mark camera updates, open circles show delivered pairs without updates and crosses show missing pairs. The red mark shows the first strike above 1 N.";
+}
 const clock=el("frame");
 const colors={ink:"#102f3b",teal:"#006965",amber:"#a45306",slate:"#59727b",red:"#a13129"};
 let active, scale, timer;
@@ -140,7 +146,7 @@ function rail(r,t){
   const x=i=>10+i*620/82;
   let svg=line(10,16,630,16,"#d7e2e0",2);
   for(let i=0;i<=82;i++){
-    if(r.id==="precision" && i%2) continue;
+    if(r.id!=="targeted" && i%2) continue;
     const pos=x(i);
     if(r.received[i]==="1"){
       const on=r.support[i]==="1";
@@ -160,6 +166,18 @@ function outcome(z){
   if(z.unsettled) return "Still moving";
   return z.end_m>.08?"Outside target":"Heading miss";
 }
+function describeVelocity(r,t){
+  if(t<2) return "First decision at rest";
+  if(t>=72) return "No further velocity input after the last decision";
+  const v=r.feedback[Math.floor(t/2)-1];
+  const names={M:"Pair missing",N:"No anchor",S:"Stale edge",I:"Invalid match",W:"Weak support",A:"Updated",C:"Bounded update"};
+  if(v.code==="H") return "Hold active";
+  const when=(v.ms/1000).toFixed(1)+" s";
+  const speed=v.after.toFixed(3)+" m/s";
+  if(!v.code) return when+" · Prior forward speed "+speed;
+  const memory=v.age_ms>0?" · Historical pair "+v.age_ms+" ms old":"";
+  return when+" · "+names[v.code]+" · Forward speed "+v.before.toFixed(3)+" → "+speed+memory;
+}
 function update(){
   const t=Number(clock.value);
   el("time").textContent=(t/10).toFixed(1)+" s";
@@ -171,11 +189,12 @@ function update(){
     el("path"+i).textContent=mm(distance(r.actual[t],active.plan[t]));
     const prior=r.received.lastIndexOf("1",t);
     const info=r.received[t]==="1"?(t===0?"Launch pair":r.support[t]==="1"?"Optical support":"Pair received without support")
-      :r.id==="precision" && t%2?"Between camera slots":"Pair missing";
+      :r.id!=="targeted" && t%2?"Between camera slots":"Pair missing";
     let text=info+" · "+(prior<0?"No motion images yet":"Latest pair "+(t-prior)*100+" ms ago");
     if(z.hold_ms!==null && z.hold_ms<=t*100) text+=" · Hold active";
     else if(t>=72) text+=" · Coast";
     el("sample"+i).textContent=text;
+    if(followup) el("velocity"+i).textContent=describeVelocity(r,t);
   });
 }
 function stop(){
@@ -192,11 +211,11 @@ function select(){
   el("caption").textContent=gap+" · Steering every 200 ms · Zero request after 7.2 s";
   el("cards").innerHTML=active.runs.map((r,i)=>{
     const z=r.outcome;
-    const title=r.id==="precision"?"Precision · 5 Hz":"Targeted · 10 Hz";
+    const title=armNames[r.id];
     return '<article><div class="row"><h2>'+title+'</h2><span class="badge '+(z.success?"":"miss")+'">Final · '+outcome(z)+'</span></div>'+
       '<svg id="plot'+i+'" class="chart" viewBox="0 0 640 320" role="img" aria-label="Planned, simulated and estimated paths"></svg>'+
       '<svg id="rail'+i+'" class="rail" viewBox="0 0 640 32" role="img" aria-label="Scheduled camera pairs and contact"></svg>'+
-      '<div id="sample'+i+'" class="sample"></div><div class="details">'+
+      '<div id="sample'+i+'" class="sample"></div><small id="velocity'+i+'"></small><div class="details">'+
       '<div><div class="label">Map error now</div><strong id="err'+i+'"></strong></div>'+
       '<div><div class="label">Off plan now</div><strong id="path'+i+'"></strong></div>'+
       '<div><div class="label">Final goal error</div><strong>'+mm(z.end_m)+'</strong></div></div>'+
