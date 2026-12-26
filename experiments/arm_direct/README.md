@@ -53,9 +53,10 @@ python -m arm_direct.study "$r" matched appearance negative
 python -m arm_direct.score "$r" "$r/report.json"
 python -m arm_direct.demo "$r/demo" --archive "$r"
 python -m arm_direct.bench "$r" "$r/timing.json"
+python -m arm_direct.demo "$r/loss" --part appearance --index 80
 ```
 
-Use a fresh directory and append `--pilot` to the four experiment commands for the reduced run. Use `--verify` on individual commands to recompute and compare exact results, except for timings. Different numerical stacks may change traces or near-tie decisions. After the full run, compare the deterministic report and example manifest with [the published digests](SHA256SUMS).
+Use a fresh directory and append `--pilot` to the study, score, archive demo and bench commands for the reduced run. Skip the final loss example on the pilot, which has no start 80. Use `--verify` on individual commands to recompute and compare exact results, except for timings. Different numerical stacks may change traces or near-tie decisions. After the full run, compare the deterministic report and example manifest with [the published digests](SHA256SUMS).
 
 ```sh
 manifest="$PWD/experiments/arm_direct/SHA256SUMS"
