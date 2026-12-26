@@ -66,3 +66,12 @@ The `conditional` directory contains another CSV, JSON summary and checksums for
 | `end_m`, `hit_ms` | Final position error in metres and first non-tire strike in milliseconds after departure. No strike leaves the time blank |
 
 The last seven detail fields are populated only when the new search releases a path. `fallback` and `strict` here denote physical outcomes. In the original table the gate columns point to a policy. The conditional summary reports absolute counts only for triggered roads. For differences per screened request, the unchanged roads contribute exactly zero. A blank outcome cannot be used as a failed arrival. From the same lightweight environment run `python -m swept_clearance.rescue_ledger` to verify the table. The full [reproduction commands](../README.md#search-only-after-a-declined-request) also check the extraction against observed trajectories.
+
+## Diagnostic delay grid
+
+[delay_profile.csv](delay_profile.csv) has one row per selected road, solver step and single mechanical change. The 11 changes include the unchanged reference setting. The two roads overlap the first paired table. There are no additional independent requests. The two-entry checksum files for each paired study cover its own CSV and summary only. Verify this separate table by [replaying all its simulations](../README.md#compare-both-recordings-at-20-ms-increments).
+
+* `road` identifies B/129 or D/172 on the swept policy. `alarm_ms` is the first Twist signal in the unchanged observations. `step_ms` is the solver step. All times are milliseconds.
+* `change` is the physical setting named in the [sensitivity table](../STOP_RESULTS.md#sensitivity-to-the-mechanical-model). `delay` here denotes the existing actuator queue. `response` is the time constant. `plus` and `minus` are relative to the unmodified physical model.
+* `original_ms` is the first strike of the unchanged command history under that physical setting. `delay_N_ms` is the first strike anywhere on the drive with an extra N ms between the alarm and permanent zero request. Values are absolute times from departure. A blank cell means no strike. Every column was simulated.
+* `scan_sha256` covers the full numerical result for the setting, including solver trace keys for the unchanged history and each branch. The post-drive labels use the same non-tire threshold above 1 N.
