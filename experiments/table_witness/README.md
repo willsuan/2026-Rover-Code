@@ -71,3 +71,14 @@ Regenerate an individual physical example with `python -m table_witness.demo "$g
 `demo/index.json` lists synthetic episodes selected after scoring. The two `views` entries contain grayscale reference images, the first observed RGB and depth images, the reported cameras, and every retained marker's corner pixels and measured table center. A depth pixel is unsigned axial distance with scale 0.000025 m per count. Zero denotes no sample. The registration images precede the tool images. They show separate exposures.
 
 `survey_mm` and marker centers are table-local. Divide by 1,000 and add the horizontal components of `table_origin_m` to display them in the simulator's world. `reference_error_mm` uses the hidden perturbation only after prediction. Each entry under `branches` has its own calibration, measured grip where available, independent outcome, and the [physical trace](../active_grasp/README.md#reading-a-replay). A rejection may have no calibration or trace. A contact between recorded samples can have a separate `impact`. The rendered camera views cannot show the moving arm because they precede all motion.
+
+## Check the published files
+
+The [checksums](SHA256SUMS) cover the full deterministic reports and example summaries. After running the documented commands, check the listed files from the repository root.
+
+```sh
+manifest="$PWD/experiments/table_witness/SHA256SUMS"
+(cd "$r" && shasum -a 256 -c "$manifest")
+```
+
+Use `--verify` on the respective reader, fit or replay command for an exact comparison of its own outputs. Timing measures the current host and produces no stable digest.
