@@ -7,7 +7,7 @@ import pytest
 
 from rover_replay.records import digest
 from ..exposure_transfer import capture, faults
-from . import metrics, study, timing
+from . import metrics, study, tables, timing
 
 
 def route(n=80, yaw=0.0, scale=1.0):
@@ -111,6 +111,18 @@ def test_new_metre_errors_are_counted_even_if_rare():
     test = result["steps"]["test"]
     assert test["new_over_1m"] == test["over_1m"] == test["over_200mm"] == 1
     assert measure(b, b)["steps"]["test"]["new_over_1m"] == 0
+
+
+def test_table_marks_absent_bearings_and_preserves_disconnections():
+    test = route()
+    test[3].update(accepted=False, reason="no_pair", transform=None)
+    result = measure(route(), test)
+    summary = tables.summarize(result, "test", "test")
+    assert summary["test_bearing95_deg"] == ""
+    assert summary["test_connected10"] == 68
+    assert summary["test_success10"] == 68
+    assert summary["test_paired_median10_mm"] == 0
+    assert summary["test_accepted"] == 79
 
 
 def test_calibration_uses_only_three_original_development_routes(tmp_path):

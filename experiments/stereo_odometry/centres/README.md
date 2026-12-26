@@ -45,8 +45,11 @@ python -m "$s" capture "$root" "$prior" "$folder" eval --development "$fit"
 python -m "$s" score "$root" "$prior" "$folder" eval --development "$fit"
 python -m "$s" score "$root" "$prior" "$folder" eval --development "$fit" --verify
 python -m stereo_odometry.centres.timing "$root" "$prior" "$folder" "$run/latency.json" --development "$fit"
+python -m stereo_odometry.centres.tables "$root" "$prior" "$folder" experiments/stereo_odometry/centres/comparisons.csv --development "$fit" --verify
 ```
 
 The development report digest binds the three fitted routes and the secondary multiplicative distance checks. The same number should appear after verified development scoring. Evaluation has no scale fit. Each capture resumes only from complete matching files. Add `--verify` to the capture command to independently replay all stereo images against those files. Score checks the full split before opening any survey. Exact trace verification requires the same native binaries and software environment as the original acquisition. Timings are new measurements. The timing run requires repeated camera outputs to agree exactly.
+
+The final command verifies the [aggregate table](comparisons.csv). To export a fresh copy, supply a new output path and omit `--verify`. Each row compares one candidate with Stock on that condition. Columns giving terminal positions and RMS always refer to the paired launch prefix. If `prefix_intervals` is below `intervals`, both prefixes end at the first loss. The paired chord errors require both cameras to support the window. A missing bearing or bend is empty.
 
 Keep all images, positions, sensor traces and individual estimates private. The previous observations and camera code remain unchanged.
