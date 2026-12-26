@@ -8,7 +8,7 @@ This is a hand-pushed stereo cart and an isolated withheld right exposure. The s
 
 The model in the [earlier replay](../RESULTS.md) remains unchanged. The [new fit](README.md) used 757,760 unsupported sites from 370 section 21 intervals. The global and per-pixel mixtures selected epochs 1 and 17 on 215,040 sites from 105 section 22 intervals. Their selection errors were 9.748 and 5.112. The fitted completion package has SHA-256 `fcece2bd0d6ffe5dd9faa4622cad599be1a075f00874cd0b8722c60db10a34d0` on the original host.
 
-Section 08 supplied 1,175 frames. Resetting at 11 block starts and three capture gaps left 1,161 eligible transitions. Five weak left tracks and one failed consensus led to six refusals. The whole-frame score includes all six with the same carry fallback. Projection coverage averaged 84.42% including these refusals. On accepted intervals, 192,706,067 pixels remained exactly as predicted by the original filter and 34,376,173 received a new estimate.
+Section 08 supplied 1,175 frames. Resetting at 11 block starts and three capture gaps left 1,161 eligible transitions. Five weak left-track checks and one failed consensus led to six refusals. The whole-frame score includes all six with the same carry fallback. Projection coverage averaged 84.42% including these refusals. On accepted intervals, 192,706,067 pixels remained exactly as predicted by the original filter and 34,376,173 received a new estimate.
 
 ## Which fallback worked
 
@@ -56,7 +56,7 @@ After section 08 finished, the frozen filter ran on the two earlier comparison s
 | **Adaptive mixture** | **2.919** | **3.224** | **4.653** | **3.939** |
 
 * On section 20, whole-image error fell 39.1% versus carrying. The adaptive mixture lost 168 of 1,442 intervals to carry and three to the global mixture. The worst loss to carrying was 0.049 at 48062. At 47656, preferring the current left sample instead improved the whole-image score by 1.829.
-* On section 12, error fell 41.5% versus carrying. All 2,760 accepted intervals improved versus carry and the same five refusals tied. The adaptive filter lost 26 times to the global mixture. At 30358, hole error rose from 10.01 to 17.11 despite lower border error.
+* On section 12, error fell 41.4% versus carrying. All 2,760 accepted intervals improved versus carry and the same five refusals tied. The adaptive filter lost 26 times to the global mixture. At 30358, hole error rose from 10.01 to 17.11 despite lower border error.
 * Nominal 90% interval coverage over missing regions was 92.08% and 93.12%. Mean half-widths were 10.59 and 9.44 gray levels. The lowest-scale 70% of those pixels had mean errors 2.630 and 2.164.
 
 ## Additional serial cost
@@ -79,3 +79,5 @@ The adaptive mixture passed the [four predeclared checks](PROTOCOL.md#criteria).
 A subtle counterexample is section 08 frame 20540. Despite 711 inliers and 85% projection coverage, carrying already had a missing-region MAE of 0.755. The learned filter raised it to 0.985. A stationary-scene gate might help, but its decision would have to rely only on information available before seeing the withheld frame. Reusing these frames to tune that gate would require a separate evaluation.
 
 Keep this output out of measured stereo, occupancy, odometry and route selection. The method requires previous stereo measurements and cannot justify chaining generated right exposures into later observations. The [separate outage trial](../OUTAGE.md) addresses multi-frame loss.
+
+The separate [native parity trial](native/README.md#paired-measurement) preserved all image and scale values on 08 while cutting median CPU time for the complete added work by 17.6%.
