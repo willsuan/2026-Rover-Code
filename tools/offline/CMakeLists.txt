@@ -11,3 +11,5 @@ foreach(component IN ITEMS
     stereo_native stereo_preview stereo_window survey_native terrain_native world_native)
   add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../${component}" "${component}")
 endforeach()
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/stereo_mapping/cpu" stereo_mapping)
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/swept_clearance" swept_clearance)

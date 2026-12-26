@@ -25,6 +25,8 @@ MODULES = {
     "stereo_native": "_stereo_mlp",
     "stereo_preview": "_stereo_preview",
     "stereo_window": "_stereo_window",
+    "stereo_mapping": "_mapping_cpu",
+    "swept_clearance": "_swept_clearance",
     "survey_native": "_survey_native",
     "terrain_native": "_rover_astar",
     "world_native": "_rover_motion",
@@ -34,6 +36,7 @@ PATHS = (
     "ros2_ws/src/rover_replay",
     "ros2_ws/src/perception",
     "tools/rover_lab",
+    "tools",
 )
 SMOKE = (
     "tools/offline/test_check.py",
