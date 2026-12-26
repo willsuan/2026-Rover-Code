@@ -88,6 +88,8 @@ def merge(observations, voxel_m=0.04):
 
     den = add(weight)
     out = np.column_stack([add(weight * col) / den for col in obs.T])
+    # A saturated 255 times a float32 weight can round up before accumulation.
+    out[:, 3] = np.clip(out[:, 3], 0, 255)
     out[:, 4] = 1 - np.exp(-add(quality))
     out[:, 5] = np.maximum(0.8 * voxel_m, out[:, 5] * 1.8)
     out[:, 6] = np.inf

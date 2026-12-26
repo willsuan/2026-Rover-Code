@@ -119,3 +119,14 @@ def test_invalid_depth_and_nonrigid_motion_rejected():
         g.Depth(z, np.ones_like(z))
     with pytest.raises(ValueError, match="transport"):
         g.project(CAMERA, full(12), np.diag([-1, 1, 1, 1]))
+
+
+def test_saturated_surfels_stay_in_range_after_weighting():
+    samples = np.zeros((4000, len(cloud.COLUMNS)), dtype=np.float32)
+    samples[:, 0] = np.arange(len(samples)) * 0.06
+    samples[:, 3] = 255
+    samples[:, 4] = np.linspace(0.2, 1, len(samples))
+    samples[:, 10] = -1
+    values = cloud.merge([samples])
+    assert values[:, 3].max() <= 255
+    assert values[:, 3].min() > 254.99
