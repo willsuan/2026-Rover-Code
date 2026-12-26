@@ -189,3 +189,35 @@ def test_sensitivity_keeps_near_camera_outliers():
     assert summary["closer_than_raster"] == summary["reference_png_clipped"] == 1
     assert summary["nearest_m"] == pytest.approx(compare.FB / 1000)
     assert diagnose.spread([1, 2, 100]) == dict(median=2, omit_low=1.5, omit_high=51.0)
+
+
+def test_transfer_poses_use_measured_anchors_and_opposite_yaws():
+    from . import transfer
+
+    measured = np.tile(np.eye(4), (64, 1, 1))
+    measured[:, 0, 3] = 0.1
+    visits = list(transfer.requests(measured))
+    assert [(i, s) for i, s, _, _ in visits] == [(16, -1), (16, 1), (48, -1), (48, 1)]
+    for index, side, mount, pose in visits:
+        assert mount[0, 3] == side * 0.5 and np.sign(mount[0, 2]) == side
+        np.testing.assert_allclose(mount @ pose, measured[index], atol=1e-10)
+    assert not set(transfer.TEST).intersection(TRAIN + DEV + TEST)
+    with pytest.raises(ValueError, match="unexpected"):
+        transfer.evaluate(TEST[0], None, None, None)
+
+
+def test_transfer_does_not_reward_ties_or_reject_to_fill():
+    from . import transfer
+
+    result, truth, unseen = example()
+    extra = transfer.combine(result.scores)
+    for name in transfer.ADDITIONS:
+        np.testing.assert_array_equal(extra[0][name], result.scores["path"])
+    scores = transfer.score(result, extra, truth, unseen)
+    summary = transfer.summarize([scores])
+    assert summary["rankings"]["minimum"] == summary["rankings"]["path"]
+    assert not transfer.decide({k: summary for k in transfer.TEST})["prefer_mean"]
+    result.scores["path"][:] = 0
+    tighter = transfer.combine(result.scores)
+    assert not tighter[1]["minimum"]["t95"].any()
+    assert tighter[1]["minimum"]["p30"].sum() == 3
