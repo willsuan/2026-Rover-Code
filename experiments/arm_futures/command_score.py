@@ -125,7 +125,7 @@ def stats(rows, key, events):
             partial=sum(0 < v["fraction"] < 1 for v in options),
             full=sum(v["fraction"] == 1 for v in options),
             radial_clip=sum(
-                v["checked"] > 0 and np.linalg.norm(v["raw_mm"]) > P.RADIUS_MM
+                v["checked"] > 0 and bool(np.linalg.norm(v["raw_mm"]) > P.RADIUS_MM)
                 for v in options
             ),
         )
