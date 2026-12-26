@@ -193,3 +193,75 @@ def test_completing_an_image_never_edits_supported_geometry_or_exposes_target():
     assert not compare.decision({8: summary, 20: summary, 12: summary})[
         "prefer_adaptive"
     ]
+
+
+def test_appearance_decision_requires_every_control_and_both_rechecks():
+    from copy import deepcopy
+    from . import METHODS, compare
+
+    whole = dict.fromkeys(METHODS, 4.0)
+    whole["adaptive"] = 2.0
+    row = {
+        "all": whole,
+        "missing": whole.copy(),
+        "blocks": [None] * 11,
+        "comparisons": {name: {"block_wins": 6} for name in METHODS[:-1]},
+    }
+    passing = {section: deepcopy(row) for section in (8, 20, 12)}
+    assert compare.decision(passing)["prefer_adaptive"]
+    for method in METHODS[:-1]:
+        for metric in ("all", "missing"):
+            changed = deepcopy(passing)
+            changed[8][metric][method] = 2.0
+            assert not compare.decision(changed)["prefer_adaptive"]
+        changed = deepcopy(passing)
+        changed[8]["comparisons"][method]["block_wins"] = 5
+        assert not compare.decision(changed)["prefer_adaptive"]
+    for n in (20, 12):
+        changed = deepcopy(passing)
+        changed[n]["all"]["carry"] = 2.0
+        assert not compare.decision(changed)["prefer_adaptive"]
+    with pytest.raises(ValueError, match="missing completion route"):
+        compare.decision({8: row})
+
+
+def test_previous_and_current_fallback_order():
+    # Validity bits, independently of brightness, determine fixed controls.
+    x = np.zeros((4, len(bank.COLUMNS)), np.float32)
+    x[:, :4] = [122, 99, 63, 5]
+    for i in range(4):
+        x[i, bank.N : bank.N + i + 1] = 1
+    actual = bank.controls(x)
+    np.testing.assert_array_equal(actual["carry"], [122, 122, 122, 122])
+    np.testing.assert_array_equal(actual["rotation"], [122, 99, 99, 99])
+    np.testing.assert_array_equal(actual["previous"], [122, 99, 63, 63])
+    np.testing.assert_array_equal(actual["current"], [122, 99, 63, 5])
+
+
+def test_numeric_probe_keeps_refusals_separate_from_losses():
+    from . import probe
+
+    rows = [
+        dict(index=10, block=0, status="start"),
+        dict(index=11, block=0, status="lost", reason="none", all={"carry": 17}),
+    ]
+    for index, score in enumerate([1.5, 1, 0.7, 3], 12):
+        methods = dict(carry=1, adaptive=score)
+        rows.append(
+            dict(
+                index=index,
+                block=0,
+                status="ok",
+                all=methods,
+                missing=methods,
+                inliers=46,
+                coverage=0.8,
+            )
+        )
+    report = probe.inspect(rows)
+    assert report["adaptive_wins"] == report["refused"] == 1
+    assert report["adaptive_losses"] == 2
+    assert [item["index"] for item in report["examples"]] == [15, 12]
+    assert probe.inspect(rows, index=11)["examples"][0]["reason"] == "none"
+    with pytest.raises(ValueError, match="outside"):
+        probe.inspect(rows, index=7)
