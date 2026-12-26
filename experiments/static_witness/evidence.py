@@ -36,6 +36,10 @@ class Cloud:
     sigma_mm: float | None
     frames: int
     reason: str
+    crop: Cloud | None = None
+
+    def without_exclusion(self):
+        return self.crop if self.crop is not None else self
 
     def describe(self):
         return dict(
@@ -44,6 +48,28 @@ class Cloud:
             frames=self.frames,
             reason=self.reason,
         )
+
+
+def receiver_connected(usable, xyz):
+    """Exclude post-transfer components continuing into the receiver.
+
+    Dilate once to connect narrow dropout gaps. Only original measured pixels
+    can cast a vote. This operation has no access to the tool model or pose.
+    """
+    expanded = cv.dilate(usable.astype(np.uint8), np.ones((3, 3), np.uint8))
+    n, labels = cv.connectedComponents(expanded, connectivity=8)
+    ids = labels[usable]
+    blocked = np.zeros(n, bool)
+    blocked[ids[xyz[:, 1] <= -100.0]] = True
+    return blocked[ids]
+
+
+def build(points, sigma, n, crop=None):
+    if len(points) > LIMIT:
+        return Cloud(EMPTY, sigma, n, "crowded", crop)
+    return Cloud(
+        points, sigma, n, "ok" if len(points) >= MIN_PIXELS else "sparse", crop
+    )
 
 
 def elevated(camera, stack):
@@ -94,12 +120,12 @@ def elevated(camera, stack):
     xyz = origin + dirs * z[:, None]
     a, b, c, d = SOURCE
     region = (xyz[:, 0] >= a) & (xyz[:, 0] <= b) & (xyz[:, 1] >= c) & (xyz[:, 1] <= d)
-    points = xyz[region]
-    if len(points) > LIMIT:
-        return Cloud(EMPTY, sigma, len(sigmas), "crowded")
-    return Cloud(
-        points, sigma, len(sigmas), "ok" if len(points) >= MIN_PIXELS else "sparse"
-    )
+    crop = build(xyz[region], sigma, len(sigmas))
+    if len(stack) == 5:
+        discard = receiver_connected(usable, xyz)
+        if (discard & region).any():
+            return build(xyz[region & ~discard], sigma, len(sigmas), crop)
+    return crop
 
 
 def clouds(cameras, depth, length):
@@ -161,7 +187,7 @@ def signature(before, after, change):
     )
 
 
-def describe(before, after, candidate):
+def measure(before, after, candidate):
     summary = dict(
         before=[p.describe() for p in before] if before else None,
         after=[p.describe() for p in after],
@@ -180,3 +206,11 @@ def describe(before, after, candidate):
         candidate=signature(before, after, candidate).tolist(),
     )
     return dict(summary, reason="ok")
+
+
+def describe(before, after, candidate):
+    report = measure(before, after, candidate)
+    if before is not None and any(p.crop is not None for p in after):
+        raw = tuple(p.without_exclusion() for p in after)
+        report["crop"] = measure(before, raw, candidate)
+    return report

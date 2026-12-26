@@ -14,7 +14,7 @@ from table_witness.measure import Change
 from . import evidence as E, rank as R
 
 FORMAT = "static-depth-pair-v1"
-ISSUED = None
+ISSUED = "a53ccb0e3c62d418611b2ca7a8861c39a9c1854cfc7b1050286b1d10eea0f8a3"
 
 
 def load_model(path, pilot):

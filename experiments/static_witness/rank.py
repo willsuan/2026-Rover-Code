@@ -18,6 +18,8 @@ METHODS = (
     "learned",
     "strict_geometry",
     "strict_learned",
+    "crop_geometry",
+    "crop_learned",
 )
 
 
@@ -132,33 +134,34 @@ def assess(observation, model):
     return dict(reason=reason, score=s)
 
 
+def withdraw(reference, gate, strict=False):
+    permit = (
+        gate["reason"] in ("supports_correction", "small_correction", "prior_hold")
+        if strict
+        else gate["reason"] != "supports_identity"
+    )
+    if permit:
+        return reference
+    return dict(
+        state="withheld", reason="static_" + gate["reason"], frame=None, radius_mm=None
+    )
+
+
 def decide(baseline, evidence, models):
     outputs = {key: baseline[key] for key in ("independent", "history")}
     reference = outputs["history"]
     gates = {}
     for name in BASELINES:
-        gate = (
-            assess(evidence, models[name])
-            if reference["reason"] == "accepted"
-            else dict(reason="prior_hold", score=None)
-        )
+        if reference["reason"] == "accepted":
+            gate = assess(evidence, models[name])
+            # Switch only the measured component exclusion, keeping the
+            # weights and margin fixed across the paired ablation.
+            raw = assess(evidence["crop"], models[name]) if "crop" in evidence else gate
+        else:
+            raw = gate = dict(reason="prior_hold", score=None)
         gates[name] = gate
-        for strict in (False, True):
-            method = ("strict_" if strict else "") + name
-            permit = (
-                gate["reason"]
-                in ("supports_correction", "small_correction", "prior_hold")
-                if strict
-                else gate["reason"] != "supports_identity"
-            )
-            outputs[method] = (
-                reference
-                if permit
-                else dict(
-                    state="withheld",
-                    reason="static_" + gate["reason"],
-                    frame=None,
-                    radius_mm=None,
-                )
-            )
+        gates["crop_" + name] = raw
+        outputs[name] = withdraw(reference, gate)
+        outputs["strict_" + name] = withdraw(reference, gate, True)
+        outputs["crop_" + name] = withdraw(reference, raw)
     return dict(methods=outputs, gates=gates)

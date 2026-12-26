@@ -73,7 +73,8 @@ def account(records, key, *, effects):
     truth = np.array([O.events(r, T.S.RAW)["within_5"] for r in records], bool)
     reads = [r["observed"][key] for r in records if r["observed"]]
     gates = {
-        k: dict(Counter(r["gates"][k]["reason"] for r in reads)) for k in R.BASELINES
+        k: dict(Counter(r["gates"][k]["reason"] for r in reads))
+        for k in (*R.BASELINES, "crop_geometry", "crop_learned")
     }
     active = sum(
         r["evidence"] is not None and r["evidence"]["correction_mm"] > E.IGNORE_MM
@@ -118,6 +119,15 @@ def account(records, key, *, effects):
                 )
                 for k in MEASURES
             }
+    cropped = {}
+    if effects:
+        for name in R.BASELINES:
+            cropped[name] = {
+                k: estimate(
+                    flags[name][k].astype(int) - flags["crop_" + name][k].astype(int)
+                )
+                for k in MEASURES
+            }
     return dict(
         starts=len(records),
         captures=len(reads),
@@ -126,6 +136,7 @@ def account(records, key, *, effects):
         gates=gates,
         versus_history_pp=contrasts,
         versus_geometry_pp=paired,
+        versus_crop_pp=cropped,
     )
 
 
@@ -163,6 +174,13 @@ def group(rows):
             (r["projection_max_px"] for r in seen), default=None
         ),
         changed_readings=changed,
+        optimized_checks=sum(len(r["single"]) for r in seen),
+        history_fits=sum(
+            data["methods"]["history"]["accepted"] for data in all_conditions.values()
+        ),
+        optimized_fits=sum(
+            data["methods"]["learned"]["accepted"] for data in all_conditions.values()
+        ),
         conditions=all_conditions,
         by_background=strata,
     )

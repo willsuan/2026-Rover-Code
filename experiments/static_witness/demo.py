@@ -134,6 +134,7 @@ def export(folder, prefix, row, key, payload, model, before, before_sha, pilot, 
     points = dict(
         before=[p.points.tolist() for p in before_cloud] if before_cloud else None,
         after=[p.points.tolist() for p in current],
+        crop=[p.without_exclusion().points.tolist() for p in current],
     )
     return dict(
         entry,
@@ -142,6 +143,21 @@ def export(folder, prefix, row, key, payload, model, before, before_sha, pilot, 
         comparison_sha256=recorded,
         before_folder=before.name if before else None,
         clouds_mm=points,
+    )
+
+
+def intervention(key):
+    """Evaluator-only world rotations for overlaying the synthetic readings."""
+    kind = T.mode(key)
+    yaw = F.SMALL if kind == "small_common" else F.LARGE
+    marked = kind in ("common", "coupled", "small_common")
+    angle = yaw if kind == "moved" else -yaw if marked else 0.0
+    return dict(
+        lens_yaw_rad=yaw if kind == "moved" else 0.0,
+        print_yaw_rad=-yaw if marked else 0.0,
+        obstacle_yaw_rad=angle if key in T.MOVING else 0.0,
+        encoder_offset_rad=yaw if marked else 0.0,
+        log_offset_rad=yaw if kind in ("common", "small_common") else 0.0,
     )
 
 
@@ -183,6 +199,7 @@ def example(folder, kind, expected, keys, inputs, model, pilot, part, verify):
         followup=list(obs.followup),
         measured=read,
         observations=captured,
+        sensor_interventions={k: intervention(k) for k in keys},
         before_sha256=receipt,
         features=list(E.NAMES),
         model_sha256=inputs.model_sha256,

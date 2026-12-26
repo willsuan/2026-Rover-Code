@@ -2,7 +2,7 @@ from copy import deepcopy
 import cv2 as cv
 import pytest
 from rover_replay.records import canonical, digest, parse
-from . import demo, evidence as E, rank as R, reader as Y, score, trial as T
+from . import single, demo, evidence as E, rank as R, reader as Y, score, trial as T
 
 
 @pytest.fixture(scope="module")
@@ -97,7 +97,8 @@ def test_eligibility_and_missing_feedback_are_in_denominator(observed):
 
 
 @pytest.mark.parametrize(
-    "condition", ("moving_common", "moved", "missing_moved", "nominal")
+    "condition",
+    ("moving_common", "moved", "missing_moved", "missing_common", "nominal"),
 )
 def test_replay_checks_recording_and_pair_bindings(observed, tmp_path, condition):
     _, model, _, row, payload = observed
@@ -113,6 +114,13 @@ def test_replay_checks_recording_and_pair_bindings(observed, tmp_path, condition
     review = Y.review(before, capture, marker, model, True)
     assert review["approval"] is False
     assert canonical(review["result"]) == canonical(row["observed"][condition])
+    for name in single.POLICIES:
+        fast = single.review(before, capture, marker, model, name, True)
+        assert fast["approval"] is False
+        single.verify(fast["result"], review["result"], name)
+        if condition == "missing_common" and name.startswith("strict"):
+            assert fast["result"]["solves"] == 0
+            assert fast["result"]["gate"]["reason"] == "missing_history"
     item = capture / "static.json"
     binding = parse(item.read_bytes())
     binding["tracking_sha256"] = "0" * 64
@@ -140,3 +148,17 @@ def test_unavailable_optical_disk_is_not_counted_as_covered(observed):
             data["accepted"]
             == data["covered"] + data["excluded"] + data["unscored_accepted"]
         )
+
+
+def test_overlay_keeps_physical_angles_separate_from_logged_errors():
+    genuine = demo.intervention("moving_moved")
+    assert genuine["lens_yaw_rad"] == genuine["obstacle_yaw_rad"] == T.F.LARGE
+    assert genuine["print_yaw_rad"] == genuine["log_offset_rad"] == 0
+    shared = demo.intervention("moving_common")
+    assert shared["print_yaw_rad"] == shared["obstacle_yaw_rad"] == -T.F.LARGE
+    assert (
+        shared["lens_yaw_rad"] == 0
+        and shared["encoder_offset_rad"] == shared["log_offset_rad"]
+    )
+    assert demo.intervention("small_common")["print_yaw_rad"] == -T.F.SMALL
+    assert demo.intervention("coupled")["log_offset_rad"] == 0

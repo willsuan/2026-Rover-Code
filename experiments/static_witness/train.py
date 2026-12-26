@@ -92,6 +92,14 @@ def check(records, models):
                     for r in records
                 )
             )
+            tallies["crop_" + key] = dict(
+                Counter(
+                    R.assess(r[key].get("crop", r[key]), m)["reason"]
+                    if r[key] is not None
+                    else "no_capture"
+                    for r in records
+                )
+            )
         metrics[name] = tallies
     return dict(
         starts=len(records),

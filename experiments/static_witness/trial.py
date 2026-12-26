@@ -15,7 +15,7 @@ from servo_witness import fixture as F, reader as L, tracking as J, trial as S
 from study_io.blocks import Archive
 from table_witness.measure import Change
 
-from . import evidence as E, rank as R, reader as Y, source as G
+from . import evidence as E, rank as R, reader as Y, source as G, single
 
 CASES = (
     "nominal",
@@ -110,9 +110,25 @@ def observations(item, run, obs, views, request, plan, inputs):
         reading = windows[stream].evaluate(packet)
         before = None if name.startswith("missing_") else history
         evidence[name] = Y.observe(reading, before, clouds[stream], inputs.models)
+    # Independently repeat the primary decision, this time withholding
+    # before localization. Check the full retained observation, not just a
+    # class label. Never send this additional evidence to the prior reviewer.
+    fast = {}
+    bank = single.rotation.Bank.build(cache=False)
+    for name, result in evidence.items():
+        previous = None if name.startswith("missing_") else (eyes, views[2])
+        decision = single.assess(
+            previous,
+            windows[exposure(name)],
+            result["reference"]["feedback"],
+            inputs.models,
+            bank,
+        )
+        single.verify(decision, result)
+        fast[name] = digest(canonical(decision))
     sources = {k: S.sensor(cameras, v) for k, v in frames.items()}
     sources["before"] = G.fingerprint(views[2])
-    return evidence, sources, error, cameras, frames
+    return evidence, sources, error, cameras, frames, fast
 
 
 def change(result, method):
@@ -141,13 +157,14 @@ def evaluate(part, index, inputs, pilot, *, collect=False):
     sources = {}
     corners = None
     payload = None
+    fast = {}
     if choice and item.label == "pick":
         run, request = F.launch(item, choice)
         obs = G.prior.follow(run, item.seed)
         cameras = survey.reported(views[0]["cameras"], None, item.seed, "nominal")
         z = None
         if len(obs.window) == 5:
-            observed, sources, corners, cameras, frames = observations(
+            observed, sources, corners, cameras, frames, fast = observations(
                 item, run, obs, views, request, plan, inputs
             )
             z = frames["nominal"].depth
@@ -173,6 +190,7 @@ def evaluate(part, index, inputs, pilot, *, collect=False):
         receipt=digest(canonical(plan)),
         seal=lock,
         sources=sources,
+        single=fast,
         observed=observed,
         projection_max_px=corners,
         residual_mm=residual(observed),
@@ -286,6 +304,11 @@ def vector(row, part, pilot, inputs):
         or bool(row["sources"]) != captured
         or (row["projection_max_px"] is not None) != captured
         or row["residual_mm"] != residual(observed)
+        or row["single"]
+        != {
+            key: digest(canonical(single.expected(record)))
+            for key, record in observed.items()
+        }
     ):
         raise ValueError("changed static-depth ledger")
     if read:
@@ -337,6 +360,7 @@ def repository(folder, part, inputs, pilot):
         events=list(O.EVENTS),
         states=list(reporting.STATES),
         reader=digest(Path(Y.__file__).read_bytes()),
+        single=digest(Path(single.__file__).read_bytes()),
         trial=digest(Path(__file__).read_bytes()),
     )
     return Archive(folder / part, descriptor, validate)

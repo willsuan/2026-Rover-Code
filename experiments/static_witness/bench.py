@@ -8,7 +8,8 @@ import cv2 as cv
 from grip_recourse.bench import timed, describe
 from optical_release.reader import save
 from rover_replay.records import canonical, digest, parse
-from . import reader as Y, evidence as E
+from servo_witness import bench as baseline
+from . import reader as Y, evidence as E, single
 
 
 def measure(root, episode, view, models, repeat):
@@ -33,13 +34,25 @@ def measure(root, episode, view, models, repeat):
         result = window.evaluate(feedback)
         return Y.compare(old, window, result, models)
 
-    methods = (cached, both, combined)
+    bank = single.rotation.Bank.build(cache=False)
+
+    def history():
+        return baseline.select(window, feedback, "prefix", bank)
+
+    def screened():
+        return single.assess(old, window, feedback, models, bank)
+
+    methods = (cached, both, combined, history, screened)
     rows = {k.__name__: [] for k in methods}
     for j in range(repeat + 1):
         i = j % len(methods)
         for method in methods[i:] + methods[:i]:
             result, t = timed(method)
-            if canonical(result) != canonical(expected):
+            if method is history:
+                baseline.verify(result, reference, "prefix")
+            elif method is screened:
+                single.verify(result, expected)
+            elif canonical(result) != canonical(expected):
                 raise ValueError("timing path changed a measurement")
             if j:
                 rows[method.__name__].append(t)

@@ -191,3 +191,30 @@ def test_table_edges_are_out_of_view_and_landmark_alias_is_metric():
         for v in eye["projections"]:
             assert v["maximum_pixel"] < 1e-8
             assert v["maximum_axial_mm"] < 1e-8
+
+
+def test_rejected_components_do_not_supply_missing_support():
+    mask = np.zeros((12, 8), bool)
+    mask[:3, 1:4] = True
+    mask[5:8, 1:4] = True
+    mask[2:4, 7] = True
+    xyz = np.zeros((mask.sum(), 3))
+    xyz[0, 1] = -135.0
+    rejected = E.receiver_connected(mask, xyz)
+    # Two rows of dropout separate the visible regions. A single dilation
+    # connects them. Only the original measured points are ever selected.
+    assert np.array_equal(rejected, np.nonzero(mask)[1] < 7)
+
+
+def test_crop_ablation_switches_only_the_post_release_exclusion():
+    row = twins()
+    models = R.fit([row], [row])
+    accepted = dict(reason="accepted", state="outside", frame=0, radius_mm=1.8)
+    reference = dict(independent=accepted, history=accepted)
+    evidence = dict(row["fixed"], crop=row["moved"])
+    opinions = R.decide(reference, evidence, models)
+    assert opinions["methods"]["learned"]["state"] == "withheld"
+    assert opinions["methods"]["crop_learned"] == accepted
+    assert opinions["gates"]["crop_geometry"] == R.assess(
+        row["moved"], models["geometry"]
+    )
