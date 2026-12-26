@@ -14,7 +14,7 @@ from rover_replay.records import canonical, digest, parse, seal
 from study_io import opencv
 
 from .. import review as base
-from . import archive, drive, ledger, score
+from . import archive, belief, drive, ledger, score
 from .drive import ARMS, S
 
 
@@ -75,6 +75,15 @@ def example(repo, bank, source, item, full):
     fixture = None
     for i, arm in enumerate(ARMS[:2]):
         trace = {k: v[i] for k, v in x.items()}
+        if arm == "hybrid":
+            scene["inference"] = belief.explain(
+                row["lost"][0],
+                trace["supported"],
+                trace["commands"],
+                trace["native"],
+                trace["forecast"],
+                trace["motion"],
+            )
         summary = base.track(arm, trace, labels[arm])
         summary["motion"] = motion(trace, labels[arm])
         tracks.append(summary)

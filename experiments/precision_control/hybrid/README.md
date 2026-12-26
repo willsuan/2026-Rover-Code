@@ -53,3 +53,23 @@ Blank change times mean no event or no assigned comparison. Original independent
 The separate development CSV records the number of active slots through first return, the pre-loss support flag and four errors per hypothesis. These are final and mean horizontal displacement over the missed slots, absolute forward-speed error averaged over those slots and horizontal displacement error at the first return. They use the earlier combined histories only. No action changed in that screen.
 
 In the full review, each articulated track includes the [same body poses](../README.md#export-for-visualization) and an extra `motion` object. Speed arrays are in m/s. Each starts with a null launch entry and continues at 100 ms intervals through 8.2 s. `actual` is the withheld simulation score. `estimate` and `prior` are the chosen and native speeds. `request` is the signed mean across sides and issued ticks. A character of 1 in `forecast` marks a prediction. It never counts as an optical observation.
+
+## Inspect the turn correction
+
+Move the slider to **Before loss** and then **Last miss**. The fit becomes visible only after the first missing pair. The two 11 × 11 grids show which combinations of command delay and response time best matched the left and right effective speeds before the loss. The fitting procedure uses the same response bank as the controller. The distributions stay fixed while the camera is unavailable. The speed calculation changes as issued requests and gyro measurements become available.
+
+**Delay fit** is forward speed from those weights alone. **Turn effect** is the extra change suggested by the measured yaw rate history. **Used** adds those two quantities and limits the change relative to **Native**. If the two sides have the same fitted uncertainty, observing a turn alone gives no forward correction in this model. The displayed fit cannot determine the actual motor constants or bound physical error.
+
+The offline export's `inference` section records the last pre-loss time, support flag and the fitted weights. Rows in `grid.left.weight` and `grid.right.weight` follow `response_ms`. Columns follow `delay_ms`. The two weighted means summarize the fit in milliseconds. `updates` has one row for each completed forecast, including a separately marked clipping event when it applies. A missing grid means no forecast was made. The [diagnostic reconstruction](belief.py) checks every displayed speed against the recorded value. The published viewer also contains the later observations and withheld physical scores for inspection. It exposes no interface to the controller.
+
+## Time the two observers
+
+Follow the [separate timing design](TIMING.md) after scoring. These fresh processes alternate order on each measured history and must reproduce identical estimates.
+
+```bash
+python -m precision_control.hybrid.timing "$dest/results" "$dest/timing" --root "$dest/data"
+python -m precision_control.hybrid.timing "$dest/results" "$dest/timing" --root "$dest/data" --reverse
+python -m precision_control.hybrid.timing "$dest/results" "$dest/timing"
+```
+
+The final command checks the recorded durations and cohort without rerunning the clocks. Each timing file records elapsed nanoseconds for construction, followed by the 82 updates. It reports total and per-phase distributions in milliseconds. `timing-streams.json` lists both source histories per departure, their common prefix, input hashes, output hashes and separately counted refusals. Exact latency is not reproducible. The paired output identities are.

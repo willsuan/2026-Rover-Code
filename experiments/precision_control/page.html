@@ -59,6 +59,13 @@ td:nth-child(2) { width:30%; min-width:110px }
 .bar { min-width:3.5rem; display:flex; gap:.6rem; align-items:center; justify-content:space-between }
 .bar i { display:block; height:8px; border-radius:2px; background:var(--teal) }
 footer p { max-width:105ch }
+.banks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.1rem; margin-top:18px }
+.banks h3 { font-size:1.02rem; margin:0 }
+.banks svg { display:block; width:100%; max-width:520px; margin:8px auto }
+#explanation td { width:auto; min-width:auto }
+#explanation tr.latest { background:#e5f3ed; font-weight:650 }
+#explanation p { max-width:108ch; font-size:.93rem }
+@media (max-width:780px) { .banks {grid-template-columns:1fr} }
 @media (max-width:910px) { main{grid-template-columns:1fr} .legend{gap:.8rem} .panel{padding:14px} }
 @media (max-width:460px) { .details strong{font-size:1rem} .label{font-size:.63rem} .buttons{gap:6px} select{min-width:0} }
 </style>
@@ -94,6 +101,7 @@ footer p { max-width:105ch }
   <small id="caption"></small>
 </section>
 <main id="cards"></main>
+<section id="explanation" class="panel" aria-live="off" hidden></section>
 <details id="overview" hidden>
   <summary id="comparison"></summary>
   <p id="interval"></p>
@@ -251,6 +259,7 @@ function update(){
     if(followup) el("velocity"+i).textContent=describeVelocity(r,t);
     if(gapStudy) showOutage(r,i,t);
   });
+  if(gapStudy) showModel(active,t);
 }
 function stop(){
   if(timer) clearInterval(timer);
