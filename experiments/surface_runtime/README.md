@@ -43,6 +43,7 @@ python -m pytest -q experiments/surface_runtime
 q="$(mktemp -d)"
 python -m surface_runtime.audit "$r" "$q"
 python -m surface_runtime.audit "$r" "$q" --summarize
+python -m surface_runtime.usage "$q"
 python -m surface_runtime.bench "$r/demo" "$q/observer.json"
 ```
 
@@ -50,4 +51,13 @@ The [audit](audit.py) regenerates the original transfer and camera log before te
 
 Use `--summarize` to recheck the archive and its recorded timing summaries without rerunning simulation. A full `--verify` regenerates the measurements and compares their deterministic records. It retains the previous timing samples. A fresh audit folder measures new timings. Interrupted runs resume by completed blocks.
 
+After verification, `surface_runtime.usage` reports the mean CPU cost per observed release in each condition. An inactive check adds zero post-release time. The charged column still includes source preparation whenever a source is provided. It omits previous holds that produced no release observation. These figures describe the stationary-depth operation alone.
+
 For a software pilot use the earlier static pilot archive with `--pilot --model "$p/model.json"` on the audit and benchmark. The benchmark also accepts `--quick`. All results describe synthetic evidence under a fixed observation model. No branch moves hardware.
+
+Check the deterministic full [audit receipt](SHA256SUMS) after running the study. The wall and CPU clocks are specific to the measured run.
+
+```sh
+manifest="$PWD/experiments/surface_runtime/SHA256SUMS"
+(cd "$q" && shasum -a 256 -c "$manifest")
+```
