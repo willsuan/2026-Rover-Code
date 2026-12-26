@@ -24,6 +24,7 @@ MODULES = {
     "ground_alignment": "_ground_alignment",
     "lease_v3": "_rover_pulse",
     "ray_visibility": "_ray_visibility",
+    "recorded_motion": "_recorded_motion",
     "response_native": "_camera_response",
     "stereo_native": "_stereo_mlp",
     "stereo_preview": "_stereo_preview",
@@ -87,6 +88,7 @@ NATIVE_TESTS = {
     "projection",
     "survey_geometry",
     "motion",
+    "recorded_motion",
 }
 
 

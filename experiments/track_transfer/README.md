@@ -1,6 +1,6 @@
 # Review a recorded vehicle's response to the next 20 demands
 
-[Measured result](RESULTS.md) · [Delayed feedback](calibration/RESULTS.md) · [Protocol](PROTOCOL.md) · [Training design](TRAINING.md) · [Decision](SELECTION.md) · [Independent scoring check](audit.py)
+[Measured result](RESULTS.md) · [Delayed feedback](calibration/RESULTS.md) · [Fast CPU reader](native/README.md) · [Protocol](PROTOCOL.md) · [Training design](TRAINING.md) · [Decision](SELECTION.md) · [Independent scoring check](audit.py)
 
 This is a two-second motion comparison on public Husky recordings. The predictor takes one second of past forward and angular requests, pose increments and inertial readings, plus a proposed control sequence. The input history is complete at the start of the sequence. It predicts local position and heading. It has no collision sensor, braking authority or device connection.
 
