@@ -23,6 +23,7 @@ MODULES = {
     "future_inputs": "_future_inputs",
     "ground_alignment": "_ground_alignment",
     "lease_v3": "_rover_pulse",
+    "ray_visibility": "_ray_visibility",
     "response_native": "_camera_response",
     "stereo_native": "_stereo_mlp",
     "stereo_preview": "_stereo_preview",
