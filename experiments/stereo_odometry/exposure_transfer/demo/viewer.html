@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#10171c">
+  <title>CU Rover · Stereo review</title>
+  <style>/* STYLE */</style>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="rover" viewBox="0 0 48 40"><path d="M4 28l12-17 11 10 6-6 11 13M18 33l9-12 8 12M12 6h17l4-4" stroke-width="2.6"/><circle cx="5" cy="32" r="5" fill="currentColor"/><circle cx="23" cy="33" r="5" fill="currentColor"/><circle cx="43" cy="32" r="5" fill="currentColor"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4m0-4v.2"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="M5 6v12M18 5l-10 7 10 7z"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M19 6v12M6 5l10 7-10 7z"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></symbol>
+  <symbol id="locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M2 12h5m10 0h5M12 2v5m0 10v5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+  <symbol id="revert" viewBox="0 0 24 24"><path d="M3 5v6h6M4 10a8 8 0 1 1 2 8"/></symbol>
+</svg>
+<header>
+  <div class="wrap">
+    <div class="brand"><svg aria-hidden="true"><use href="#rover"/></svg><div><b>CU ROVER</b><span>Stereo review</span></div></div>
+    <nav id="lights" aria-label="Simulated exposure"></nav>
+    <div class="context"><span>Simulated quarry</span><button class="icon" id="about" aria-label="Methods and limits"><svg><use href="#help"/></svg></button></div>
+  </div>
+</header>
+<noscript>Enable JavaScript to inspect stereo pairs.</noscript>
+<p id="notice" role="status">Loading stereo pairs…</p>
+<main class="wrap" id="bench" hidden>
+  <div class="toolbar">
+    <h1 id="condition"></h1>
+    <label class="field mobileLight">Scene<span class="pick"><select id="scene" aria-label="Scene"></select><svg><use href="#down"/></svg></span></label>
+    <div class="transport">
+      <button id="back" class="icon" title="Previous frame" aria-label="Previous frame"><svg><use href="#prev"/></svg></button>
+      <button id="toggle" class="icon" aria-label="Play" title="Play or pause"><svg><use id="playIcon" href="#play"/></svg></button>
+      <button id="forward" class="icon" title="Next frame" aria-label="Next frame"><svg><use href="#next"/></svg></button>
+      <output id="clock"></output>
+      <label class="pick"><select id="rate" aria-label="Playback speed">
+        <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+      </select><svg><use href="#down"/></svg></label>
+      <button id="peak" class="small">Peak</button>
+      <button id="loss" class="small">Next loss</button>
+    </div>
+    <div class="tools">
+      <label class="field"><span class="desktop">Compare Raw with</span><span class="compact">Reader</span>
+        <span class="pick"><select id="mode" aria-label="Comparison reader"></select><svg><use href="#down"/></svg></span>
+      </label>
+      <label class="check"><input id="points" type="checkbox" checked>Matches</label>
+    </div>
+  </div>
+  <div class="workspace">
+    <section id="stage" aria-label="Stereo image comparison"></section>
+    <aside id="inspect" aria-label="Inspect correspondence">
+      <div class="sideHead">
+        <div><div class="kicker">Inspect a match</div><h2 id="probeName"></h2></div>
+        <button id="another" class="small" aria-label="Select next match">Next point</button>
+      </div>
+      <div id="magnifiers">
+        <figure><canvas id="leftDetail" width="240" height="176" aria-label="Left match detail"></canvas><figcaption id="leftLabel"></figcaption></figure>
+        <figure><canvas id="rightDetail" width="240" height="176" aria-label="Right match detail"></canvas><figcaption id="rightLabel"></figcaption></figure>
+        <div id="emptyPoint" hidden></div>
+      </div>
+      <p class="hint">Select a point in either image to compare both eyes.</p>
+      <dl class="geometry">
+        <div><dt>Horizontal shift</dt><dd id="disparity"></dd></div>
+        <div><dt>Shift error</dt><dd id="shiftError"></dd></div>
+        <div><dt>Estimated depth</dt><dd id="measured"></dd></div>
+        <div><dt>Rendered depth</dt><dd id="rendered"></dd></div>
+      </dl>
+      <div class="calibration">
+        <div class="row"><h3>Try another baseline</h3><button id="reset" class="icon" aria-label="Reset trial baseline" title="Reset trial baseline"><svg><use href="#revert"/></svg></button></div>
+        <div class="baseline">
+          <input id="baseline" type="range" min="-10" max="10" value="0" step="0.5" aria-label="Trial baseline change in percent">
+          <output id="percent" for="baseline"></output>
+        </div>
+        <div id="formula"></div>
+        <div class="row"><span>Trial depth</span><output id="trialDepth" for="baseline"></output></div>
+        <p>Only the trial depth changes. Measured estimates stay fixed.</p>
+      </div>
+      <div class="evidence">
+        <div class="kicker">Centre band · 8-bit brightness</div>
+        <div class="readout"><span>Left</span><i><b id="barLeft"></b></i><output id="levelLeft"></output></div>
+        <div class="readout"><span>Right</span><i><b id="barRight"></b></i><output id="levelRight"></output></div>
+        <p id="response"></p>
+      </div>
+    </aside>
+    <section id="timeline" aria-label="Frame comparison and time control">
+      <div class="controls">
+        <div class="chartOptions"><h2>Tracking over time</h2>
+          <label class="check"><input id="hold" type="checkbox">Keep frame on scene change</label>
+        </div>
+        <div class="legend">
+          <span class="raw"><i></i>Raw</span>
+          <span class="chosen"><i></i><span id="legendName"></span></span>
+          <label class="pick"><select id="axis" aria-label="Chart metric"><option value="support">Stereo inliers</option><option value="error">Step error · mm</option></select><svg><use href="#down"/></svg></label>
+        </div>
+      </div>
+      <div class="graph">
+        <canvas id="plot" role="img" aria-label="Measurements and rejected intervals for each reader"></canvas>
+        <input id="seek" type="range" min="0" max="42" value="0" aria-label="Camera frame">
+      </div>
+      <div class="chartNote"><span>Gaps mark unavailable estimates.</span><span id="frameNumber"></span></div>
+    </section>
+    <section class="summary" aria-label="Whole sequence">
+      <div><div class="kicker">Whole sequence</div><h2>8.4 s · 5 Hz stereo</h2></div>
+      <div><span>Accepted intervals</span><output id="retained"></output></div>
+      <div><span>Median step error</span><output id="median"></output></div>
+      <div><span>Step error · p95</span><output id="tail"></output></div>
+      <div><span>Worst step error</span><output id="worst"></output></div>
+    </section>
+  </div>
+  <footer>Original 3D simulation · <span id="encoding"></span> display copies. Matching used full uncompressed pixels. <button id="details">Methods and limits</button></footer>
+</main>
+<dialog id="methods" aria-labelledby="how">
+  <div class="row"><h2 id="how">Reading the stereo replay</h2><button id="dismiss" class="icon" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <article>
+    <h3>Which images are these?</h3>
+    <p>All images are from an original, synthetic quarry. Two calibrated cameras render separate views of the same surface at 43 positions along a prescribed dolly. No field image appears here. This is one illustration, with no independent validation or physical driving.</p>
+    <p>Raw shows the delivered pixels. The second row shows the input to the selected camera reader. Unequal exposure adds a light in one eye and a darker response in the other. Glare can saturate both. Veil compresses contrast. In Outages the right image is white for three frames. Later, three stereo pairs are missing. Both events break the chain.</p>
+    <h3>What did the camera accept?</h3>
+    <p>Both approaches use the same reduced feature detector, stereo patch search and pose refinement. The dots reproduce the geometric inlier test for the adjacent pair. A dot passes the image and disparity checks. It can still point to the wrong surface. We draw none on a rejected interval.</p>
+    <p>Step error is the 3D difference between estimated and rendered translations in the previous camera frame. Each reader’s median, 95th percentile and maximum include its own accepted intervals only. Compare the number accepted as well. A strong match count does not guarantee accuracy.</p>
+    <h3>What changes between readers?</h3>
+    <p>Uniform uses the earlier short-range normalization. CLAHE equalizes local contrast. Local applies a wider contrast normalization to all images. Switch uses CLAHE only when triggered. Adaptive checks the centre band of the received pair for strong exposure disagreement or shared low contrast, then lifts local detail when needed. All readers are independent, with the same 512 × 384 camera geometry.</p>
+    <h3>How do the points work?</h3>
+    <p>Each mark shows the same estimated match in the left and right image. The difference in horizontal coordinates is disparity. Optical depth equals focal length in pixels times camera spacing divided by disparity. The simulated cameras use 387.600 pixels and 239.977 mm respectively.</p>
+    <p>Shift error is the absolute difference from the renderer’s disparity at the nearest left pixel. At edges or in the sky that pixel can refer to a different surface or be unavailable. The display uses disparities rounded to 0.001 px. Calculations use the original calibration before rounding the displayed numbers.</p>
+    <p>The calibration slider changes one calculation after replay. It cannot alter which features or intervals were accepted. The camera reader has no access to the rendered geometry.</p>
+    <h3>Controls</h3>
+    <p>Use the arrow keys to step and Space to play. Peak returns to a frame selected by brightness, clipping or contrast, independently of the errors. Original opens at the middle frame. Outages opens on a delivered white lens. Next loss jumps to the next interval either reader rejected. To compare the same geometry across lighting conditions, enable Keep frame on scene change. Changing reader always preserves the frame.</p>
+    <p class="signature" id="signature"></p>
+  </article>
+</dialog>
+<script id="metadata" type="application/json">__METADATA__</script>
+__ATLAS__
+<script>/* SCRIPT */</script>
+</body>
+</html>
