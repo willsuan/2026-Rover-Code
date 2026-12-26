@@ -87,13 +87,29 @@ def features(system, instrument, sample, gyro):
     )
 
 
+def match_old(source, group, entry, nominal):
+    """The commands match across the two cohorts. Their files must not be interchanged."""
+    if any(entry[key] != nominal[key] for key in ("first", "count")):
+        raise ValueError("unpaired nominal block")
+    raw = corpus.read(source, "test", nominal, keys=("past", "plans"))
+    for key in ("past", "plans"):
+        if not np.array_equal(raw[key], group[key]):
+            raise ValueError("unmatched old response")
+
+
 def join(root, pads, system, part, signature, *, pilot=False, fault="same"):
     if pilot and part not in ("fit", "dev"):
         raise ValueError("development only")
     source = root / "source"
     cfg, items, identity = corpus.catalog(source, part)
     other = "test" if fault == "old" else part
-    linked = corpus.catalog(source, other)[2] if other != part else identity
+    linked = identity
+    nominal = {}
+    if other != part:
+        original, records, linked = corpus.catalog(source, other)
+        if original != corpus.recipe("test", corpus.COUNTS["test"]):
+            raise ValueError("incomplete nominal cohort")
+        nominal = {e["first"]: e for e in records}
     pad = record.load(pads, other, linked, signature, pilot=pilot)
     n = len(pad.observation) if pilot else corpus.COUNTS[part]
     if (
@@ -114,10 +130,7 @@ def join(root, pads, system, part, signature, *, pilot=False, fault="same"):
             source, part, e, keys=tuple(sorted(replay.IMAGES | {"gyro"}))
         )
         if other != part:
-            raw = corpus.read(source, other, e, keys=("past", "plans"))
-            for k in raw:
-                if not np.array_equal(raw[k], group[k]):
-                    raise ValueError("unmatched old response")
+            match_old(source, group, e, nominal[e["first"]])
         for j in range(min(n - e["first"], e["count"])):
             active = {k: x[j] for k, x in group.items()}
             row = mapping[e["first"] + j]

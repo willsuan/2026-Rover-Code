@@ -128,3 +128,34 @@ def test_frozen_study_has_no_truth_fields_in_the_motion_features():
     )
     with pytest.raises(ValueError):
         inputs.condition("turn", np.full(20, np.inf))
+
+
+def test_matching_history_has_its_own_file_digest(tmp_path):
+    from rover_replay.records import digest
+
+    data = dict(
+        past=np.zeros((2, 20, 2), dtype="<f4"),
+        plans=np.zeros((2, 7, 20, 2), dtype="<f4"),
+    )
+    for start in (0, 32):
+        file = corpus.artifact(tmp_path, "test", start)
+        file.parent.mkdir(exist_ok=True)
+        raw = corpus.encode(dict(**data, ignored=np.array([start])))
+        file.write_bytes(raw)
+        entry = dict(first=start, count=2, sha256=digest(b"different motors"))
+        nominal = dict(entry, sha256=digest(raw))
+        dataset.match_old(tmp_path, data, entry, nominal)
+        with pytest.raises(ValueError, match="simulation data"):
+            dataset.match_old(tmp_path, data, entry, entry)
+        for k in ("past", "plans"):
+            other = data.copy()
+            other[k] = data[k].copy()
+            other[k].flat[-1] = 0.25
+            with pytest.raises(ValueError, match="unmatched"):
+                dataset.match_old(tmp_path, other, entry, nominal)
+        for k in ("first", "count"):
+            with pytest.raises(ValueError, match="unpaired"):
+                dataset.match_old(tmp_path, data, entry, {**nominal, k: 42})
+        file.write_bytes(raw + b"x")
+        with pytest.raises(ValueError, match="simulation data"):
+            dataset.match_old(tmp_path, data, entry, nominal)
