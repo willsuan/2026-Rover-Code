@@ -149,6 +149,7 @@ def build(setup, root, examples):
             recipe = dict(
                 block=block,
                 part="combined",
+                lag=0,
                 seed=771941 if block == "devA" else 771961,
                 arms=["selected", "candidate"],
             )

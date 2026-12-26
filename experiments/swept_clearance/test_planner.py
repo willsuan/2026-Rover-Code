@@ -101,3 +101,16 @@ def test_tracking_model_perturbs_only_lateral_position_and_yaw():
     np.testing.assert_allclose(
         forecast - path, np.broadcast_to([0.0, 0.09, 0.16], path.shape)
     )
+
+
+def test_directional_guard_handles_missing_approach_cells():
+    frame, _ = example()
+    boxes = np.array([[1.25, 0.0, 1.60, 0.25, 0.12], [2.2, 0.0, 2.5, 0.25, 0.12]])
+    np.testing.assert_array_equal(planner.guard_edges(boxes, frame), boxes)
+    frame.field[1] = 0.0
+    estimate = planner.guard_edges(boxes, frame)
+    assert estimate[0, 0] == pytest.approx(1.15)
+    np.testing.assert_array_equal(estimate[:, 1:], boxes[:, 1:])
+    np.testing.assert_array_equal(estimate[1], boxes[1])
+    assert not frame.field[1].any()
+    assert boxes[0, 0] == 1.25

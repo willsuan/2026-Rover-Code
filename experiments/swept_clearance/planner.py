@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from corridor_study import choice, paths, surface
+from terrain_forecast.preview import RES, X_MIN, Y_MIN
 
 from . import geometry, model
 
@@ -70,6 +71,7 @@ def merit(curves, ids, clearance, target, forecast):
         + 4.5 * abs(forecast[:, -1, 1])
         + 0.7 * abs(forecast[:, -1, 2])
         + 150 * (shortfall**2).sum(axis=1)
+        + 45 * np.maximum(0.0, 0.035 - margin)
         + 100 * np.maximum(0.0, CFG.reserve - margin)
     )
     return cost, margin
@@ -125,6 +127,22 @@ def search(route, origin, boxes, weights, *, motion=True, tips=False):
     return controls, score, margin
 
 
+def guard_edges(boxes, preview):
+    """Expand the near face if fewer than half the approach cells were measured."""
+    output = boxes.copy()
+    grid = preview.field[1] >= 0.30
+    forward = X_MIN + (np.arange(grid.shape[1]) + 0.5) * RES
+    left = Y_MIN + (np.arange(grid.shape[0]) + 0.5) * RES
+    for b in output:
+        if b[0] < 1.65:
+            approach = (forward >= b[0] - 0.20) & (forward < b[0] + 0.025)
+            lateral = (left >= b[1]) & (left <= b[3])
+            band = approach[None] & lateral[:, None]
+            if not band.any() or grid[band].mean() < 0.50:
+                b[0] -= 0.10
+    return output
+
+
 def select(
     route,
     measured,
@@ -143,6 +161,7 @@ def select(
     boxes = weights.boxes(prediction.risk, prediction.height)
     # Give the predicted top a small upward margin for residual height error.
     boxes[:, 4] += np.where(boxes[:, 0] < 1.65, 0.006, 0.010)
+    boxes = guard_edges(boxes, preview)
     endpoint = None
     original = None
 
