@@ -41,8 +41,11 @@ def predict(history, left, models):
     step = memory.predict(history, left)
     before = history.pair
     base = memory.single(history, step.pose)
-    first = g.transfer(before.camera, left, base, before.right)
-    fused = g.transfer(before.camera, left, step.right_prior, before.right)
+    # Match learned rendering's float interpolation before the shared display
+    # rounding step. Integer remapping rounds half-pixel ties differently.
+    intensity = left.astype(np.float32)
+    first = g.transfer(before.camera, intensity, base, before.right)
+    fused = g.transfer(before.camera, intensity, step.right_prior, before.right)
     return step, first[0], fused[0], first[1], fused[1], None
 
 

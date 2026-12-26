@@ -103,13 +103,19 @@ py::tuple project(const Array& depth, const Array& weight, const Array& pose,
   // Match float32 products and double accumulation in NumPy's bincount.
   struct Cell { double sum = 0, total = 0; };
   std::vector<Cell> cells(n);
-  for (const Hit& hit : points) {
-    hit.visit(c.w, [&](int cell, float area) {
-      if (nearest[cell] <= 0 || hit.d < nearest[cell] - 1.5f) return;
+  // Visit the four corners in the same order as the concatenated reference
+  // indices, including when many different samples occupy the same cell.
+  for (int corner = 0; corner < 4; ++corner) {
+    const int delta = (corner & 1) + (corner >> 1) * c.w;
+    for (const Hit& hit : points) {
+      const int cell = hit.base + delta;
+      if (nearest[cell] <= 0 || hit.d < nearest[cell] - 1.5f) continue;
+      const float area = ((corner & 1) ? hit.a : 1 - hit.a) *
+                         ((corner & 2) ? hit.b : 1 - hit.b);
       const float w = area * hit.weight;
       cells[cell].sum += w * hit.d;
       cells[cell].total += w;
-    });
+    }
   }
   Array d({c.h, c.w}), w({c.h, c.w});
   for (int k = 0; k < n; ++k) {
