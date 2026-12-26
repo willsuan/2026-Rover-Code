@@ -2,7 +2,7 @@
 
 Predict what changes if the *same* rover requests a different turn. The inputs stop at decision time. The training targets come from seven independent restores of the same simulated state. Each branch is integrated for two seconds. No robot, network, vehicle bus, external API or motor controller is needed for the small example.
 
-Read the [design](PROTOCOL.md), [optimization choices](TRAINING.md) and [development decision](SELECTION.md). For a larger run use the [batch guide](cluster/README.md). The frozen video features are optional outside the full comparison.
+Read the [design](PROTOCOL.md), [optimization choices](TRAINING.md) and [development decision](SELECTION.md). For a larger run use the [batch guide](cluster/README.md). The frozen video features are optional outside the full comparison. The [camera generator](imagine/README.md) asks whether imagined views distinguish the commands. The [CPU trials](efficient/PROTOCOL.md) check the full cost of making a guarded choice.
 
 ## See the seven alternatives immediately
 
