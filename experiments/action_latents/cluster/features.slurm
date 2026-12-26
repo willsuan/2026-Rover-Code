@@ -16,6 +16,14 @@ umask 077
 source "$ROVER_ENV/bin/activate"
 source experiments/action_latents/cluster/runtime.sh
 sha256sum --check --quiet SHA256SUMS
-python -u -m action_latents.frozen "$ROVER_DATA/source" "$ROVER_MODEL" "$ROVER_DATA/features" \
+source experiments/action_latents/cluster/local.sh
+for part in "$@"; do
+    load_rover_part source "$part"
+done
+python -u -m action_latents.frozen "$local_root/source" "$ROVER_MODEL" "$local_root/features" \
     --device cuda --batch 16 --precision "${ROVER_PRECISION:-fp32}" \
-    --report "$ROVER_DATA/features/time-${SLURM_JOB_ID}.json" "$@"
+    --report "$local_root/time.json" "$@"
+for part in "$@"; do
+    save_rover_part features "$part"
+done
+cp "$local_root/time.json" "$ROVER_DATA/features/time-${SLURM_JOB_ID}.json"

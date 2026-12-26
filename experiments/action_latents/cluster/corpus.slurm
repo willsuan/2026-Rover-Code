@@ -14,4 +14,8 @@ umask 077
 source "$ROVER_ENV/bin/activate"
 source experiments/action_latents/cluster/runtime.sh
 sha256sum --check --quiet SHA256SUMS
-python -u -m action_latents.corpus "$ROVER_DATA/source" --workers "$SLURM_CPUS_PER_TASK" "$@"
+source experiments/action_latents/cluster/local.sh
+for part in "$@"; do
+    python -u -m action_latents.corpus "$local_root/source" --workers "$SLURM_CPUS_PER_TASK" "$part"
+    save_rover_part source "$part"
+done
