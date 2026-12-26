@@ -80,6 +80,22 @@ The [single-policy reader](single.py) checks telemetry first, then the independe
 
 Use `--index N` on the demo command in a fresh output directory to export another observed start. Add `--part appearance` for shifted imagery. The `--conditions` option with an index can select individual interventions such as `missing_common` and `moving_moved`.
 
+### Rebuild a single example
+
+This bypasses the full archive. It reconstructs one fixed simulation, then reads the measured packets independently. Use the same environment as above. Use a fresh `r` folder if running this on its own.
+
+```sh
+python -m static_witness.demo "$r/one" --standalone --index 168 --conditions common moved
+clip="$r/one/static-matched-168-selected"
+x=-5.648961377207909
+y=5.7519228350719755
+python -m static_witness.reader "$clip-common" "$clip-common/comparison.json" --before "$clip-before" --marker-mm "$x" "$y" --verify
+python -m static_witness.single "$clip-common" "$r/fast.json" --before "$clip-before" --marker-mm "$x" "$y"
+python -m static_witness.single "$clip-moved" "$r/fast-moved.json" --before "$clip-before" --marker-mm "$x" "$y"
+```
+
+The first fast review withdraws the apparent confirmation before localizing a tool. The genuine lens change remains eligible. It produces one optical fit and an outside result. Select `--policy geometry`, `--policy strict_geometry` or `--policy strict_learned` on the single-policy reader to compare individual alternatives in fresh output files.
+
 ## Check the files
 
 Append `--verify` to each corresponding trial, score, demo or reader command to regenerate its own outputs. Use the following to check the deterministic [results and example index](SHA256SUMS). Different floating-point libraries or simulation versions can change exact measurements. Timing depends on the host and has no fixed digest.
