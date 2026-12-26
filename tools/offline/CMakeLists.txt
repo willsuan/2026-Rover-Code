@@ -15,6 +15,7 @@ add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/action_latents/e
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/action_latents/identification" rate_sampler)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/track_transfer/native" recorded_motion)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/stereo_odometry/trails" stereo_patch)
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/stereo_odometry/bearing_light" stereo_bearing)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/stereo_mapping/cpu" stereo_mapping)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/stereo_mapping/surfaces" surface_checks)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../experiments/stereo_mapping/surfaces/visibility" ray_visibility)

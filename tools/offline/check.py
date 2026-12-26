@@ -27,6 +27,7 @@ MODULES = {
     "ray_visibility": "_ray_visibility",
     "recorded_motion": "_recorded_motion",
     "response_native": "_camera_response",
+    "stereo_bearing": "_stereo_bearing",
     "stereo_native": "_stereo_mlp",
     "stereo_preview": "_stereo_preview",
     "stereo_window": "_stereo_window",
