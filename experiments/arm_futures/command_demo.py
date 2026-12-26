@@ -76,6 +76,48 @@ def select(root, b, models, pilot):
 
 
 @torch.inference_mode()
+def landscape(plan, history, marker_mm, models, choices):
+    """Replay the two actual searches and check the reported best score at each stage."""
+    obs = P.lift(plan, history)
+    basis = C.axes(plan.source)
+    local = basis @ marker_mm
+    goal = torch.tensor(local, dtype=torch.float32)[None, None] / UNIT
+    start = P.project(local - P.center(obs))
+    output = {}
+    for method in P.SEARCH:
+        record = choices[method]
+        if not record["checked"]:
+            continue
+        y = start
+        stages = []
+        for grid, point_key, score_key in (
+            (P.COARSE, "coarse_mm", "coarse_score"),
+            (P.FINE, "raw_mm", "refined_score"),
+        ):
+            commands = P.project(y + grid)
+            batch = P.alternative(obs, commands)
+            goals = goal.expand(len(batch.state), -1, -1)
+            prediction = decide.predict(models.policies, method, batch, goals)
+            values = prediction.score[:, 0][batch.mask]
+            top = int(values.argmax())
+            y = commands[top]
+            if (
+                y.tolist() != record[point_key]
+                or float(values[top]) != record[score_key]
+            ):
+                raise ValueError("different release search")
+            stages.append(
+                dict(
+                    winner=top,
+                    offset_local_mm=commands.tolist(),
+                    scores=values.tolist(),
+                )
+            )
+        output[method] = stages
+    return output
+
+
+@torch.inference_mode()
 def predictions(plan, history, branches, marker_mm, models):
     """Evaluation diagnostics on the union of frozen commands, before label lookup."""
     basis = C.axes(plan.source)
@@ -130,8 +172,12 @@ def predictions(plan, history, branches, marker_mm, models):
 def episode(item, run, models, kernel, kind, name, output, verify):
     row = run.row
     data = []
+    landscape_data = {}
     if run.prefix:
         history = C.telemetry(run.prefix)
+        landscape_data = landscape(
+            run.plan, history, np.array(row["marker_mm"]), models, row["choices"]
+        )
         data = predictions(
             run.plan, history, run.bank, np.array(row["marker_mm"]), models
         )
@@ -199,6 +245,8 @@ def episode(item, run, models, kernel, kind, name, output, verify):
         views=views,
         marker_m=marker,
         marker_radius_m=0.005,
+        release_axes=row.get("axes"),
+        searches=landscape_data,
         choices=row["choices"],
         prefix=prefix,
         prefix_sha256=row.get("prefix"),
