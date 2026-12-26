@@ -88,6 +88,13 @@ An interrupted archive resumes complete groups. `--verify` regenerates all group
 
 The [measurement audit](audit.py) regenerates the parked survey, checks that deliveries obey the assigned clock, reconstructs the velocity inputs and headings, rebuilds every plan from completed prefixes and verifies the exact requests through inhibition and coast. The [follow-up audit](velocity/score.py) also checks correction eligibility, stale observations and the measured displacement reconstructed independently by each velocity pair. The [terminal scorer](../corridor_study/score.py) verifies end conditions and all contact events without consulting predicted positions.
 
+A separate post hoc [blind comparison](blind.py) reconstructs the two numerical integration orders using the same command and gyro model. Run it on the completed position study. Each CSV row records the first different issued request in milliseconds, maximum horizontal estimate difference in metres through that instant, maximum simulated center separation in metres over the whole drive and whether arrival and strike labels agree. An empty change time means identical requests. Omitting `--archive` checks the compact evidence only.
+
+```bash
+python -m precision_control.blind "$run/precision_control/results" --archive "$run/precision_control/data"
+python -m precision_control.blind "$run/precision_control/results" --archive "$run/precision_control/data" --verify
+```
+
 The [camera return analysis](RETURNS.md) checks how soon support returns, how much motion error remains and whether the loss overlaps the final two seconds of planned movement. The [supplementary image check](INTERVENTIONS.md) compares each policy with itself on the same road when only the motion imagery changes. It confirms that physical state cannot diverge before commands change, and that commands cannot diverge before the first altered exposure can reach a plan. Omitting `--archive` checks the event CSV and recreates the summaries without reconstructing sensor and force histories.
 
 ## Data dictionary
