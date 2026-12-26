@@ -6,6 +6,8 @@ The [seven-drive viewer](film/choices/README.md) restores a single state seven w
 
 [Five millimetres](film/wrist/README.md) replays a common grip with different final wrist choices. See the allowed offsets, a near miss, an extra turn and a refused pickup.
 
+[Sightlines](film/sightlines/README.md) reconstructs a receiving fixture. Compare the simulated camera images with the physical landing, move a virtual lens and inspect a shared sensor error.
+
 [After the warning](film/stops/README.md) compares two drives on the same clock. Change the timing of a zero request, inspect the suspension and look up every measured delay.
 
 A separate [simulation film and offline player](film/README.md) combine stereo reconstruction, route search and a tool pickup. The two viewers share the same mechanical model.

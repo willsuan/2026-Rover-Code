@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:"
+    />
+    <title>Sightlines · CU Rover</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --accent: #85e8d9;
+        --gold: #ffcc65;
+        --danger: #ff8f70;
+        --quiet: #adbdc6;
+        --line: #2e3f4b;
+        --low: #111b24;
+        --ink: #0a1016;
+        --paper: #f6f5ef;
+        --mono: "SF Mono", Menlo, Consolas, monospace;
+        background: var(--ink);
+        color: var(--paper);
+        font:
+          15px/1.52 "Helvetica Neue",
+          Helvetica,
+          Arial,
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        max-width: 1770px;
+        padding: 0 clamp(16px, 3.2vw, 64px) 32px;
+        margin-inline: auto;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        accent-color: var(--gold);
+        cursor: pointer;
+        min-height: 37px;
+      }
+      button,
+      select {
+        padding: 7px 13px;
+        border: 1px solid var(--line);
+        background: var(--low);
+        border-radius: 6px;
+        line-height: 1.2;
+        font-size: 14px;
+        font-weight: 530;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--quiet);
+        color: white;
+      }
+      label {
+        color: var(--quiet);
+      }
+      button:focus-visible,
+      select:focus-visible,
+      a:focus-visible,
+      summary:focus-visible,
+      canvas:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      button[aria-pressed="true"] {
+        background: #294341;
+        border-color: #50706e;
+        color: #a5ffee;
+      }
+      button:disabled {
+        opacity: 0.38;
+        cursor: default;
+      }
+      input[type="range"] {
+        height: 20px;
+        width: 100%;
+        margin: 0;
+      }
+      a {
+        color: var(--gold);
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-weight: 610;
+        font-size: clamp(34px, 3.5vw, 60px);
+        letter-spacing: -0.049em;
+        line-height: 1.05;
+      }
+      h2 {
+        font-size: clamp(23px, 1.8vw, 32px);
+        font-weight: 560;
+        line-height: 1.14;
+        letter-spacing: -0.03em;
+      }
+      .mono,
+      .cue {
+        font: 12px/1.4 var(--mono);
+      }
+      .cue {
+        text-transform: uppercase;
+        letter-spacing: 0.11em;
+        color: var(--quiet);
+      }
+      header,
+      .topbar,
+      .heading,
+      .row,
+      .toolbar,
+      .bottom,
+      .transport,
+      .info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header,
+      .heading,
+      .topbar,
+      .bottom,
+      .info {
+        justify-content: space-between;
+      }
+      header {
+        height: 64px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        text-transform: uppercase;
+        font-weight: 750;
+        letter-spacing: 0.13em;
+        font-size: 16px;
+        white-space: nowrap;
+      }
+      .brand svg {
+        color: var(--gold);
+        width: 38px;
+        height: 34px;
+      }
+      .brand .cue {
+        margin-left: 10px;
+        padding-left: 22px;
+        border-left: 1px solid var(--line);
+      }
+      .sim {
+        color: var(--gold);
+      }
+      .sim:before {
+        content: "";
+        display: inline-block;
+        border-radius: 100%;
+        width: 7px;
+        height: 7px;
+        background: currentColor;
+        vertical-align: 0.09em;
+        margin-right: 11px;
+      }
+      .heading {
+        margin: 26px 0 24px;
+      }
+      .heading p {
+        font-size: 16px;
+        color: var(--quiet);
+        margin-top: 7px;
+      }
+      .watch {
+        border: 0;
+        padding: 14px 19px;
+        background: var(--gold);
+        color: #16212a;
+        white-space: nowrap;
+        display: inline-flex;
+        gap: 16px;
+        align-items: center;
+        font-weight: 700;
+        font-size: 15px;
+        border-radius: 6px;
+      }
+      .watch:hover {
+        color: var(--ink);
+        background: #ffe6ae;
+      }
+      .watch .mono {
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .watch svg {
+        width: 14px;
+        height: 14px;
+      }
+      #trials {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        border: 1px solid var(--line);
+        overflow: hidden;
+        margin: 0 0 16px;
+        border-radius: 8px;
+      }
+      #trials button {
+        border: 0;
+        border-right: 1px solid var(--line);
+        border-radius: 0;
+        background: transparent;
+        text-align: left;
+        padding: 14px 13px 15px;
+        position: relative;
+        min-width: 0;
+        line-height: 1.35;
+        font-size: 14px;
+      }
+      #trials button:last-child {
+        border-right: 0;
+      }
+      #trials button:hover {
+        background: #17222a;
+      }
+      #trials button[aria-pressed="true"] {
+        background: #1a2b31;
+        color: var(--paper);
+        box-shadow: inset 0 -3px var(--accent);
+      }
+      #trials button[aria-pressed="true"] span {
+        color: var(--accent);
+      }
+      #trials span {
+        display: block;
+        margin-bottom: 5px;
+      }
+      #trials button:focus-visible {
+        outline-offset: -3px;
+      }
+      #field {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(276px, 23vw, 355px);
+        gap: 18px;
+        align-items: start;
+      }
+      #field.playing {
+        grid-template-columns: 1fr;
+        max-width: 1230px;
+        margin-inline: auto;
+      }
+      #stage {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16/9;
+        background: #0f1920;
+      }
+      #stage.drag {
+        cursor: grab;
+        touch-action: pan-y;
+      }
+      #stage.drag:active {
+        cursor: grabbing;
+      }
+      #canvaswrap {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+      }
+      #stage:focus-visible {
+        outline-offset: -3px;
+      }
+      .toolbar {
+        flex-wrap: wrap;
+        gap: 6px;
+        background: var(--low);
+        padding: 11px;
+      }
+      .toolbar button {
+        min-height: 33px;
+        background: transparent;
+        border-color: transparent;
+        font-weight: 570;
+        color: var(--quiet);
+        padding: 6px 10px;
+      }
+      .toolbar button[aria-pressed="true"] {
+        background: #31414e;
+        color: white;
+      }
+      .toolbar button:hover {
+        color: white;
+      }
+      #expand {
+        margin-left: auto;
+      }
+      #load {
+        position: absolute;
+        inset: 55px 0 0;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        text-align: center;
+        background: #162430;
+        color: var(--gold);
+      }
+      #extras {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 13px 17px;
+        background: #101a22;
+        border-top: 1px solid var(--line);
+      }
+      .slider {
+        flex: 1;
+        display: flex;
+        gap: 13px;
+        min-width: 170px;
+        align-items: center;
+      }
+      .slider output {
+        font: 13px var(--mono);
+        min-width: 50px;
+        color: var(--paper);
+        text-align: right;
+      }
+      .slider span {
+        white-space: nowrap;
+        font-size: 13px;
+      }
+      .tick {
+        display: flex;
+        gap: 7px;
+        font-size: 14px;
+        align-items: center;
+      }
+      .tick input {
+        margin: 0;
+        width: 17px;
+      }
+      #hint {
+        color: var(--quiet);
+        font-size: 14px;
+        padding: 13px 1px 8px;
+        max-width: 880px;
+      }
+      aside {
+        background: #101a22;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 21px;
+      }
+      #meta {
+        color: var(--accent);
+        display: block;
+        margin-bottom: 8px;
+      }
+      #context {
+        font-size: 14px;
+        line-height: 1.48;
+        color: var(--quiet);
+        margin-top: 10px;
+      }
+      .controls {
+        margin: 19px 0 11px;
+      }
+      .controls .cue {
+        display: block;
+        margin-bottom: 8px;
+      }
+      .choice {
+        display: grid;
+        gap: 5px;
+        grid-template-columns: 1fr 1fr;
+        align-items: stretch;
+      }
+      .choice button {
+        padding: 9px 5px;
+        font-size: 14px;
+      }
+      #decisions {
+        border-top: 1px solid var(--line);
+        margin-top: 19px;
+        padding-top: 16px;
+      }
+      #result {
+        font-size: 26px;
+        line-height: 1.2;
+        font-weight: 580;
+        margin: 4px 0 12px;
+        display: block;
+      }
+      #metrics {
+        margin: 0;
+      }
+      #metrics div {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 5px 0;
+        font-size: 14px;
+      }
+      dt {
+        color: var(--quiet);
+      }
+      dd {
+        margin: 0;
+        text-align: right;
+      }
+      #metrics dd {
+        font: 14px/1.55 var(--mono);
+      }
+      #truth {
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+        margin-top: 6px;
+      }
+      #discrepancy {
+        border-top: 1px solid var(--line);
+        margin-top: 12px;
+        padding-top: 14px;
+      }
+      #votes {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 5px;
+        align-items: end;
+        font: 11px var(--mono);
+        padding-top: 10px;
+      }
+      #votes span {
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+        gap: 6px;
+      }
+      #votes b {
+        display: block;
+        width: 65%;
+        background: currentColor;
+      }
+      #tally {
+        color: var(--quiet);
+        font-size: 13px;
+        display: block;
+        padding-top: 10px;
+      }
+      #travel {
+        padding: 14px 17px;
+        background: #101a22;
+        border-top: 1px solid var(--line);
+      }
+      #travel .row {
+        flex-wrap: wrap;
+      }
+      #travel .choice {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      #travel .choice button {
+        color: var(--accent);
+      }
+      #travel p {
+        color: var(--quiet);
+        margin-top: 8px;
+        font-size: 14px;
+      }
+      #player {
+        padding: 15px;
+        background: var(--low);
+      }
+      .transport {
+        gap: 16px;
+      }
+      .transport input {
+        flex: 1;
+        min-width: 42px;
+      }
+      #play {
+        min-width: 87px;
+        color: var(--gold);
+      }
+      #timer {
+        white-space: nowrap;
+        color: var(--paper);
+        font-size: 14px;
+      }
+      #jumps {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        margin-top: 17px;
+      }
+      #jumps button {
+        flex-grow: 1;
+        font-size: 13px;
+      }
+      #canvaswrap:fullscreen {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background: #060b10;
+        overflow: auto;
+      }
+      #canvaswrap:fullscreen canvas {
+        flex: 1;
+        min-height: 0;
+        object-fit: contain;
+      }
+      #canvaswrap:fullscreen .toolbar,
+      #canvaswrap:fullscreen #extras {
+        justify-content: center;
+      }
+      .bottom {
+        align-items: start;
+        gap: 38px;
+        border-top: 1px solid var(--line);
+        padding: 27px 0;
+        margin-top: 24px;
+      }
+      .bottom > div:first-child {
+        flex: 1;
+      }
+      .bottom p {
+        color: var(--quiet);
+        max-width: 54ch;
+        margin-top: 12px;
+      }
+      .bottom h2 {
+        margin-top: 9px;
+      }
+      .table {
+        flex: 1.5;
+        min-width: 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 9px;
+        border-bottom: 1px solid var(--line);
+        font-weight: 450;
+        font-variant-numeric: tabular-nums;
+      }
+      th {
+        color: var(--quiet);
+        font-size: 13px;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      td:nth-child(3) {
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .table .row {
+        margin-bottom: 8px;
+        justify-content: flex-end;
+      }
+      .table .row button {
+        font-size: 13px;
+      }
+      details {
+        border-top: 1px solid var(--line);
+        padding: 16px 0;
+        color: var(--quiet);
+      }
+      summary {
+        cursor: pointer;
+        color: var(--paper);
+      }
+      details p {
+        margin: 12px 0;
+        max-width: 100ch;
+      }
+      code {
+        font: 12px var(--mono);
+        overflow-wrap: anywhere;
+        display: block;
+        margin: 6px 0;
+        color: var(--accent);
+      }
+      #studyOutput {
+        font-weight: 500;
+        color: var(--accent);
+      }
+      .export #canvaswrap {
+        border: 0;
+      }
+      @media (max-width: 1180px) {
+        .choice button {
+          font-size: 13px;
+        }
+        #trials button {
+          padding: 10px;
+        }
+        #extras {
+          gap: 11px;
+        }
+        aside {
+          padding: 16px;
+        }
+        .toolbar {
+          gap: 1px;
+        }
+        .toolbar button {
+          padding: 6px;
+        }
+      }
+      @media (max-width: 965px) {
+        #field {
+          grid-template-columns: 1fr;
+        }
+        .bottom {
+          flex-direction: column;
+          gap: 14px;
+        }
+        .table {
+          width: 100%;
+        }
+        #trials {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        #trials button:nth-child(-n + 3) {
+          border-bottom: 1px solid var(--line);
+        }
+        #trials button:nth-child(3) {
+          border-right: 0;
+        }
+        #trials button span {
+          margin-bottom: 3px;
+        }
+        .controls {
+          margin-top: 12px;
+        }
+        aside {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 0 20px;
+        }
+        #decisions {
+          border: 0;
+          margin-top: 0;
+          padding-top: 0;
+        }
+        .brand .cue {
+          display: none;
+        }
+      }
+      @media (max-width: 610px) {
+        header {
+          height: 53px;
+        }
+        .heading {
+          margin: 19px 0 16px;
+        }
+        .brand {
+          font-size: 14px;
+          gap: 8px;
+        }
+        .brand svg {
+          width: 27px;
+        }
+        .heading p {
+          display: none;
+        }
+        .watch {
+          font-size: 14px;
+          padding: 11px;
+          gap: 9px;
+        }
+        .watch .mono {
+          display: none;
+        }
+        .cue {
+          font-size: 11px;
+        }
+        .sim:before {
+          margin-right: 6px;
+        }
+        #trials button {
+          font-size: 12px;
+          padding: 9px 7px;
+        }
+        .toolbar {
+          gap: 5px;
+          padding: 7px;
+        }
+        .toolbar button {
+          font-size: 13px;
+          min-height: 33px;
+          padding: 6px;
+        }
+        .toolbar #expand {
+          margin-left: 0;
+        }
+        .tick {
+          font-size: 13px;
+        }
+        .slider {
+          min-width: 140px;
+          flex-basis: 100%;
+        }
+        #extras {
+          padding: 7px 11px;
+          column-gap: 17px;
+          row-gap: 2px;
+        }
+        .bottom {
+          margin-top: 16px;
+        }
+        .bottom p,
+        #metrics div {
+          font-size: 14px;
+        }
+        aside {
+          display: block;
+        }
+        #decisions {
+          border-top: 1px solid var(--line);
+          padding-top: 12px;
+          margin-top: 14px;
+        }
+        .transport {
+          gap: 6px;
+          flex-wrap: wrap;
+        }
+        .transport #play {
+          min-width: 61px;
+        }
+        #timer {
+          font-size: 12px;
+        }
+        #rate {
+          padding: 5px;
+        }
+        #jumps {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        #jumps button {
+          padding-inline: 4px;
+        }
+        #player {
+          padding: 9px;
+        }
+        table td,
+        table th {
+          padding: 8px 4px;
+          font-size: 13px;
+        }
+        #field {
+          gap: 10px;
+        }
+        #travel .choice {
+          gap: 5px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg
+          viewBox="0 0 45 36"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          aria-hidden="true"
+        >
+          <path d="m4 24 17-16 18 16M21 8v15m4-20 8-2" />
+          <g fill="currentColor">
+            <circle cx="5" cy="28" r="3.3" />
+            <circle cx="21" cy="28" r="3.3" />
+            <circle cx="39" cy="28" r="3.3" />
+          </g></svg
+        >CU Rover
+        <span class="cue">Manipulation &nbsp; / &nbsp; Camera review</span>
+      </div>
+      <span class="sim cue">Simulation</span>
+    </header>
+    <main>
+      <div class="heading">
+        <div>
+          <h1>Sightlines</h1>
+          <p>Can two cameras confirm a placement within five millimetres?</p>
+        </div>
+        <button class="watch" id="watch">
+          <svg viewBox="0 0 14 16" fill="currentColor" aria-hidden="true">
+            <path d="M0 1v14l14-7Z" /></svg
+          ><span id="switch">Watch film</span
+          ><span id="runtime" class="mono"></span>
+        </button>
+      </div>
+      <nav id="trials" aria-label="Simulated releases"></nav>
+      <div id="field">
+        <div>
+          <div id="canvaswrap">
+            <div id="modes" class="toolbar" role="group" aria-label="View">
+              <button data-view="rig">3D view</button>
+              <button data-view="sensors">Both lenses</button>
+              <button data-view="goal">Target</button>
+              <button data-view="travel">Move lens</button>
+              <button data-view="extra" hidden>Extra exposure</button>
+              <button id="expand">Full screen</button>
+            </div>
+            <canvas
+              id="stage"
+              width="1280"
+              height="720"
+              tabindex="0"
+              role="img"
+              aria-label="Simulated optical fixture"
+            ></canvas>
+            <div id="load" role="status">Checking the simulated exposures…</div>
+            <div id="extras">
+              <label class="slider" id="o"
+                ><span>Orbit</span
+                ><input
+                  id="orbit"
+                  type="range"
+                  min="-180"
+                  max="180"
+                  value="29" /><output for="orbit" id="deg"></output
+              ></label>
+              <label class="slider" id="z"
+                ><span>Lens zoom</span
+                ><input
+                  id="zoom"
+                  type="range"
+                  min="1"
+                  max="7"
+                  step=".1"
+                  value="1" /><output for="zoom" id="factor"></output
+              ></label>
+              <label id="cc" class="tick"
+                ><input type="checkbox" id="cut" />Cutaway</label
+              ><label id="ol" class="tick"
+                ><input type="checkbox" id="overlay" checked />Mark
+                guides</label
+              >
+            </div>
+            <div id="travel" hidden>
+              <div class="row">
+                <label class="slider"
+                  ><span>Travel</span
+                  ><input
+                    type="range"
+                    id="radius"
+                    min="0"
+                    max="200"
+                    value="50" /><output id="distance" for="radius"></output
+                ></label>
+                <label class="slider"
+                  ><span>Direction</span
+                  ><input
+                    type="range"
+                    id="angle"
+                    min="-180"
+                    max="180"
+                    step="1"
+                    value="10" /><output id="heading" for="angle"></output
+                ></label>
+              </div>
+              <div class="choice" id="presets">
+                <button id="zero">Original</button
+                ><button id="r50">Best at 50 mm</button
+                ><button id="r200">Best at 200 mm</button>
+              </div>
+              <p id="probe"></p>
+            </div>
+            <div id="player" hidden>
+              <div class="transport">
+                <button id="play">Play</button
+                ><input
+                  type="range"
+                  id="seek"
+                  value="0"
+                  min="0"
+                  step="1"
+                  aria-label="Film time"
+                /><span class="mono" id="timer"></span
+                ><select id="rate" aria-label="Playback speed">
+                  <option>0.5×</option>
+                  <option selected>1×</option>
+                  <option>1.5×</option>
+                  <option>2×</option></select
+                ><button id="large">Full screen</button>
+              </div>
+              <div id="jumps" aria-label="Film chapters"></div>
+            </div>
+          </div>
+          <p id="hint"></p>
+        </div>
+        <aside id="inspection">
+          <div>
+            <span id="meta" class="cue"></span>
+            <h2 id="name"></h2>
+            <p id="context"></p>
+            <div class="controls">
+              <span class="cue">Observation</span>
+              <div class="choice" id="conditions"></div>
+            </div>
+            <div class="controls" id="eyes">
+              <span class="cue">Inspect a mark</span>
+              <div class="choice" id="marks">
+                <button>Mark 48</button><button>Mark 49</button>
+              </div>
+              <div class="choice" id="lenses" style="margin-top: 5px">
+                <button>Lens 01</button><button>Lens 02</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div id="decisions">
+              <span class="cue" id="check">Placement verdict</span>
+              <strong id="result" aria-live="polite"></strong>
+              <dl id="metrics">
+                <div>
+                  <dt id="mname">Camera estimate</dt>
+                  <dd id="measurement"></dd>
+                </div>
+                <div>
+                  <dt>Acceptance radius</dt>
+                  <dd>5.000 mm</dd>
+                </div>
+                <div id="truth">
+                  <dt>Settled center</dt>
+                  <dd id="actual"></dd>
+                </div>
+              </dl>
+            </div>
+            <div id="discrepancy">
+              <span class="cue">Request vs turret</span>
+              <div id="votes"></div>
+              <span id="tally"></span>
+            </div>
+          </div>
+        </aside>
+      </div>
+      <section class="bottom" id="population">
+        <div>
+          <span class="cue">All requests &nbsp; / &nbsp; Simulation</span>
+          <h2 id="studyName"></h2>
+          <p id="comparison"></p>
+          <p id="studyOutput"></p>
+        </div>
+        <div class="table">
+          <div class="row">
+            <button id="normal">Matched</button
+            ><button id="appearance">Changed appearance</button>
+          </div>
+          <table aria-label="Paired results">
+            <thead id="columns"></thead>
+            <tbody id="stats"></tbody>
+          </table>
+        </div>
+      </section>
+      <details>
+        <summary>Evidence and limits</summary>
+        <p>
+          These six examples were chosen after scoring. Each one keeps the same
+          physical transfer across its sensor alternatives. A hit means the
+          settled handle center landed within 5 mm. A withheld verdict leaves
+          that physical outcome intact. The cyan ring shows the scoring region.
+          An estimate can remain outside it after correction.
+        </p>
+        <p>
+          The 3D view reconstructs the final recorded boxes and optical centers.
+          Arm links use the last recorded joint centers, 700 ms before the final
+          observation. The wrist endpoint differs by less than 0.001 mm.
+          Housings, lighting, grip detailing, guide lines and the display
+          surface are explanatory. The two 640 × 640 images are simulated
+          grayscale observations. Gold brackets use the true projection for
+          explanation. Outlines, where available, trace decoded corners. Zoom
+          only magnifies recorded pixels.
+        </p>
+        <p>
+          Move lens computes hidden print area using the tool and obstacle
+          geometry. The slider is hypothetical and never changes a stored sensor
+          reading. It omits the arm, image bounds and physical mounting
+          constraints. The best tested positions use a continuous search under a
+          travel limit. A partly hidden mark can still decode. Extra exposures
+          come from separate renders on a frozen scene.
+        </p>
+        <p>
+          The placement and held-command experiments use different sets of 144
+          matched and 96 changed-appearance requests. Every count includes
+          holds. The command log experiment uses five synchronized samples. A
+          maximum discrepancy rule on the last sample and a vote across the five
+          can withhold an otherwise accepted registration. The log is not
+          independent when it carries the same error.
+        </p>
+        <p>
+          This offline viewer has no robot connection. Trial times are relative
+          to the simulated command. Film time is editorial. The two studies also
+          withheld all 72 non-target requests in their respective controls. The
+          hashes below identify the scene data, the placement report, the
+          ordered servo report and the three visibility analyses.
+        </p>
+        <div id="hashes"></div>
+      </details>
+    </main>
+    <script type="application/octet-stream" id="bundle" data-hash="__DIGEST__">
+      __DATA__
+    </script>
+    <script>
+      /* SCRIPT */
+    </script>
+  </body>
+</html>

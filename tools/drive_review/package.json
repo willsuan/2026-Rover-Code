@@ -13,6 +13,8 @@
     "film:render": "node film/render.mjs",
     "choices:build": "node film/choices/build.mjs",
     "choices:test": "node --test film/choices/choices.test.mjs",
+    "sight:build": "node film/sightlines/build.mjs",
+    "sight:test": "node --test film/sightlines/*.test.mjs",
     "wrist:build": "node film/wrist/build.mjs",
     "wrist:test": "node --test film/wrist/wrist.test.mjs",
     "stops:build": "node film/stops/build.mjs",
