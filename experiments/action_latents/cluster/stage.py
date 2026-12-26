@@ -20,6 +20,8 @@ DEPENDENCIES = {
     "ros2_ws/src/rover_replay/rover_replay": "camera clock drive geometry ground guard identification records wire",
     "experiments/rover_dynamics": "articulation episodes features motion observations predict response run scene scores snapshot",
     "experiments/terrain_forecast": "corpus dataset decisions fork linear native observer predict preview sensor tracks",
+    "experiments/hazard_map": "features predict world",
+    "experiments/single_survey": "model project",
     "experiments/contact_study": "evidence metrics predict replay scenarios screen",
 }
 NATIVE = {
@@ -53,6 +55,9 @@ def items(reference=None):
         "imagine/*.py",
         "augmentation/*.py",
         "association/*.py",
+        "impact/*.py",
+        "impact/rays/model.json",
+        "impact/rays/weights.npz",
         "efficient/*.py",
         "efficient/CMakeLists.txt",
         "efficient/*.cpp",
