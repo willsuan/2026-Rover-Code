@@ -141,3 +141,78 @@ python -m swept_clearance.gate_timing "${panel[@]}" "$D/gate-weights.json" \
 For a short pipeline check, use `gate_fit --smoke` with a separate output file and pass that file and the smoke score to `gate_score`. The smoke fit cannot be used for the measured comparison.
 
 The separate gate timing uses block C and alternates the candidate alone with the combined gate. The two proposals share a single stereo pass. The timing includes both contour calculations, both route searches, the extra geometry checks, the learned scores and all four gate choices. It rechecks those choices against the archived decisions. The time to rank the two proposals is also reported separately.
+
+## Reconstruct a passive suspension warning
+
+The [monitor](WARNING_PROTOCOL.md) sees the original stereo estimate, the route fixed before departure, the current measured poses before and after any released correction, and the last completed 100 ms motion sample. At each 200 ms decision the proposed rule predicts 600 ms of motion assuming a constant body twist. It checks the same nominal suspension capsules at 20 ms intervals. The lateral control compares the current estimate with the reference at equal forward progress. Confirmation requires two consecutive proposed signals. The geometry is unavailable if the map contains zero or more than 32 inferred boxes.
+
+The [stop follow-up](STOP_PROTOCOL.md) uses the first warning only. It keeps the original demands through the interval before the cut and requests zero thereafter. It preserves actuator filtering, queued demand and mechanical motion. It records post-cut displacement along the path, all fine contacts and any loss of completion. There is no attempt to steer or resume after a cut.
+
+```sh
+warnings=("${panel[@]}" "$D/results.json" "$D/warning-outcomes.json")
+stops=("${warnings[@]}" "$D/stop-outcomes.json")
+python -m swept_clearance.warning_score "${warnings[@]}"
+python -m swept_clearance.warning_score "${warnings[@]}" --verify
+python -m swept_clearance.stop_score "${stops[@]}"
+python -m swept_clearance.stop_score "${stops[@]}" --verify
+
+cases=(B/97 B/129 B/46 B/114 B/94)
+fresh=("${panel[@]}" "$D/fresh.json")
+view=("${fresh[@]}" "$D/fresh-warning.json")
+branches=("${view[@]}" "$D/fresh-stop.json")
+python -m swept_clearance.replay "${fresh[@]}" "${cases[@]}"
+python -m swept_clearance.replay "${fresh[@]}" "${cases[@]}" --verify
+python -m swept_clearance.crossing "${fresh[@]}" "$D/fresh-crossing.json"
+python -m swept_clearance.crossing "${fresh[@]}" "$D/fresh-crossing.json" --verify
+python -m swept_clearance.warning_replay "${view[@]}"
+python -m swept_clearance.warning_replay "${view[@]}" --verify
+python -m swept_clearance.stop_view "${branches[@]}"
+python -m swept_clearance.stop_view "${branches[@]}" --verify
+```
+
+A short pipeline check can use the smoke score and separate file names. The smoke examples may not contain any alerts. The physical intervention regression in `test_stop.py` also checks a known case where introducing a zero demand produces a new strike.
+
+### Reading the timing views
+
+Join each additional file to the replay using its SHA-256 source, case ID, run ID and solver key. B was a fresh block for the route comparison and development for the warning and stop work.
+
+* In `swept-warning-view-1`, `decisions` contains one row at the start of each controller interval in use. `pose` and `prior` are the two current estimates in metres and radians in the parked frame. `velocity` is forward speed, lateral speed and yaw rate in body coordinates. `forecast` has 31 local x, y, yaw triplets at the offsets in `forecast_offsets_ms`. Show a prediction only after its timestamp. `forecast_gaps_m` gives minimum capsule clearance across estimated obstacles at each sample, capped at 0.5 m. Negative means modeled overlap. `controls` holds first warning times. A missing alert is null.
+* `truth` is for retrospective inspection only. It contains the actual simulated base at decision times and, in struck runs, at first force and 200 ms increments back through the preceding second. The last row of a struck run is the solver pose at first force. `same_x_dy_m` and `same_x_dyaw_rad` compare actual lateral position and heading with the intended route at equal forward position. Outside its span the comparison clamps to the nearest end. `timed_dx_m` and `timed_dy_m` compare at equal elapsed time. The reference uses the measured starting transform. Solver positions use the actual starting transform. Both local views can be drawn using `survey.start`.
+* In `swept-stop-view-1`, `cuts_ms` associates each policy with an absolute time, or null for no signal. Equal cut times share a single trajectory under `branches`. Each branch stores the display run with world poses, filtered targets and full contact events. `alarm` gives the first single-sample twist signal and `cut` the zero request time. `comparison.travel_after_m` sums ground-plane travel at 20 ms resolution through 8.2 s. A zero demand can leave considerable motion. `comparison.prefix_strike` records whether any solve in the shared prefix already met the strike criterion.
+
+## Small standalone delay example
+
+[B129.json](B129.json) is a selected simulation recording of the candidate's failure. Its sensor section contains the measured origin, estimated boxes, original timed path and the two pose streams and single completed body-velocity reading at each decision. The hidden scene and original simulated demands live in a separate section. The warning is recomputed before the physical playback. No training directory, archived video or full drive panel is needed.
+
+Use the same Python, NumPy, OpenCV and MuJoCo versions as the [offline build](../../tools/offline/README.md), plus CMake, Ninja and pybind11. In a fresh directory outside the repository set `D` and run from the repository root.
+
+```sh
+cmake -S experiments/swept_clearance -B "$D/standalone" -G Ninja \
+  -DPython_EXECUTABLE="$(command -v python)" \
+  -Dpybind11_DIR="$(python -m pybind11 --cmakedir)" -DCMAKE_BUILD_TYPE=Release
+cmake --build "$D/standalone"
+export PYTHONPATH="$D/standalone:$PWD/experiments:$PWD/ros2_ws/src/rover_replay:$PWD/ros2_ws/src/perception"
+python -m swept_clearance.stop_example
+python -m swept_clearance.stop_example --verify
+```
+
+Exact verification checks the alarm times and original and alternate trajectories against stored joint-position and force fingerprints. Rebuilding with another processor, numerical library or solver can change these bytes. With the full environment restored, including the paths and model directories in the reproduction section, check the source extraction and optional articulated gap probes.
+
+```sh
+python -m swept_clearance.stop_extract "${panel[@]}" experiments/swept_clearance/B129.json --verify
+python -m swept_clearance.stop_example --verify --gaps
+```
+
+### Checking how much the example depends on the simulator
+
+A close pass within a millimetre motivated a separate sensitivity analysis after viewing B/129. Reuse the [physical variants](../stop_replay/README.md#sensitivity) and the exact demands of the selected example. At 1, 2 and 4 ms integration steps compare the unchanged tape and four cuts fixed at 3,400, 3,500, 3,600 and 3,800 ms. Each of the 18 variants at each step has its own unchanged physical reference. Compare the shared prefix with that reference through the endpoint solve. A strike before the cut counts.
+
+```sh
+for step in 1 2 4
+do
+  python -m swept_clearance.stop_sensitivity "$step" "$D/sensitivity-$step.json"
+  python -m swept_clearance.stop_sensitivity "$step" "$D/sensitivity-$step.json" --verify
+done
+```
+
+These are open-loop perturbations of one case. The altered physical models do not regenerate sensor observations or steering. The controls illuminate numerical and mechanical dependence. They have no assigned real-world frequencies and do not constitute further trial roads.

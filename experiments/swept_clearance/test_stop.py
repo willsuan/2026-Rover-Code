@@ -116,3 +116,20 @@ def test_denominator_new_strikes_and_prefix_events():
     assert result["interventions"]["confirmed"]["cuts"] == 0
     with pytest.raises(ValueError, match="duplicate"):
         stop_score.summarize(rows + [rows[0]])
+
+
+def test_pinned_warning_example_without_training_files():
+    pytest.importorskip("_swept_clearance")
+    from . import stop_example
+
+    with pytest.raises(ValueError, match="changed"):
+        stop_example.load(stop_example.FIXTURE.read_bytes() + b" ")
+    result = stop_example.demonstrate()
+    assert result["alarms"]["twist"] == 3400 and result["alarms"]["confirmed"] == 3600
+    assert result["original"]["geometry"] == "arm_wheel_rear_right"
+    trials = result["branches"]
+    assert set(trials) == {3400, 3500, 3600, 3800}
+    assert trials[3400]["first_ms"] is None
+    assert 0.14 < trials[3400]["travel_after_m"] < 0.16
+    assert 3750 < trials[3600]["first_ms"] < 3900
+    assert trials[3800]["first_ms"] == result["original"]["first_ms"]
