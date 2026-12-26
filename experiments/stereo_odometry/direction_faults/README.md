@@ -35,6 +35,7 @@ print(sha256(Path(sys.argv[1]).read_bytes()).hexdigest())' "$out/manifest.json")
 s=stereo_odometry.direction_faults.score
 python -m "$s" "$root" "$out" --expected "$manifest"
 python -m "$s" "$root" "$out" --expected "$manifest" --out experiments/stereo_odometry/direction_faults/comparisons.csv --verify
+python -m stereo_odometry.direction_faults.bench "$root" "$prior" "$reduced" "$work" "$out" "$out/latency.json" --expected "$manifest"
 ```
 
 For an independent replay of all forecast files, repeat the study command with `--verify` and the same archive flag used in the first pass. Capture resumes from complete cases and refuses conflicts. The separate scoring command verifies every forecast before opening survey references. For a fresh table, supply a different `--out` path and omit the final `--verify`. All images, sensor histories and individual predictions stay private.

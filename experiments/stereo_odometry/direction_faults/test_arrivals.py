@@ -8,7 +8,7 @@ import pytest
 from rover_replay.records import canonical
 from ..attitude import Reading, exp
 from ..sky import methods, observations, sun
-from . import arrivals, score, study
+from . import arrivals, bench, score, study
 
 
 def sample(n=240):
@@ -130,3 +130,14 @@ def test_grid_and_camera_thresholds():
     good["bearing_deg"]["p95"] = 0.2
     good["error25_m"]["p95"] = 0.0901
     assert not score.camera_change(base, good)["passed"]
+
+
+def test_timed_update_requires_exact_path_and_counts():
+    session = sample(20)
+    delivered = arrivals.schedule(session, "combined")
+    estimate = arrivals.advance(session, "steady", delivered)
+    ns = bench.sample(session, "steady", delivered.batches, estimate)
+    assert len(ns) == 20 and min(ns) > 0
+    estimate["path"][-1][0] += 1e-8
+    with pytest.raises(ValueError, match="different timed"):
+        bench.sample(session, "steady", delivered.batches, estimate)
