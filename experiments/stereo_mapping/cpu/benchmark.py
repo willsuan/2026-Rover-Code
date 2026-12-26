@@ -51,6 +51,7 @@ def compare(reference, candidate, target, expected):
     ):
         raise ValueError("prediction outside roundoff envelope")
     return dict(
+        previous_from_current=motion.invert(a.pose.current_from_previous).tolist(),
         mean=float(delta.mean(dtype=float)),
         peak=float(delta.max()),
         peak_scale=float(interval.max()),

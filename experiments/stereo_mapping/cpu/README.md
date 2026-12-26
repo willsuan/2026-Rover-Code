@@ -40,3 +40,15 @@ done
 ```
 
 For the portable backend, omit `--accelerate` and use a separate output directory. The runner writes the model, primary evidence and compiled-module digests with the numerical differences. Timings have a separate file. Rerun with a new directory.
+
+## Secondary pose check
+
+Save each agreed previous-from-current camera transform outside the timed region. After sealing the replay, run a separate retrospective survey on sections 20 and 12. The [shared odometry scorer](../../stereo_odometry/audit.py) uses the provided initial orientation and surveyed position differences. Report horizontal terminal error when uninterrupted and the median and 95th percentile of absolute chord-length error over windows spanning at least 10 m of surveyed travel. No window may bridge a gap. The windows overlap. This is a secondary check of the shared motion estimator. No image predictor can change these poses.
+
+```bash
+for s in 20 12
+do
+  python -m stereo_mapping.position "$d" "$r/held$s/measurements.json" \
+    "$r/speed$s/roundoff.json" "$r/speed$s/position.json"
+done
+```
