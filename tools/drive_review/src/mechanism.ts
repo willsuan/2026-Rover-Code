@@ -437,7 +437,7 @@ export class Mechanism {
       ghost.visible = !wheel.visible;
     }
   }
-  display(run: Run, i: number, f: number) {
+  display(run: Pick<Run, "poses">, i: number, f: number) {
     const p = run.poses[i],
       b = run.poses[Math.min(i + 1, run.poses.length - 1)];
     for (let j = 0; j < this.bodies.length; j++) {

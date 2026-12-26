@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Before the wheels turn · CU Rover</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+        background: #080c0f;
+        color: #f6f6ef;
+        --accent: #ffce5d;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        align-items: center;
+      }
+      main {
+        width: min(100vw, calc((100dvh - 134px) * 16 / 9), 1920px);
+        min-width: min(380px, 100vw);
+        margin: auto;
+      }
+      canvas {
+        aspect-ratio: 16/9;
+        display: block;
+        width: 100%;
+        background: #101820;
+        cursor: pointer;
+      }
+      #top {
+        position: relative;
+      }
+      #load {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        padding: 2rem;
+        font-weight: 500;
+        background: #0a1016bf;
+      }
+      #load[hidden],
+      [hidden] {
+        display: none !important;
+      }
+      button {
+        background: none;
+        border: 0;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        border-radius: 5px;
+        min-height: 42px;
+        min-width: 42px;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.4;
+      }
+      button:hover {
+        color: white;
+        background: #18222b;
+      }
+      button:focus-visible,
+      canvas:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      button svg {
+        display: block;
+        width: 24px;
+        height: 24px;
+        margin: auto;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #controls {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin: 16px 20px 10px;
+      }
+      #play {
+        background: var(--accent);
+        color: #14161b;
+        border-radius: 100%;
+      }
+      #time {
+        font:
+          13px/1.3 Menlo,
+          monospace;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+      input {
+        width: 100%;
+        min-width: 30px;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      nav {
+        display: flex;
+        gap: 12px;
+        margin: 0 20px 9px;
+        overflow: auto;
+        scrollbar-width: thin;
+        border-top: 1px solid #293035;
+      }
+      nav button {
+        white-space: nowrap;
+        color: #adb6bc;
+        font-size: 14px;
+        padding: 8px 12px;
+      }
+      nav button[aria-current] {
+        color: var(--accent);
+      }
+      nav span {
+        margin-right: 8px;
+        font:
+          12px Menlo,
+          monospace;
+        opacity: 0.7;
+      }
+      dialog {
+        border: 1px solid #343f45;
+        background: #10181c;
+        color: inherit;
+        border-radius: 12px;
+        max-width: min(650px, 95vw);
+        padding: 28px;
+      }
+      dialog button {
+        float: right;
+      }
+      dialog::backdrop {
+        background: #000b;
+      }
+      dialog p {
+        color: #cbd5d9;
+      }
+      dialog h2 {
+        margin: 0.1em 0;
+      }
+      dialog code {
+        display: block;
+        word-break: break-all;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      #start {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: #0a1217bc;
+        color: #fff;
+        border: 1px solid #ffffff91;
+        backdrop-filter: blur(7px);
+      }
+      #start svg {
+        fill: currentColor;
+        stroke: none;
+        width: 36px;
+        height: 36px;
+      }
+      #start:hover {
+        background: var(--accent);
+        color: #16190f;
+      }
+      main:fullscreen {
+        background: #080c0f;
+        display: flex;
+        justify-content: center;
+        flex-direction: column;
+        align-items: center;
+      }
+      main:fullscreen #top,
+      main:fullscreen #bar {
+        width: min(100vw, calc((100dvh - 124px) * 16 / 9));
+      }
+      @media (max-width: 700px) {
+        #controls {
+          margin: 12px 4px;
+          gap: 3px;
+        }
+        #time {
+          font-size: 11px;
+        }
+        nav {
+          margin: 0 4px;
+          gap: 0;
+        }
+        nav button {
+          font-size: 13px;
+        }
+        #start {
+          width: 54px;
+          height: 54px;
+        }
+        #back,
+        #forward {
+          display: none;
+        }
+      }
+      @media (max-height: 500px) and (orientation: landscape) {
+        main,
+        main:fullscreen #top,
+        main:fullscreen #bar {
+          width: min(100vw, calc((100dvh - 64px) * 16 / 9));
+        }
+        nav {
+          display: none;
+        }
+        #controls {
+          margin: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div id="top">
+        <canvas
+          tabindex="0"
+          width="1920"
+          height="1080"
+          aria-label="Synthetic rover replays. Press space to start."
+        ></canvas>
+        <div id="load" role="status">Preparing the simulation replay…</div>
+        <button id="start" hidden aria-label="Start the replay">
+          <svg viewBox="0 0 24 24"><path d="M7 4.5 20 12 7 19.5z" /></svg>
+        </button>
+      </div>
+      <div id="bar" hidden>
+        <div id="controls">
+          <button id="play" aria-label="Play" title="Play or pause (space)">
+            <svg viewBox="0 0 24 24">
+              <path id="playicon" fill="currentColor" d="M7 5 19 12 7 19z" />
+            </svg>
+          </button>
+          <button
+            id="back"
+            aria-label="Previous frame"
+            title="Previous frame (left)"
+          >
+            <svg viewBox="0 0 24 24"><path d="M6 5v14M18 6l-9 6 9 6Z" /></svg>
+          </button>
+          <button
+            id="forward"
+            aria-label="Next frame"
+            title="Next frame (right)"
+          >
+            <svg viewBox="0 0 24 24"><path d="M18 5v14M6 6l9 6-9 6Z" /></svg>
+          </button>
+          <span id="time"></span>
+          <input
+            id="scrub"
+            type="range"
+            min="0"
+            max="1"
+            step="1"
+            value="0"
+            aria-label="Replay time"
+          />
+          <button
+            id="about"
+            title="View source and limits"
+            aria-label="View source and limits"
+          >
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 16v-5M12 7v.5" />
+            </svg>
+          </button>
+          <button
+            id="full"
+            title="Full screen (F)"
+            aria-label="Toggle full screen"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" />
+            </svg>
+          </button>
+        </div>
+        <nav aria-label="Scenes"></nav>
+      </div>
+    </main>
+    <dialog aria-labelledby="notes">
+      <form method="dialog"><button aria-label="Close">✕</button></form>
+      <h2 id="notes">What this shows</h2>
+      <p id="scope"></p>
+      <p id="mapping" hidden>
+        The map shows the final reconstruction by first observation. Some
+        positions and colors use later frames. Only the prediction panel hides a
+        frame from the right camera. It compares a prediction from past stereo
+        pairs and the current left image against the original observation.
+      </p>
+      <p>
+        The forecast advances through saved planning positions with the links
+        fixed in their nominal shape. The route search and forecast have no
+        physical speed. The drive and pickup follow recorded simulation poses.
+        Transforms between samples are interpolated. The desert backdrop,
+        lighting and mechanical finishes illustrate the scene. They are excluded
+        from contact decisions. The arm uses a simplified model and the two tool
+        cameras are stationary before pickup.
+      </p>
+      <p>
+        A held start records a decision to stay parked. It does not prove every
+        alternate path would fail. The pictured examples alone cannot establish
+        how often a method works.
+      </p>
+      <p>
+        Use the left and right arrows to step by one frame, or hold Shift to
+        jump by one second. Press Space to play and F for full screen.
+      </p>
+      <details>
+        <summary>Source fingerprints (SHA-256)</summary>
+        <code id="sources"></code>
+      </details>
+    </dialog>
+    <script type="application/octet-stream" id="bundle">
+      __BUNDLE__
+    </script>
+    <script>
+      /* PROGRAM */
+    </script>
+  </body>
+</html>

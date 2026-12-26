@@ -2,6 +2,8 @@
 
 Open the exported HTML file in a current browser. The 11 recorded drives, three-frame camera windows, 3D engine and controls live in one file. The viewer needs no server, network or hardware. It contains selected synthetic counterexamples, so it cannot estimate success rates.
 
+A separate [simulation film and offline player](film/README.md) combine stereo reconstruction, route search and a tool pickup. The two viewers share the same mechanical model.
+
 ## What to inspect
 
 | Case | Try this | Check |

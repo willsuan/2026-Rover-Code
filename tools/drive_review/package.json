@@ -3,12 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "tsc --noEmit && prettier --check src tests build.mjs style.css",
-    "format": "prettier --write src tests build.mjs style.css",
+    "check": "tsc --noEmit && prettier --check src tests film build.mjs style.css",
+    "format": "prettier --write src tests film build.mjs style.css",
     "bench": "node tests/performance.mjs",
     "preview": "node tests/preview.mjs",
     "build": "node build.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs film/pack.test.mjs",
+    "film:build": "node film/build.mjs",
+    "film:render": "node film/render.mjs",
+    "film:test": "node --test film/pack.test.mjs film/reel.test.mjs"
   },
   "dependencies": {
     "three": "0.180.0"
