@@ -26,6 +26,7 @@ The compact evidence can be checked without a renderer. Use the repository root,
 ```bash
 export PYTHONPATH="$PWD/experiments:$PWD/ros2_ws/src/rover_replay"
 python -m precision_control.ledger
+python -m precision_control.boundaries position
 python -m precision_control.velocity.ledger
 p=experiments/precision_control
 python -m precision_control.interventions "$p/evidence" "$p/evidence" --verify
@@ -106,6 +107,8 @@ python -m precision_control.missed "$run/precision_control/results" --archive "$
 ```
 
 The [additional contact display](missed.py) includes every interval exceeding 1 N on drives where the sampling check missed all contacts. Each row of `missed.csv` gives a 20 ms start time and eleven normal force readings in newtons. The first ten are [substep solves](../contact_study/instrumented.py) at offsets from 0 through 18 ms. The final column records the additional solve at the 20 ms endpoint. They are simulator diagnostics.
+
+The [terminal breakdown](BOUNDARIES.md) separates distance-only misses from contact, settling, heading and earlier failures. It also counts how often a paired difference survives every distance threshold from 60 to 100 mm while leaving the original 80 mm decision unchanged.
 
 The [camera return analysis](RETURNS.md) checks how soon support returns, how much motion error remains and whether the loss overlaps the final two seconds of planned movement. The [supplementary image check](INTERVENTIONS.md) compares each policy with itself on the same road when only the motion imagery changes. It confirms that physical state cannot diverge before commands change, and that commands cannot diverge before the first altered exposure can reach a plan. Omitting `--archive` checks the event CSV and recreates the summaries without reconstructing sensor and force histories.
 
