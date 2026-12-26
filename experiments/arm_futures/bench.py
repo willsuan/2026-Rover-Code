@@ -8,7 +8,7 @@ from time import perf_counter_ns, process_time_ns
 import cv2 as cv
 import numpy as np
 
-from active_grasp import calibrate
+from active_grasp import calibrate, precise
 from rover_replay.records import canonical, seal
 from . import candidates as C, decide, learn, models as M, trial
 
@@ -56,17 +56,30 @@ def benchmark(b, root, policies, pilot):
             if i >= 9:
                 data[k].append(t)
     screen = []
-    for i in range(4 if pilot else 25):
+    placed = []
+    for i in range(5 if pilot else 25):
         item = trial.fixture("matched", i, pilot)
         inputs = calibrate.unpack(item)
+
+        def original():
+            return precise.inspect(*inputs, b.bundle, b.thresholds, b.offsets).choices[
+                "placed"
+            ]
+
+        if i % 2:
+            source, t0 = time_call(original)
         decision, t = time_call(lambda: C.propose(*inputs, b))
+        if not i % 2:
+            source, t0 = time_call(original)
         if (
-            decision.source.proposed != dataset.rows[i]["proposal"]["proposed"]
+            decision.source != source
+            or decision.source.proposed != dataset.rows[i]["proposal"]["proposed"]
             or len(decision.bank) != dataset.rows[i]["candidates"]
         ):
             raise ValueError("different timed decision")
         if i:
             screen.append(t)
+            placed.append(t0)
     return dict(
         format="paired-release-timing-v1",
         scope="synthetic",
@@ -81,7 +94,9 @@ def benchmark(b, root, policies, pilot):
         ridge_coefficients=policies.ridge.numel(),
         distinct_multiple_starts=len(active),
         ranking={k: describe(v) for k, v in data.items()},
+        measured_release=describe(placed),
         screen_and_candidates=describe(screen),
+        paired_increment=describe(np.subtract(screen, placed)),
     )
 
 
