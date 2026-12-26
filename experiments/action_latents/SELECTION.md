@@ -33,3 +33,14 @@ Preserve the arithmetic ensemble, the best Brier and endpoint predictor here, as
 Compare frozen and combined features at the original precision. Reuse those fits, masks and full-precision calibration for the reduced-precision encoder pass. For transferred observations with missing center columns or no pixels, do not pair unchanged pretrained features with corrupted inputs. Report these interventions on the compact models. Non-overlapping optical identities must block real replay even if a deliberately substituted camera looks plausible in this diagnostic.
 
 The [analysis protocol](PROTOCOL.md) and [training contract](TRAINING.md) describe the unit of evidence and predeclared decision rule. Preserve individual starts, paired shifts, and failures.
+
+## Frozen video selection
+
+The [video selection](locks/video.json) has SHA-256 `a1b04ed295a79b99f9b408ca9dbfe942db9d71647d6947125e17bf9cdcf66b0e`. Two complete training runs and two development passes matched. The two development fits use the same 6,144 training and 1,024 development starts as the primary comparison. Retain both without changing the primary test.
+
+| Predictor | Endpoint error in mm | Wrong request in mm | Brier loss | Within-start retrieval |
+|---|---:|---:|---:|---:|
+| Frozen video features | 32.95 | 243.21 | .0208 | 60.3% |
+| Frozen and compact together | 32.90 | 242.85 | .0212 | 72.9% |
+
+Both receive motion history, the strip predictor and geometric observations. Only the camera context changes. At this scale both have slightly larger endpoint error and Brier loss than the compact three-seed average. The [compute audit](VIDEO.md) measures the additional cost. Keep the selected weights fixed for the separate BF16 evaluation. Smaller frame sizes are a development-only timing and sensitivity study.
