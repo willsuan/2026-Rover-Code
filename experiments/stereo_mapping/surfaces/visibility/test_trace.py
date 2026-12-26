@@ -115,3 +115,18 @@ def test_explicit_empty_set_and_index_dtype():
     data[4] = data[4].astype(np.int64)
     with pytest.raises(TypeError):
         vis.trace(*data)
+
+
+def test_open_path_can_disagree_with_a_supported_endpoint():
+    params = scene()
+    params[0][:, 0, 3] = 0.10
+    usual = read(params)
+    # At q=12 the endpoint projects to u=24.8 in every translated view.
+    # Halfway to it the camera ray projects at u=29.6 behind a nearer stripe.
+    params[2][:, :, 30] = 26
+    obstructed = read(params)
+    for key in TRACE[:-6]:
+        assert usual[key] == obstructed[key]
+    assert usual["support"] == obstructed["support"] == 1
+    assert usual["blocked"] == 0 and obstructed["blocked"] == 1
+    assert obstructed["unknown"] > usual["unknown"]
