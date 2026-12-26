@@ -2,6 +2,8 @@
 
 A high score can still hide a bad range estimate when dust, moving shadows and sensor faults occur together. The [follow-up protocol](PROTOCOL.md) fixes a new set of sites for this problem after observing that failure in the [appearance comparison](../README.md). All four methods assess the same original disparity. They never alter pose, support or measured history.
 
+The [new-site results](RESULTS.md) show a drop in error with a substantial loss of coverage and a separate gain failure.
+
 ## Reproduce
 
 Use `a` from the [appearance walkthrough](../README.md) after its fitting command. Keep the same CPU thread limits and Python paths. Run from the repository root.
