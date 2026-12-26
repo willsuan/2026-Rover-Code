@@ -107,3 +107,89 @@ def test_large_sparse_lookup_matches_grid():
     y = np.tile(y.ravel(), 4)
     image = plane().left.astype(np.float32)
     np.testing.assert_array_equal(bank.gather(image, x, y), np.tile(image.ravel(), 4))
+
+
+def test_primary_evaluation_blocks_exclude_every_seen_clip_and_buffer():
+    from stereo_odometry.window.source import resolve
+    from . import compare
+
+    route = resolve(8)
+    first = route.first
+    prior = np.rint(np.linspace(first, route.last - 15, 12)).astype(int)
+    forbidden = {i for index in prior for i in range(index - 16, index + 32)}
+    blocks = compare.windows(route)
+    assert len(blocks) == 11
+    chosen = {i for a, b in blocks for i in range(a, b + 1)}
+    assert chosen == set(range(first, route.last + 1)) - forbidden
+    assert len(chosen) == 1175
+    with pytest.raises(ValueError, match="section"):
+        compare.windows(resolve(21))
+
+
+def test_completing_an_image_never_edits_supported_geometry_or_exposes_target():
+    from stereo_quality.data import Images
+    from ..test_filter import models
+    from ..cpu.predict import Reference
+    from . import compare, engine
+
+    base = Reference(models()["temporal"])
+    dummy = mixture.Model("global", dict(logits=np.zeros(mixture.OUTPUTS, np.float32)))
+    package = dict.fromkeys(KINDS, dummy)
+    first, current = plane(), plane(2)
+    previous = memory.update(first, None)
+    changed = Images(CAMERA, current.left, np.zeros_like(current.right))
+    a = engine.forecast(base, package, previous, current.left)
+    b = engine.forecast(base, package, previous, changed.left)
+    covered = a.base.scale > 0
+    np.testing.assert_array_equal(a.image, b.image)
+    np.testing.assert_array_equal(a.image[covered], a.base.image[covered])
+    np.testing.assert_array_equal(a.base.step.right_prior.d, b.base.step.right_prior.d)
+    yes = compare.scores(a, current.right)
+    no = compare.scores(b, changed.right)
+    assert yes["all"]["adaptive"] < no["all"]["adaptive"]
+    assert yes["coverage"] == no["coverage"] == covered.mean()
+    compare.check_base(
+        dict(index=1, stamp_us=4, status="ok", **yes),
+        dict(
+            index=1,
+            stamp_us=4,
+            status="ok",
+            coverage=yes["coverage"],
+            inliers=yes["inliers"],
+            all=dict(temporal=yes["all"]["carry"]),
+        ),
+        False,
+    )
+    with pytest.raises(ValueError, match="primary result"):
+        compare.check_base(
+            dict(index=1, stamp_us=4, status="ok", **yes),
+            dict(
+                index=1,
+                stamp_us=4,
+                status="ok",
+                coverage=0,
+                inliers=yes["inliers"],
+                all=dict(temporal=0),
+            ),
+            False,
+        )
+
+    blank = Images(CAMERA, np.zeros_like(current.left), current.right)
+    source = [
+        (0, 0, first),
+        (1, 10, current),
+        (2, 20, blank),
+        (3, 30, changed),
+        (4, 40, first),
+        (5, 50, current),
+    ]
+    rows, timing = compare.replay(source, [(0, 2), (4, 5)], base, package)
+    assert [r["status"] for r in rows] == ["start", "ok", "lost", "start", "ok"]
+    assert len(timing) == 2
+    assert rows[2]["all"]["adaptive"] == rows[2]["all"]["carry"]
+    summary = compare.summarize(rows)
+    assert summary["attempts"] == 3 and summary["refused"] == 1
+    assert len(summary["blocks"]) == 2
+    assert not compare.decision({8: summary, 20: summary, 12: summary})[
+        "prefer_adaptive"
+    ]
