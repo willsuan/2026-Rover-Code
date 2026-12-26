@@ -18,3 +18,7 @@ The following counts are exploratory. Each uses a 1% order statistic on these sa
 | RGB gain and offset | 24 | 24 | 32 | 30 | 43 |
 
 The primary reader caught 35 of 307 substitutions when both source maps had less than two cells of soft raised area. It caught 411 of 516 with one structured map and 192 of 201 with two. Those counts use the original stereo maps for stratification only. The reader does not get the reference map of the donor RGB. All three blank or clipped conditions were fully vetoed. Keep the failures from close matches and gain changes. Calibration must use independent scenes.
+
+## Calibration checkpoint
+
+The original CPU fit and development lock were carried into a separate 3,072-start calibration pass. For the primary paired score, rank 3,043 gave a threshold of 2.1987646237471985. The [receipt](../locks/followups.json) binds the threshold bytes to the original selection. Held detection and downstream decision comparisons have **not run** for this reader. Preserve the original thresholds for those tests. There is no accelerator comparison for this fit. The [earlier motion check](../association/RESULTS.md) and [suspension trial](../envelope/RESULTS.md) use other methods.

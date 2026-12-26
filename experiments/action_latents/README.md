@@ -2,9 +2,11 @@
 
 Predict what changes if the *same* rover requests a different turn. The inputs stop at decision time. The training targets come from seven independent restores of the same simulated state. Each branch is integrated for two seconds. No robot, network, vehicle bus, external API or motor controller is needed for the small example.
 
-See the [held results](RESULTS.md), [precision and image sizes](VIDEO.md), [camera consistency failures](association/RESULTS.md) and [separate suspension experiment](envelope/PROTOCOL.md).
+See the [held results](RESULTS.md), [precision and image sizes](VIDEO.md), [camera consistency failures](association/RESULTS.md) and [separate suspension experiment](envelope/RESULTS.md).
 
-Read the [design](PROTOCOL.md), [optimization choices](TRAINING.md) and [development decision](SELECTION.md). For a larger run use the [batch guide](cluster/README.md). The frozen video features are optional outside the full comparison. The [camera generator](imagine/README.md) asks whether imagined views distinguish the commands. The [CPU trials](efficient/PROTOCOL.md) check the full cost of making a guarded choice.
+Read the [design](PROTOCOL.md), [optimization choices](TRAINING.md) and [development decision](SELECTION.md). For a larger run use the [batch guide](cluster/README.md). The frozen video features are optional outside the full comparison. The [camera generator](imagine/RESULTS.md) asks whether imagined views distinguish the commands. The [CPU trials](efficient/RESULTS.md) check the full cost of making a guarded choice.
+
+Follow the individual tests of [generated training targets](augmentation/RESULTS.md), [first impact](impact/RESULTS.md), [missing wheel measurements](missing_rates/RESULTS.md), [short-term response memory](identification/RESULTS.md) and [agreement between depth and color](alignment/SELECTION.md). The last reader has reached calibration only.
 
 For a 3D comparison, build the [offline seven-drive review](../../tools/drive_review/film/choices/README.md). It includes five original simulation starts, all 35 articulated outcomes and images from the trained camera generator.
 

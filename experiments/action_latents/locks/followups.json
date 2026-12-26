@@ -1,0 +1,78 @@
+{
+  "alignment": {
+    "calibration": "2fb8b418abd28ca88bcf7717d0d238922ecbfbd9f658622502f5f60c811e8676",
+    "held": "not run",
+    "selection": "90323ea599c968e06e0a263efb64828839b3bf3a8a905494f6e0e377295d2840",
+    "thresholds": "b0501d63c6af5e170de8d3aefe2634de8f4e7abc8c7b06e8a95a5d8c96000262"
+  },
+  "format": "offline-followups-1",
+  "panels": {
+    "augmentation": {
+      "reports": {
+        "blank": "ffe32432fb79842a2d804b7b1273a33bf3bb69fb547195b23c82719e2465d822",
+        "geometry": "a3dc7369e36cf1d2201f1104c804291333325d5265992e11253823377b4e0afb",
+        "gyro_bias": "ca7911afdf63af79d57765df548b7693f5c314dd7b6c84b9cc54ab6d563655eb",
+        "lag_grip": "b3f47fb35426e093dc0908a6e1b05a33d10018d014da0186ff98d47a9ff449ae",
+        "masked": "2fcca444c18b0a5c72a369f8324f2ea35fd51eebb1028f4d7d895123f0bd0bf5",
+        "test": "7193d1032fd2d1b383e9f4f2f74d41e1d92fd58bc0362e2aa8f9cce17bc9f2d4",
+        "wrong_view": "504480117ad01dac7cbaa5bf44fef289cef6a7ce0d4ed1e6efc0a219254b1b96"
+      },
+      "selection": "b080ce1d973ba7d2ef6d84596531c02f48385b8db46a04e2c8b508e06fe73bde",
+      "selection_file": "61eb4e310711882c18105cdf75127f9b6ef51395861ebb1ff25c6bb93dafe206",
+      "thresholds": "20164a611fc35ee3d625ee8a8125590dcc1e05c41998d3122a068d9b5915453c"
+    },
+    "impact": {
+      "reports": {
+        "blank": "881ec75ff6cb7dcea9c258704f6c05ddb28c134c919c09b42c486a863925ca25",
+        "geometry": "fe207ddd5b044de5a679ba9a86c634e2d663033bf8de2acd6a0ae503c9aba72b",
+        "gyro_bias": "304c08453744a62d5755c02ecd0a300ac699996f1f882b8e9492e21c0b065ffe",
+        "lag_grip": "1136a427bc1b50c849dac15bc511346f63221e6f9a73c10fc05612ca85907102",
+        "masked": "a17ceeb65096beae828f0821b0badf637786a6286d14165d49d7df245a12056e",
+        "test": "2485352a62f556291b84f888ddb2432d265965eaf7a22f78641f30894b78883b",
+        "wrong_view": "ba0d42b3829602f04e9a5091b61e14e28b5634919aa726d6d607d3219fadb13a"
+      },
+      "selection": "e69ea7153439495ba1a1404aba3d5e7539b4a77afb560bdb5d48517c52237088",
+      "selection_file": "758282c271bf90fc706143692a5595e514854887b05e05a660d6be8bd774337a",
+      "thresholds": "a5584b80bc5e5b6b28ee51effce71bdeb3354b7304ca420abe9900f335813b68"
+    },
+    "joint": {
+      "reports": {
+        "blank": "34ca3fd960d730607d31a43c018e0c5b75311f75109ed351ea716f7d95fd974e",
+        "geometry": "7cf45eac23a1a27ace73161ba305db4401883e5a017cfb17151acfa5f7b57aa3",
+        "gyro_bias": "816e2f03665f13aaea45b32d3c7ee9f1a37c7c786328046582273ac69578cc69",
+        "lag_grip": "9d58cea274066716af05a8ba81c5c4b54ac7aefdc2e88d854f8ced0deed79703",
+        "masked": "4b2038358d226ea468152859d00ba9707433ae49a36fe4620d07ed971584cb32",
+        "no_wheels": "b6965eb06399e4cc860dee225b40be77f42925a57bebb7570b8b3b7f537c1f22",
+        "test": "90d8737f695eb6e146d97adf69952e4770e63697e4b08f5c68f9caee8d6788c2",
+        "wrong_view": "c95869181def904d1fa6ef483503572a46238eade56331a3c595829e3c37311f"
+      },
+      "selection": "d3eff2d0933da8a5352a90282e0231b7238c122cde4651782e1541e2040ce0ae",
+      "selection_file": "d3eff2d0933da8a5352a90282e0231b7238c122cde4651782e1541e2040ce0ae"
+    },
+    "views": {
+      "reports": {
+        "blank": "7823327720714a8e6a52efd4d27fc1c1decc37c32fdda815eca89333c9db1d72",
+        "geometry": "842229c3b771203f5165e25055d783057318171380332d2e4a7f9b240d6233a0",
+        "gyro_bias": "f6a532bbbe3c40965e8afb8b5ec7f55daa5ed5bbaeea7f398682f3442314e519",
+        "lag_grip": "6c8fdc3e84341a71a130fbe3c4a8cc1140aa57b932be6c4d8677d672a3f2df96",
+        "masked": "dcd52cf1d783325489c476c479988b14f295333175eff0de84564b69152479e1",
+        "no_wheels": "1b153abb751370f76cdb7eca3a3b28f52cafb9a7c8d233ad9871ccb342c62336",
+        "test": "608866acfce677259a94688651080352a5c52d07ad3f1fd5f90e523c3da30a59",
+        "wrong_view": "86d3e04547c57d0d0717ecef8a6a7ef095849ceeb82d1fb666a2b889cb0e0795"
+      },
+      "selection": "e69d8861a6a14b5386774030ed00bbf297d5d03d1c9abd0e8f730cca2dbcd3c1",
+      "selection_file": "e69d8861a6a14b5386774030ed00bbf297d5d03d1c9abd0e8f730cca2dbcd3c1"
+    }
+  },
+  "scope": "simulation",
+  "timing": {
+    "arm64": {
+      "comparison": "c94ebf8010eb91d46f7509a15c2399f250b98303ab3f589077c5a4c63c94ff28",
+      "inputs": "3ac37934b4ffacd1f53673ed8d408c5bce01c0f0fbe532aeac6493fc69107b59"
+    },
+    "x86_64": {
+      "comparison": "446f6b08e571892312076f996d7a5fb3b3af1ebfd1e7719d45742123b7c1092e",
+      "inputs": "a280cfca0bbfba44fbafcc6bb70f06abd8c427c837d6934dc540342efdd64689"
+    }
+  }
+}
