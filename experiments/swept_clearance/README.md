@@ -46,6 +46,8 @@ python -m swept_clearance.drive "${panel[@]}" "${blocks[@]}"
 python -m swept_clearance.drive "${panel[@]}" "${blocks[@]}" --verify
 python -m swept_clearance.score "${panel[@]}" "$D/results.json"
 python -m swept_clearance.score "${panel[@]}" "$D/results.json" --verify
+python -m swept_clearance.diagnostics "${panel[@]}" "$D/results.json" "$D/prediction.json"
+python -m swept_clearance.diagnostics "${panel[@]}" "$D/results.json" "$D/prediction.json" --verify
 python -m swept_clearance.timing "${panel[@]}" "$D/timing.json"
 examples=(devA/17 devA/225 devB/165)
 python -m swept_clearance.replay "${panel[@]}" "$D/dev.json" "${examples[@]}"
@@ -106,3 +108,11 @@ The `crossing` command replays the original unrounded commands and verifies the 
 A straddle requires every tire to pass from behind the block to ahead. At every solve with overlapping forward projections, the tire has to remain on its own side with more than 0.001 mm of lateral separation. Use the actual cylindrical tire projection, accounting for tilt. For a unit direction whose dot product with the axle is c, the projected half-width is radius × √(1 − c²) + half-width × |c|. Subtract both that half-width and the block’s projected extent from the center separation along the chosen lateral axis.
 
 The file reports two independent checks. `world` uses the obstacle axes, forward along positive x and left along positive y. `body` rotates with the current heading. Either can demonstrate a sampled straddle on its own. Negative values or a failed check do not imply physical contact. These are explanatory replays selected after observing performance. Neither the per-tire margins nor the closest points are inputs to the planner.
+
+## Inspect prediction errors separately
+
+`diagnostics` is an exploratory check added after the first evaluation drives began. It does not affect the [fixed decision](PROTOCOL.md). It reads the same four primary archives, reconstructs the candidate’s forecasts and records their errors without fitting anything.
+
+For terrain, match the raw connected regions once with the [development rule](DEVELOPMENT.md). Count missed blocks and unmatched detections. Compare the raw, fitted and buffered estimates on those same pairs. The inward error records how far an estimated face falls inside the actual box. It is zero on an outward error. The 95th percentile is descriptive and cannot bound errors on an unseen surface.
+
+For tracking, compare both predicted paths against the first actual crossing of each positive forward station, interpolated between recorded poses in the parked frame. Include all runs that produced forecasts, including impacts and stops. Report unvisited stations separately and give each drive with a measured crossing equal weight. The model can lower average error and still miss a particular contact.
