@@ -1,0 +1,25 @@
+# Blind review of mixed post-release motion
+
+The [first optical experiment](../optical_release/RESULTS.md) recovered most undisturbed placements and rejected all severely displaced loads. Its deliberately strong pulse moved **every** challenged tool outside the goal circle. A reviewer that declined every disturbed scene could look good in that condition. This separate experiment hides the perturbation and mixes stronger, weaker and absent disturbances on fresh starts.
+
+## One hidden intervention per eligible start
+
+Use 384 matched, 192 appearance-shifted and 72 non-target scenes, beginning at 1293100000, 1293101000 and 1293102000. Cycle the [earlier scene schedule](../arm_futures/PROTOCOL.md) with a new seed for every repeated layout. Use 12 starts per group beginning at 1293120000 with the same spacing for a separate software pilot. Sample one independent marker uniformly in area in the receiving disk of radius 12 mm. Keep the existing fixed-heading camera planner, gripper motion, material distribution and independent release witness.
+
+On each originally verified transfer, use an independent random draw for no pulse with probability 0.20, or a force magnitude uniform in [1,4] N with probability 0.80. Use the original independently sampled direction. The 24 ms pulse starts 40 ms into the same 400 ms observation after the original 300 ms static hold. Pause at any new contact. A transfer already stopped has no pulse or resumed motion. Keep its last available controller samples. Never simulate a wrong-tool command.
+
+Keep the late five exposures from each eye, their calibrated transforms, the earlier slide-closure flag and five slide positions. The original release forecast and goal are available to the corresponding controls. The reviewer receives no start ID, seed, simulator state, pulse label, force, injected condition, underlying target identity or final witness. Freeze its decisions before attaching any geometric outcome or disturbance labels to the scoring record.
+
+## Fixed and empirical uncertainty
+
+Reuse the original [synthetic localization limits](../optical_release/limits.json) unchanged. Fit two small empirical distributions from **only** its disjoint 96 calibration starts. For each available settled or pulse observation, divide the vector from the camera estimate to the actual handle center by the observer's estimated scale. Give each eligible start equal total mass and its available observations equal shares. Keep one copy in the table axes and a second convention in the estimated shaft axes using the measured yaw. No held mixture example can influence the fit.
+
+At inference, multiply each residual by the current measured scale and add it to the observed pose center. For local residuals, first rotate them into the present estimated heading. The total weight of samples inside 5 mm is an empirical position score. This transports a measured residual distribution. It assumes similar geometry and error structure and cannot establish calibrated probabilities under drift. All score-based confirmations additionally require the slide witness. A false confirmation costing c times one missed hit yields the threshold c/(1+c). Test c = 1, 5 and 20. Preserve all scores rather than selecting a threshold retrospectively.
+
+## Score every request
+
+The primary comparison is the reduction in false confirmations for jaws plus the original scaled two-camera interval versus jaws plus the pre-grip point prediction across all matched starts. Report the change in true confirmations on those same starts. Also compare a reviewer that never confirms, jaws alone, the earlier forecast with its margin, one camera, the joint point, a fixed margin, and both empirical distributions. The main empirical comparison uses local residuals and c = 5 versus the original scaled interval at that same cost. Report Brier scores for geometric position conditional on an available estimate. Cost includes every false confirmation and every missed genuine hit on the full denominator.
+
+A true result requires the same verified custody, observed target contact, table support, low speed, open jaws, absence of added contact and final handle center within 5 mm as in the [prior protocol](../optical_release/PROTOCOL.md). Count every hold, wrong object, physical refusal, contact, lost grip and other failure separately. Report 95% percentile intervals using 4,000 paired resamples of whole starts. Keep the shifted cohort separate. Show outcomes in the predetermined 4–6 mm true-distance band as a post hoc scoring slice only. Record counts by hidden force range for interpretation. Time the complete combined review from the decoded windows and separately time adding the empirical distributions. Save measured views and weighted sample locations for a near-boundary decision, a false confirmation if present and a correctly rejected miss.
+
+These are intentionally artificial force and cost distributions. They do not estimate competition frequency, competition scoring or hardware reliability.
