@@ -100,3 +100,14 @@ The [clean-surface assay](FAULTS.md#clean-synthetic-surfaces) records a syntheti
 ```sh
 python -m active_grasp.surfaces "$r/surfaces.json"
 ```
+
+## Check the published files
+
+The [checksums](SHA256SUMS) cover the full deterministic reports and example summaries. After running the documented commands, check the listed files from the repository root.
+
+```sh
+manifest="$PWD/experiments/active_grasp/SHA256SUMS"
+(cd "$r" && shasum -a 256 -c "$manifest")
+```
+
+Use `--verify` on the respective reader, fit or replay command for an exact comparison of its own outputs. Timing measures the current host and produces no stable digest.

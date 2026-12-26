@@ -168,3 +168,26 @@ The placement exporter found `placement-small-17` as the first 10 mm precision g
 Compared with fixed color, learned filtering reduced whole-frame mean squared error by 1.83 mm² (1.81 to 1.86) and increased error on the tops by 11.94 mm² (10.58 to 13.35). Under camera-fixed color interference the learned result was 0.871 mm² overall and 15.415 mm² on tops. Under constant neutral RGB it was 0.764 and 27.081 mm², with only 11.4% of the supported top samples at least 4 mm. The 4 mm diagnostic describes height estimates, independent of the original contact labels.
 
 The fixed joint filter preserves the tops more reliably while producing more elevated nearby table returns than the learned filter. The learned mixture is useful for the disjoint-burst test. Its smoothed output is unsuitable as the sole source of finger clearance. The main comparisons keep the raw approach check.
+
+## What happened with a disturbed camera?
+
+The [coupled sensor experiment](FAULTS.md) reran every stage before physics. A reader that appeared more productive when fed constant gray instead of color also hit more obstacles. On 144 small-block starts the neutral input gained 12 verified transfers and caused **eight additional contacts**. The contact change was +5.56 percentage points (95% paired interval +2.08 to +9.72). We would retain the measured color check and report a missing channel.
+
+Each cell gives **holds / verified transfers / contacts** followed by **5 mm / 10 mm hits**. Each row uses 144 starts. The color pattern and late depth yaw are separate faults. Combined means both were present. All attempted transfers on these starts either verified or struck an obstacle. No grip was lost. The independent check can only add a veto to the placed reader.
+
+| Scene and condition | Placed | With independent depth check | Neutral RGB control |
+| --- | ---: | ---: | ---: |
+| Small, nominal | 68 / 74 / 2 · 63 / 65 | 69 / 73 / 2 · 62 / 64 | 48 / 86 / 10 · 75 / 76 |
+| Small, pattern | 68 / 73 / 3 · 64 / 66 | 69 / 72 / 3 · 63 / 65 | 48 / 86 / 10 · 75 / 76 |
+| Small, yaw | 141 / 3 / 0 · 3 / 3 | 141 / 3 / 0 · 3 / 3 | 140 / 4 / 0 · 3 / 4 |
+| Small, combined | 142 / 2 / 0 · 2 / 2 | 142 / 2 / 0 · 2 / 2 | 140 / 4 / 0 · 3 / 4 |
+| Mixed, nominal | 56 / 88 / 0 · 82 / 84 | 58 / 86 / 0 · 80 / 82 | 54 / 90 / 0 · 84 / 86 |
+| Mixed, pattern | 67 / 77 / 0 · 71 / 73 | 68 / 76 / 0 · 70 / 72 | 54 / 90 / 0 · 84 / 86 |
+| Mixed, yaw | 61 / 83 / 0 · 77 / 79 | 62 / 82 / 0 · 76 / 78 | 61 / 83 / 0 · 77 / 79 |
+| Mixed, combined | 71 / 73 / 0 · 67 / 69 | 72 / 72 / 0 · 66 / 68 | 61 / 83 / 0 · 77 / 79 |
+
+The original 74 small-block completions fell to 73 with color interference. That small net difference hides 12 gains and 13 regressions, a paired change of −0.69 points (−7.64 to +6.25). Two original collisions involved the handle at 6,030 ms and stem at 6,338 ms. The pattern added a left-pad strike at 1,264 ms on seed 1284100101. The independent depth check prevented none of these contacts. A separate [paired obstacle detector](../ray_hazard/RESULTS.md) also had substantial costs as a veto.
+
+A late ±0.25° shift in depth affected only the last four exposures. On 137 small-block starts that used the longer burst, the reader reported 130 motion stops. Across all 144 starts, verified deliveries fell by 49.31 points (−56.94 to −40.97). The disappearance of collisions accompanies a large loss of coverage. In the mixed group only 18 nominal decisions used the extra images. Every one of those 18 reported a motion stop under the shift. The mixed changes in verification were −3.47 points (−6.94 to −0.69) for yaw alone, −7.64 (−13.19 to −2.78) for the pattern alone and −10.42 (−15.97 to −5.56) for both.
+
+All methods held all 72 non-target starts under each condition. With no image at all, the outage control held all 360 records. The neutral RGB control reuses a color-trained system with a constant input. It cannot establish the performance of a separately trained depth-only system. Each contrast uses 4,000 paired whole-scene resamples. The conditions reuse the same initial scenes and should never be pooled as independent trials.
