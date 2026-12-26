@@ -159,3 +159,65 @@ def test_validation_rejects_mixed_model_and_timing(monkeypatch, tmp_path):
     )
     with pytest.raises(ValueError, match="evidence"):
         compare.validate(tmp_path)
+
+
+def test_post_evaluation_selection_is_paired_and_reproducible():
+    from . import cases
+
+    def request(index, counts):
+        return dict(
+            index=index,
+            rankings={
+                k: dict(p30=dict(wrong=n, kept=50))
+                for k, n in zip(("frames", "path"), counts, strict=True)
+            },
+        )
+
+    rows = [request(0, (10, 12)), request(1, (10, 3)), request(2, (10, 30))]
+    result = cases.select({1: dict(queries=rows)})
+    assert result == dict(high=(7 / 50, 1, 1), low=(-20 / 50, 1, 2))
+    rows[2]["rankings"]["path"]["p30"]["kept"] = 48
+    with pytest.raises(ValueError, match="quota"):
+        cases.select({1: dict(queries=rows)})
+
+
+def test_sensitivity_keeps_near_camera_outliers():
+    from . import diagnose
+
+    summary = diagnose.reference(np.array([[0, 10, 99, 1000]], np.float32))
+    assert summary["finite"] == 3 and summary["above_direct_range"] == 2
+    assert summary["closer_than_raster"] == summary["reference_png_clipped"] == 1
+    assert summary["nearest_m"] == pytest.approx(compare.FB / 1000)
+    assert diagnose.spread([1, 2, 100]) == dict(median=2, omit_low=1.5, omit_high=51.0)
+
+
+def test_transfer_poses_use_measured_anchors_and_opposite_yaws():
+    from . import transfer
+
+    measured = np.tile(np.eye(4), (64, 1, 1))
+    measured[:, 0, 3] = 0.1
+    visits = list(transfer.requests(measured))
+    assert [(i, s) for i, s, _, _ in visits] == [(16, -1), (16, 1), (48, -1), (48, 1)]
+    for index, side, mount, pose in visits:
+        assert mount[0, 3] == side * 0.5 and np.sign(mount[0, 2]) == side
+        np.testing.assert_allclose(mount @ pose, measured[index], atol=1e-10)
+    assert not set(transfer.TEST).intersection(TRAIN + DEV + TEST)
+    with pytest.raises(ValueError, match="unexpected"):
+        transfer.evaluate(TEST[0], None, None, None)
+
+
+def test_transfer_does_not_reward_ties_or_reject_to_fill():
+    from . import transfer
+
+    result, truth, unseen = example()
+    extra = transfer.combine(result.scores)
+    for name in transfer.ADDITIONS:
+        np.testing.assert_array_equal(extra[0][name], result.scores["path"])
+    scores = transfer.score(result, extra, truth, unseen)
+    summary = transfer.summarize([scores])
+    assert summary["rankings"]["minimum"] == summary["rankings"]["path"]
+    assert not transfer.decide({k: summary for k in transfer.TEST})["prefer_mean"]
+    result.scores["path"][:] = 0
+    tighter = transfer.combine(result.scores)
+    assert not tighter[1]["minimum"]["t95"].any()
+    assert tighter[1]["minimum"]["p30"].sum() == 3

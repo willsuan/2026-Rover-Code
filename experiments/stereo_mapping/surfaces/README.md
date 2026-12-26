@@ -10,6 +10,8 @@ The [view-dependent follow-up](views/README.md) keeps these original scores and 
 
 The [close-surface follow-up](consensus/README.md) revisits the original per-frame observations. Every method must keep the same projected support. View 35 shows where a robust estimate recovers more of the rock than a fitted mixture.
 
+The [visibility comparison](visibility/README.md) asks whether the source cameras observed the space between a requested camera and a proposed surface. It includes matched test examples and an independent ray check.
+
 ## Reproduce
 
 Run from the repository root in the [offline environment](../../../tools/offline/README.md). Use a C++17 compiler, CMake, pybind11, Python 3.11, NumPy, OpenCV and CPU PyTorch. The module here is separate from [the camera accelerator](../cpu/README.md). No recorded images or outside assets are needed.

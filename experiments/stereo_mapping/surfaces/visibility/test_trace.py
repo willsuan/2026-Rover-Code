@@ -130,3 +130,27 @@ def test_open_path_can_disagree_with_a_supported_endpoint():
     assert usual["support"] == obstructed["support"] == 1
     assert usual["blocked"] == 0 and obstructed["blocked"] == 1
     assert obstructed["unknown"] > usual["unknown"]
+
+
+def test_profiles_match_native_samples_under_viewpoint_changes():
+    from . import profiles
+
+    rng = np.random.default_rng(24)
+    params = scene()
+    params[0][:, :, 3] = rng.uniform(-0.12, 0.12, (6, 3))
+    params[2][:] = rng.uniform(2, 32, params[2].shape)
+    params[3][:] = rng.uniform(0.2, 1, params[3].shape)
+    params[3][params[2] < 5] = 0
+    params[2][params[3] == 0] = 0
+    params[4] = np.sort(rng.choice(40 * 32, 80, replace=False)).astype(np.int32)
+    params[5] = rng.uniform(5, 40, 80).astype(np.float32)
+    expected = vis.trace(*params)
+    for index, pixel in enumerate(params[4]):
+        values, states, points = profiles.probe(*params[:4], pixel, params[5][index])
+        np.testing.assert_allclose(values, expected[index, -6:], atol=1e-6, rtol=1e-5)
+        assert states.shape == (6, 6) and np.all(states < 4)
+        np.testing.assert_allclose(
+            points[:, 2],
+            np.asarray(profiles.FRACTIONS) * 12.5 / params[5][index],
+            rtol=5e-6,
+        )
