@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.16)
+project(swept_clearance LANGUAGES CXX)
+find_package(Python 3.10 REQUIRED COMPONENTS Interpreter Development.Module)
+find_package(pybind11 CONFIG REQUIRED)
+pybind11_add_module(_swept_clearance MODULE sweep.cpp)
+target_compile_features(_swept_clearance PRIVATE cxx_std_17)
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+  target_compile_options(_swept_clearance PRIVATE
+    -Wall -Wextra -Wpedantic -Werror -fno-fast-math -ffp-contract=off)
+endif()
