@@ -26,6 +26,7 @@ MODULES = {
     "stereo_preview": "_stereo_preview",
     "stereo_window": "_stereo_window",
     "stereo_mapping": "_mapping_cpu",
+    "stereo_patch": "_stereo_patch",
     "surface_checks": "_surface_checks",
     "swept_clearance": "_swept_clearance",
     "survey_native": "_survey_native",
