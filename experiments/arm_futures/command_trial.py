@@ -107,12 +107,13 @@ class Run:
     bank: list
 
 
-def execute(item, b, models):
+def execute(index, item, b, models):
     camera = calibrate.unpack(item)
     plan = C.propose(*camera, b)
     command = plan.source
     q = marker(item.seed)
     base = dict(
+        index=index,
         scene=asdict(item),
         marker_mm=q.tolist(),
         capture=digest(canonical(camera[0])),
@@ -209,6 +210,12 @@ def validate_row(row):
         row["receipt"] != digest(canonical(choices))
         or (status == "interrupted" and (len(values) != 1 or row["prefix"] is not None))
         or not np.allclose(
+            np.array(row["axes"]) @ np.array(row["axes"]).T,
+            np.eye(2),
+            rtol=0,
+            atol=1e-10,
+        )
+        or not np.allclose(
             np.array(row["axes"]) @ row["marker_mm"],
             row["goal_local_mm"],
             rtol=0,
@@ -226,11 +233,9 @@ def validate_row(row):
                 v["obstacle_hit"] is not None
                 or v["reason"] in ("pad_hit_table", "pad_hit_other_part")
             )
-            or v["verified"]
-            != (
-                v["xy_mm"] is not None
-                and v["error_mm"] is not None
-                and v["trajectory"] is not None
+            or any(
+                v["verified"] != (v[k] is not None)
+                for k in ("xy_mm", "error_mm", "trajectory")
             )
             or v["verified"]
             and (
@@ -262,6 +267,7 @@ def validate_row(row):
             if k in P.FLEXIBLE:
                 if (
                     d["checked"] not in range(len(P.STEPS) + 1)
+                    or (d["checked"] == 0) != (d["request_mm"] is None)
                     or d["fraction"] not in (0.0, *P.STEPS)
                     or d["fallback"] != choices["bank"]["slot"]
                     or not d["fraction"]
@@ -270,6 +276,17 @@ def validate_row(row):
                     and d["checked"] != P.STEPS.index(d["fraction"]) + 1
                 ):
                     raise ValueError("inconsistent geometric screen")
+                if d["request_mm"] is not None:
+                    target = np.array(d["request_mm"])
+                    start = np.array(choices["bank"]["landing"])
+                    world = target @ row["axes"] / 1000
+                    predicted = start + d["fraction"] * (world - start)
+                    if np.linalg.norm(target) > P.RADIUS_MM + 1e-8 or not np.allclose(
+                        predicted, d["landing"], atol=1e-10, rtol=0
+                    ):
+                        raise ValueError("different screened landing")
+            elif not 0 <= d["slot"] < row["fixed_options"]:
+                raise ValueError("unknown template")
 
 
 def vector(row):
@@ -283,8 +300,8 @@ def vector(row):
     )
 
 
-def generate(item, b, models):
-    row = execute(item, b, models).row
+def generate(index, item, b, models):
+    row = execute(index, item, b, models).row
     return row, dict(events=vector(row))
 
 
@@ -353,7 +370,7 @@ def main():
     for part in a.parts:
         src = repository(a.root, part, b, models, a.pilot)
         receipt = src.publish(
-            lambda i: generate(fixture(part, i, a.pilot), b, models),
+            lambda i: generate(i, fixture(part, i, a.pilot), b, models),
             verify=a.verify,
             progress=lambda n, t: print(
                 part, n, src.recipe["groups"], round(t, 1), flush=True

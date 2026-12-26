@@ -236,7 +236,7 @@ def main():
     entries = []
     for part, i, kind, row in cases:
         item = T.fixture(part, i, a.pilot)
-        run = T.execute(item, b, models)
+        run = T.execute(i, item, b, models)
         T.validate_row(run.row)
         if row is not None and canonical(row) != canonical(run.row):
             raise ValueError("different rerun of continuous marker")

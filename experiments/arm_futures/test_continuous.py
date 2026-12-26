@@ -129,6 +129,20 @@ def test_early_failure_and_no_observation_remain_in_every_denominator():
         assert negative["wrong_tool"] and sum(negative.values()) == 1
 
 
+def test_held_archive_keeps_the_original_scene_index(monkeypatch):
+    from . import command_trial as T
+
+    plan = SimpleNamespace(source=SimpleNamespace(proposed=False), bank=[])
+    monkeypatch.setattr(T.calibrate, "unpack", lambda item: ({}, None, None))
+    monkeypatch.setattr(T.C, "propose", lambda *args: plan)
+    monkeypatch.setattr(T.R, "describe", lambda record: dict(proposed=False))
+    row, data = T.generate(7, T.fixture("negative", 7, True), None, None)
+    assert row["index"] == 7
+    assert row["status"] == "held"
+    assert row["rollouts"] == []
+    assert np.all(data["events"][:, 0] == 1)
+
+
 def test_command_search_with_untrained_models_never_exposes_more_than_a_single_offset():
     from . import continuous as P, learn, models as M
     from .test_models import samples
