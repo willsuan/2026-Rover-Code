@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    <title>When a bearing drifts · Devon Island</title>
+    <style>
+      :root {
+        --ink: #142d39;
+        --dim: #52656f;
+        --paper: #f7f6f1;
+        --rule: #cdd3d0;
+        --sun: #027164;
+        --muted: #e8ebe7;
+        --accent: #a53b11;
+        color: var(--ink);
+        background: var(--paper);
+        font:
+          16px/1.44 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      header {
+        background: #142d39;
+        color: white;
+      }
+      .wrap {
+        width: min(1180px, 92%);
+        margin-inline: auto;
+      }
+      .mast {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.85rem 0;
+        gap: 12px;
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        font-size: 0.73rem;
+        letter-spacing: 0.106em;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      .mark {
+        height: 25px;
+        width: 37px;
+        color: #a2dece;
+      }
+      #id {
+        color: #c4d8df;
+        text-align: right;
+        font-size: 0.84rem;
+      }
+      h1 {
+        font-size: clamp(30px, 4.2vw, 54px);
+        font-weight: 600;
+        letter-spacing: -0.045em;
+        line-height: 1.08;
+      }
+      .lead {
+        max-width: 830px;
+        color: #455964;
+        font-size: 1.04rem;
+        line-height: 1.52;
+        margin-top: 11px;
+      }
+      .intro {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 32px 0 24px;
+      }
+      form {
+        display: flex;
+        gap: 8px 18px;
+        flex-wrap: wrap;
+        align-items: end;
+        border-block: 1px solid var(--rule);
+        padding: 14px 0;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        flex: 1;
+        font-size: 0.77rem;
+        font-weight: 600;
+        color: #42555e;
+      }
+      select,
+      button {
+        background: white;
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.92rem;
+        font-weight: 520;
+        padding: 9px 12px;
+        border: 1px solid #aebbbd;
+        border-radius: 7px;
+        cursor: pointer;
+        height: 41px;
+      }
+      select {
+        min-width: 144px;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--ink);
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #b75321;
+        outline-offset: 3px;
+      }
+      #next {
+        font-size: 0.89rem;
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+        flex-shrink: 0;
+      }
+      #next:hover {
+        background: #265365;
+      }
+      #context {
+        font-size: 0.9rem;
+        color: var(--dim);
+        padding: 14px 0 5px;
+      }
+      #context b {
+        font-weight: 640;
+        color: var(--ink);
+      }
+      #context .fault {
+        color: var(--accent);
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 317px;
+        gap: 26px;
+        margin: 12px 0 20px;
+        align-items: start;
+      }
+      .box {
+        border: 1px solid #c8d1cf;
+        border-radius: 12px;
+        background: white;
+        overflow: hidden;
+      }
+      .heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+        padding: 19px 21px 8px;
+      }
+      h2 {
+        font-size: 1.13rem;
+        letter-spacing: -0.02em;
+        font-weight: 620;
+      }
+      .heading span {
+        font-size: 0.8rem;
+        color: var(--dim);
+      }
+      #plot {
+        width: 100%;
+        height: clamp(254px, 34vh, 357px);
+        display: block;
+        touch-action: pan-y;
+        cursor: crosshair;
+      }
+      .cursor {
+        padding: 0 20px 13px;
+      }
+      .controls {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+      }
+      .controls input {
+        width: 100%;
+        margin: 0;
+        accent-color: var(--sun);
+        height: 30px;
+        cursor: pointer;
+      }
+      .controls button {
+        height: 32px;
+        width: 38px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        font-weight: bold;
+      }
+      .controls button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      #step {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.84rem;
+        color: #435962;
+        gap: 10px;
+      }
+      #step strong {
+        color: var(--ink);
+      }
+      #original {
+        padding: 10px 20px;
+        border-top: 1px solid var(--rule);
+        font-size: 0.85rem;
+        color: var(--sun);
+      }
+      #original:before {
+        content: "";
+        display: inline-block;
+        width: 22px;
+        border-top: 2px dashed #429587;
+        vertical-align: middle;
+        margin-right: 0.5rem;
+      }
+      #original button {
+        color: var(--sun);
+        border: 0;
+        padding: 0 6px;
+        height: 28px;
+        background: white;
+        text-decoration: underline;
+        font-size: inherit;
+      }
+      .values {
+        border-top: 1px solid var(--rule);
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 13px;
+        padding: 14px 22px 16px;
+      }
+      .reading {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .name {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        color: var(--dim);
+        font-size: 0.81rem;
+      }
+      .rule {
+        width: 18px;
+        border-top: 3px solid var(--color);
+        flex-shrink: 0;
+      }
+      .reading b {
+        font-size: clamp(19px, 2vw, 28px);
+        letter-spacing: -0.04em;
+        font-weight: 580;
+        white-space: nowrap;
+      }
+      .reading b small {
+        font-size: 14px;
+        font-weight: 400;
+        letter-spacing: normal;
+      }
+      .result {
+        display: grid;
+        gap: 16px;
+      }
+      .finding {
+        background: #e2eee8;
+        border-radius: 12px;
+        padding: 19px;
+      }
+      .finding.bad {
+        background: #fae7d8;
+      }
+      .finding .tag {
+        font-size: 0.68rem;
+        color: #086459;
+      }
+      .bad .tag {
+        color: var(--accent);
+      }
+      #conclusion {
+        margin-top: 6px;
+        font-size: 1.25rem;
+        font-weight: 610;
+        line-height: 1.26;
+        letter-spacing: -0.02em;
+      }
+      #detail {
+        font-size: 0.91rem;
+        margin-top: 8px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 0.89rem;
+      }
+      td,
+      th {
+        font-weight: 400;
+        border-bottom: 1px solid #d8dddb;
+        text-align: right;
+        padding: 0.58rem 0.28rem;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+        padding-left: 0;
+      }
+      th {
+        font-size: 0.76rem;
+        font-weight: 560;
+        color: var(--dim);
+      }
+      caption {
+        text-align: left;
+        font-size: 1rem;
+        letter-spacing: -0.014em;
+        font-weight: 610;
+        margin-bottom: 3px;
+      }
+      .now {
+        color: var(--sun);
+        font-weight: 650;
+      }
+      .method {
+        font-size: 0.84rem;
+        line-height: 1.55;
+        color: var(--dim);
+      }
+      footer {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        padding: 18px 0 35px;
+        border-top: 1px solid var(--rule);
+      }
+      a {
+        color: var(--sun);
+        text-underline-offset: 2px;
+      }
+      @media (max-width: 940px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .result {
+          grid-template-columns: 1fr 1fr;
+        }
+        .result .method {
+          grid-column: 1/-1;
+        }
+        .intro {
+          align-items: start;
+          flex-direction: column;
+        }
+        .intro button {
+          padding: 0 15px;
+        }
+      }
+      @media (max-width: 650px) {
+        .result,
+        footer {
+          grid-template-columns: 1fr;
+        }
+        .wrap {
+          width: 91%;
+        }
+        .tag {
+          font-size: 0.62rem;
+        }
+        .mark {
+          display: none;
+        }
+        #id {
+          font-size: 0.69rem;
+        }
+        .values {
+          grid-template-columns: repeat(2, 1fr);
+          padding: 13px 17px;
+        }
+        .intro {
+          margin: 22px 0 16px;
+        }
+        .lead {
+          font-size: 0.92rem;
+        }
+        form {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 11px;
+        }
+        label {
+          min-width: 0;
+        }
+        select {
+          padding-inline: 6px;
+          font-size: 0.82rem;
+          min-width: 0;
+          width: 100%;
+        }
+        #step {
+          font-size: 0.72rem;
+        }
+        .heading {
+          padding: 15px 12px 3px;
+        }
+        .cursor {
+          padding-inline: 13px;
+        }
+        .controls {
+          gap: 9px;
+        }
+        #plot {
+          height: 249px;
+        }
+        .layout {
+          gap: 16px;
+        }
+      }
+      @media (max-width: 335px) {
+        form {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media print {
+        button,
+        .controls {
+          display: none;
+        }
+        * {
+          print-color-adjust: exact;
+        }
+        #plot {
+          height: 245px;
+        }
+        .layout {
+          grid-template-columns: 1fr 270px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap mast">
+        <div class="tag">
+          <svg class="mark" viewBox="0 0 38 24" fill="none" aria-hidden="true">
+            <path
+              d="M1 20H37M4 17L15 5L23 15L29 9L37 17"
+              stroke="currentColor"
+              stroke-width="2.5"
+            />
+            <circle cx="27" cy="4" r="3" fill="#ffbd80" /></svg
+          >CU Rover &nbsp; / &nbsp; Navigation study
+        </div>
+        <div id="id">Devon Island · Recorded pushcart</div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1>When a bearing drifts</h1>
+          <p class="lead">
+            Follow four estimates from the same launch point to the first camera
+            gap. A separate sun sensor can correct the heading. A small,
+            sustained error in that sensor can also pull the estimate off
+            course.
+          </p>
+        </div>
+        <button id="next" type="button">Try a 3° offset on route 11 ↗</button>
+      </div>
+      <form>
+        <label for="route"
+          >Recorded section<select id="route">
+            <option value="05">05 · 229 m</option>
+            <option value="11">11 · 166 m</option>
+          </select></label
+        >
+        <label for="reader"
+          >Stereo features<select id="reader">
+            <option value="reduced">Reduced</option>
+            <option value="reference">Full size</option>
+          </select></label
+        >
+        <label for="trial"
+          >Sensor test<select id="trial">
+            <option value="clean">As recorded</option>
+            <option value="bias">3° offset</option>
+            <option value="jumps">30° spikes</option>
+            <option value="occluded">Sun obscured</option>
+            <option value="no_sun">Tilt alone</option>
+            <option value="no_vectors">No angles</option>
+          </select></label
+        >
+        <label for="metric"
+          >Error measured<select id="metric">
+            <option value="H">Horizontal</option>
+            <option value="V">Absolute height</option>
+          </select></label
+        >
+      </form>
+      <p id="context"></p>
+      <div class="layout">
+        <section class="box" aria-labelledby="axis">
+          <div class="heading">
+            <h2 id="axis">Horizontal error</h2>
+            <span>Metres from the survey</span>
+          </div>
+          <canvas
+            id="plot"
+            role="img"
+            aria-label="Error on the path. Use the interval control and table for numeric values."
+          ></canvas>
+          <div class="cursor">
+            <div id="step">
+              <strong id="travel"></strong><span id="clock"></span>
+            </div>
+            <div class="controls">
+              <button type="button" id="back" aria-label="Previous observation">
+                ←
+              </button>
+              <input
+                type="range"
+                min="0"
+                step="1"
+                aria-label="Camera interval"
+                id="point"
+              />
+              <button type="button" id="ahead" aria-label="Next observation">
+                →
+              </button>
+            </div>
+          </div>
+          <div class="values" id="values"></div>
+          <div id="original" hidden>
+            <span id="unaltered"></span>
+            <button id="clear" type="button">Restore inputs</button>
+          </div>
+        </section>
+        <aside class="result">
+          <div class="finding" id="finding" aria-live="polite">
+            <div class="tag">At the camera gap</div>
+            <p id="conclusion"></p>
+            <p id="detail"></p>
+          </div>
+          <table>
+            <caption>
+              Before the gap · metres
+            </caption>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>RMS</th>
+                <th>Peak</th>
+                <th>End</th>
+              </tr>
+            </thead>
+            <tbody id="scores"></tbody>
+          </table>
+          <div class="method">
+            <p id="counts"></p>
+            <p id="coverage"></p>
+          </div>
+        </aside>
+      </div>
+      <footer>
+        <p class="method">
+          <b>What to look for.</b> Vision uses only stereo after launch. Tilt
+          adds inclination. Anchored references an initial sun reading. Steady
+          compares solar direction against an independent calculation at each
+          reading. Height is evaluated separately. Lines can coincide when an
+          input is missing.
+        </p>
+        <p class="method">
+          <b>Recorded on a pushcart.</b> Furgale, Carle, Enright and Barfoot,
+          <a
+            href="https://asrl.utias.utoronto.ca/datasets/devon-island-rover-navigation/rover-traverse.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Devon Island Rover Navigation Dataset</a
+          >, 2012. All methods share measured initial orientation. Differential
+          GPS is used only for scoring after launch. No CU rover driving or
+          on-board timing is shown.
+        </p>
+      </footer>
+    </main>
+    <script id="payload" type="application/json">
+      @@PROFILE@@
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        logs = JSON.parse($("payload").textContent);
+      const paths = [
+        ["vision", "Vision", "#1a415d", []],
+        ["tilt", "Tilt", "#915bb1", [2, 4]],
+        ["anchored", "Anchored", "#c36b1e", [9, 4]],
+        ["steady", "Steady", "#00776b", []],
+      ];
+      const conditions = {
+        clean:
+          "Unmodified sun and tilt readings with their original capture times.",
+        bias: "A 3° offset is added to every sun reading after one third of the elapsed time.",
+        jumps: "Every seventh sun reading is rotated 30°.",
+        occluded: "The middle third of elapsed time has no sun readings.",
+        no_sun:
+          "All sun readings have been removed. Only tilt and the original stereo remain available.",
+        no_vectors:
+          "All sun and tilt readings have been removed. Every line follows vision to within one micrometre.",
+      };
+      let trial,
+        series,
+        track,
+        metric,
+        index,
+        extent,
+        range,
+        left,
+        right,
+        choices,
+        plotted,
+        clean;
+      const canvas = $("plot");
+      const fmt = (x) => x.toFixed(3);
+      function setText(id, txt) {
+        $(id).textContent = txt;
+      }
+      function make(tag, text, cls) {
+        const n = document.createElement(tag);
+        if (text !== null) n.textContent = text;
+        if (cls) n.className = cls;
+        return n;
+      }
+      function select(reset = false) {
+        const route = $("route").value;
+        const camera = $("reader").value;
+        trial = $("trial").value;
+        metric = $("metric").value;
+        track = logs[route];
+        series = track.readings[camera][trial];
+        const end = track.distance.length - 1;
+        $("point").max = end;
+        index = reset ? end : Math.min(index, end);
+        choices = paths.map(([key, title, color, dash]) => ({
+          key,
+          title,
+          color,
+          dash,
+          ...series[key][metric],
+        }));
+        const show = trial === "clean";
+        clean = track.readings[camera].clean.steady[metric];
+        plotted = show
+          ? choices
+          : [
+              { ...clean, color: "#429587", dash: [4, 4], key: "original" },
+              ...choices,
+            ];
+        $("original").hidden = show;
+        const note = make(
+          "b",
+          show ? "Recorded input. " : "Injected fault. ",
+          show ? "" : "fault",
+        );
+        $("context").replaceChildren(note, conditions[trial]);
+        setText(
+          "axis",
+          metric === "H" ? "Horizontal error" : "Absolute height error",
+        );
+        const own = series.steady[metric],
+          basic = series.vision[metric];
+        const delta = own.last - basic.last;
+        const bigger = delta > 0.0005;
+        const same = Math.abs(delta) < 0.0005;
+        $("finding").classList.toggle("bad", bigger);
+        setText(
+          "conclusion",
+          same
+            ? "Steady and vision finish within 1 mm."
+            : `Steady ends ${fmt(Math.abs(delta))} m ${bigger ? "farther from" : "closer to"} the survey.`,
+        );
+        setText(
+          "detail",
+          `Vision ends ${fmt(basic.last)} m off. Steady ends ${fmt(own.last)} m off. ${metric === "H" ? "Compare the height trace before judging the full result." : "These are absolute vertical errors. They omit horizontal drift."}`,
+        );
+        const [sun, tilt, outliers] = series.used;
+        setText(
+          "counts",
+          `Steady used ${sun} sun and ${tilt} tilt updates. ${outliers} rejected solar outliers. ${show ? "" : series.changes + " observations altered or suppressed."}`,
+        );
+        setText(
+          "coverage",
+          `The chart covers ${end} of ${track.total} intervals. The remaining path is unscored after a gap longer than 3 s.`,
+        );
+        $("scores").replaceChildren();
+        $("values").replaceChildren();
+        for (const { key, title, color, dash, rms, peak, last } of choices) {
+          const row = make("tr", null);
+          for (const value of [title, fmt(rms), fmt(peak), fmt(last)])
+            row.append(make("td", value, key === "steady" ? "now" : ""));
+          $("scores").append(row);
+          const cell = make("div", null, "reading"),
+            label = make("div", null, "name");
+          const mark = make("span", null, "rule");
+          mark.style.setProperty("--color", color);
+          if (dash.length)
+            mark.style.borderTopStyle = key === "tilt" ? "dotted" : "dashed";
+          label.append(mark, title);
+          const output = make("b", null);
+          output.id = "v-" + key;
+          cell.append(label, output);
+          $("values").append(cell);
+        }
+        const max = Math.max(...plotted.map((c) => c.peak));
+        const step = Math.pow(10, Math.floor(Math.log10(max / 4)));
+        const tick =
+          [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((k) => k * step * 4 >= max) *
+          step;
+        extent = tick * 4;
+        range = track.distance[end];
+        setText(
+          "next",
+          route === "11" && trial === "bias"
+            ? "Restore route 05 ↗"
+            : "Try a 3° offset on route 11 ↗",
+        );
+        inspect(index);
+      }
+      function inspect(i) {
+        const end = track.distance.length - 1;
+        index = Math.max(0, Math.min(end, i));
+        $("point").value = index;
+        $("back").disabled = index === 0;
+        $("ahead").disabled = index === end;
+        const m = (track.distance[index] / 1000).toFixed(1);
+        const time = (track.elapsed_ms[index] / 1000).toFixed(1);
+        setText("travel", m + " m traveled");
+        setText("clock", `${time} s · ${index} / ${end}`);
+        $("point").setAttribute(
+          "aria-valuetext",
+          `${m} metres, ${time} seconds, Steady error ${fmt(series.steady[metric].mm[index] / 1000)} metres`,
+        );
+        for (const c of choices)
+          $("v-" + c.key).replaceChildren(
+            fmt(c.mm[index] / 1000),
+            make("small", " m"),
+          );
+        setText(
+          "unaltered",
+          `Steady with original readings at this point • ${fmt(clean.mm[index] / 1000)} m.`,
+        );
+        graph();
+      }
+      function graph() {
+        if (!track) return;
+        const r = canvas.getBoundingClientRect(),
+          w = r.width,
+          h = r.height,
+          dpr = Math.min(3, window.devicePixelRatio || 1);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        const p = canvas.getContext("2d");
+        p.scale(dpr, dpr);
+        left = w > 430 ? 54 : 41;
+        right = w - 20;
+        const top = 29,
+          bottom = h - 32;
+        const x = (i) => left + ((right - left) * track.distance[i]) / range;
+        const y = (v) => bottom - ((bottom - top) * v) / 1000 / extent;
+        const line = (a, b, c, d) => {
+          p.beginPath();
+          p.moveTo(a, b);
+          p.lineTo(c, d);
+          p.stroke();
+        };
+        p.font = "12px -apple-system,BlinkMacSystemFont,Arial,sans-serif";
+        p.fillStyle = "#52656f";
+        p.textBaseline = "middle";
+        if (["bias", "occluded"].includes(trial)) {
+          const end = track.elapsed_ms.at(-1);
+          const start = x(track.elapsed_ms.findIndex((t) => t * 3 >= end));
+          const stop =
+            trial === "bias"
+              ? right
+              : x(track.elapsed_ms.findIndex((t) => t * 3 >= 2 * end));
+          p.fillStyle = "#fff1dd";
+          p.fillRect(start, top, stop - start, bottom - top);
+          p.textAlign = "center";
+          p.fillStyle = "#9a491b";
+          p.fillText(
+            trial === "bias" ? "3° offset" : "No sun",
+            (start + stop) / 2,
+            13,
+          );
+        }
+        for (let j = 0; j <= 4; j++) {
+          const t = bottom - ((bottom - top) * j) / 4;
+          p.strokeStyle = j ? "#dbe1e1" : "#aebcbe";
+          p.lineWidth = 1;
+          line(left, t, right, t);
+          p.fillStyle = "#52656f";
+          p.textAlign = "right";
+          p.fillText(
+            String(Number(((j / 4) * extent).toFixed(3))),
+            left - 8,
+            t,
+          );
+        }
+        const strides = w > 450 ? 5 : 3;
+        for (let j = 0; j <= strides; j++) {
+          const t = j / strides;
+          p.textAlign = j === strides ? "right" : j === 0 ? "left" : "center";
+          p.fillText(
+            Math.round((range * t) / 1000) + " m",
+            left + (right - left) * t,
+            h - 13,
+          );
+        }
+        p.lineJoin = "round";
+        for (const c of plotted) {
+          p.strokeStyle = c.color;
+          p.setLineDash(c.dash);
+          p.lineWidth = c.key === "steady" ? 3 : 2;
+          p.beginPath();
+          for (let i = 0; i < c.mm.length; i++) p.lineTo(x(i), y(c.mm[i]));
+          p.stroke();
+        }
+        p.setLineDash([4, 3]);
+        p.lineWidth = 1;
+        p.strokeStyle = "#142d39";
+        line(x(index), top, x(index), bottom);
+        p.setLineDash([]);
+        for (const c of choices) {
+          p.fillStyle = c.color;
+          p.lineWidth = 1.5;
+          p.strokeStyle = "white";
+          p.beginPath();
+          p.arc(x(index), y(c.mm[index]), 4.4, 0, 2 * Math.PI);
+          p.fill();
+          p.stroke();
+        }
+      }
+      function seek(e) {
+        const px = e.clientX - canvas.getBoundingClientRect().left;
+        const target = (range * (px - left)) / (right - left);
+        let lo = 0,
+          hi = track.distance.length - 1;
+        while (lo < hi) {
+          let k = Math.floor((lo + hi) / 2);
+          if (track.distance[k] < target) lo = k + 1;
+          else hi = k;
+        }
+        inspect(
+          lo > 0 &&
+            Math.abs(target - track.distance[lo - 1]) <
+              Math.abs(target - track.distance[lo])
+            ? lo - 1
+            : lo,
+        );
+      }
+      canvas.addEventListener("pointerdown", (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        seek(e);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (canvas.hasPointerCapture(e.pointerId)) seek(e);
+      });
+      $("point").addEventListener("input", (e) =>
+        inspect(Number(e.target.value)),
+      );
+      $("back").onclick = () => inspect(index - 1);
+      $("ahead").onclick = () => inspect(index + 1);
+      $("clear").onclick = () => {
+        $("trial").value = "clean";
+        select();
+        $("trial").focus();
+      };
+      $("next").onclick = () => {
+        const restore = $("route").value === "11" && trial === "bias";
+        $("route").value = restore ? "05" : "11";
+        $("trial").value = restore ? "clean" : "bias";
+        $("metric").value = "H";
+        $("reader").value = "reduced";
+        select(true);
+      };
+      for (const id of ["route", "reader", "trial", "metric"])
+        $(id).onchange = () => select(id === "route");
+      select(true);
+      new ResizeObserver(graph).observe(canvas);
+    </script>
+  </body>
+</html>

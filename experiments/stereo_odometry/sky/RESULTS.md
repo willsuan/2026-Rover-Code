@@ -77,3 +77,16 @@ done
 ```
 
 Comparison SHA-256 `af2d8e018238a5ffb487fe7f4796a423242117f13db493116c6fcfa2bc4bf61f`. The seven development and diagnostic sections matched [the first selection](SELECTION.md) in all fields except the recorded source digest for the revised check.
+
+## Inspect the failure on the same scale
+
+After both passes, build a self-contained error chart locally. It retains one error per interval to the nearest millimetre. The table uses the full precision values. No original camera data, coordinates or rotation logs are embedded. Choose route 11 with the 3° offset to see the estimate move farther from the survey than vision alone. The dashed green curve preserves the unmodified sensor run. Scrub over the chart or step with the arrow keys. **Restore inputs** keeps the same exposure selected.
+
+```bash
+for check in "" --verify
+do
+    python -m stereo_odometry.sky.profile "$RAW" "$S/study" "$S/Observed.html" $check
+done
+# Optional browser regression after installing the drive review dependencies
+node experiments/stereo_odometry/sky/check.mjs "$S/Observed.html"
+```
