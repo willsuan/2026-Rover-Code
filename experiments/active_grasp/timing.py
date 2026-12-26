@@ -89,6 +89,9 @@ def statistics(rows):
 def run(path):
     thresholds, key = confirm.limits(path)
     b = bundles.load()
+    # Disable parallel regions after initializing the existing ONNX
+    # readers. GCD reports the host CPU count on a positive request.
+    cv.setNumThreads(0)
     if cv.getNumThreads() != 1:
         raise ValueError("expected one OpenCV thread")
     for part in ("small0", "mixed", "negative"):
@@ -99,6 +102,8 @@ def run(path):
             item = archive.fixture(part, i)
             rows.append(timed(item, b, ORDER[len(rows) % len(ORDER)], thresholds))
         print(part, n, flush=True)
+    if cv.getNumThreads() != 1:
+        raise ValueError("changed OpenCV threads")
     return dict(
         format="stationary-grip-host-timing-v1",
         scope="synthetic",
@@ -113,7 +118,6 @@ def run(path):
 
 
 def main():
-    cv.setNumThreads(1)
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("thresholds", type=Path)
     p.add_argument("output", type=Path)
