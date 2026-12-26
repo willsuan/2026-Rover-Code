@@ -118,14 +118,14 @@ class Dynamics(nn.Module):
 
 
 def bins(stamp):
-    """Right open times in [0,2 s), with 65535 as the censoring code."""
+    """The last bin includes the final solver endpoint. Only 65535 is censored."""
     if (
         stamp.ndim != 2
         or stamp.dtype not in (torch.int32, torch.int64)
-        or ((stamp != 65535) & ((stamp < 0) | (stamp >= 2000) | (stamp % 2 != 0))).any()
+        or ((stamp != 65535) & ((stamp < 0) | (stamp > 2000) | (stamp % 2 != 0))).any()
     ):
         raise ValueError("invalid contact stamps")
-    return (stamp.long() // 500).clamp(max=4)
+    return torch.where(stamp == 65535, 4, (stamp.long() // 500).clamp(max=3))
 
 
 def scored_component(method, first):

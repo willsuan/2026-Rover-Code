@@ -20,10 +20,11 @@ def inputs(n=4):
     return {k: x[k] for k in p.XKEYS}
 
 
-def test_right_open_event_bins_and_no_contact():
-    stamps = torch.tensor([[0, 498, 500, 1000, 1500, 1998, 65535]])
+def test_interior_boundaries_terminal_contact_and_censoring():
+    stamps = torch.tensor([[0, 498, 500, 1000, 1500, 1998, 2000, 65535]])
     first = p.bins(stamps)
-    assert first.tolist() == [[0, 0, 1, 2, 3, 3, 4]]
+    assert first.tolist() == [[0, 0, 1, 2, 3, 3, 3, 4]]
+    assert p.scored_component("split", first)[0, -2].tolist() == [0, 0, 0, 1]
     assert p.scored_component("split", first)[0, 3].tolist() == [0, 0, 1, 1]
     assert p.scored_component("untimed", first)[0, 3].tolist() == [1, 1, 1, 1]
     assert not p.scored_component("single", first).any()
@@ -33,7 +34,7 @@ def test_right_open_event_bins_and_no_contact():
         stamps.float(),
         stamps[0],
         torch.tensor([[1999]]),
-        torch.tensor([[2000]]),
+        torch.tensor([[2002]]),
         torch.tensor([[-2]]),
     ):
         with pytest.raises(ValueError):
