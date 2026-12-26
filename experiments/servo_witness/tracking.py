@@ -7,7 +7,7 @@ import numpy as np
 from grip_depth.pair_review import fields
 from release_reference import bridge as B
 from rover_replay.manip.arm import NAMES
-from rover_replay.records import natural
+from rover_replay.records import finite, natural
 
 METHODS = ("independent", "terminal", "tight", "history", "immediate")
 MAX_WAIT_MS = 80
@@ -15,10 +15,6 @@ SYNC_MS = 8
 TIGHT_MM = 1.5
 LIMIT_MM = B.MAX_DISPLACEMENT_MM
 VOTES = 3
-
-
-def finite(v):
-    return type(v) in (float, int) and np.isfinite(v)
 
 
 def validate(record, epoch):
@@ -119,25 +115,42 @@ def check(record, spec, arm):
     if issue != "ok":
         return None, decisions
     measured = last["q_rad"]
+
+    # Only packets available at the reporting deadline can contribute votes.
+    # Sequence numbers alone are insufficient at 8 ms image spacing. Two
+    # independently numbered packets can then match the same acquisition.
+    usable = []
+    end_ms = -1
+    for p in samples.values():
+        if (
+            p["arrival_ms"] > now + wait
+            or aligned(p, depth) != "ok"
+            or not arm.within(tuple(p["q_rad"]))
+        ):
+            continue
+        if p["ms"] - p["error_ms"] <= end_ms:
+            raise ValueError("ambiguous feedback acquisition order")
+        end_ms = p["ms"] + p["error_ms"]
+        usable.append(p)
+
+    # Matching a depth exposure does not imply that the acquisition itself
+    # occurred during this held request. Keep the measured baseline available.
     command = record["request"]
     if (
         command is None
-        or command["from_ms"] > min(v[0]["ms"] for v in depth)
-        or command["through_ms"] < now
+        or command["from_ms"] > min(v[0]["ms"] - v[0]["error_ms"] for v in depth)
+        or command["through_ms"] < max(now, end_ms)
+        or command["from_ms"] > last["ms"] - last["error_ms"]
     ):
         for k in METHODS[1:]:
             if k != "immediate" or immediate:
                 decisions[k] = status("no_held_request", wait)
         return measured, decisions
 
-    # Wait only for the last aligned sample. A late older packet does not
-    # silently move the reporting deadline or replace the newest reading.
     errors = [
         chord(arm, p["q_rad"], command["yaw_rad"])
-        for p in samples.values()
-        if p["arrival_ms"] <= now + wait
-        and aligned(p, depth) == "ok"
-        and arm.within(tuple(p["q_rad"]))
+        for p in usable
+        if p["ms"] - p["error_ms"] >= command["from_ms"]
     ]
     final = errors[-1]
     votes = sum(v <= TIGHT_MM for v in errors)

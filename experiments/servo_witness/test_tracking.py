@@ -245,3 +245,50 @@ def test_four_checked_captures_support_every_telemetry_replay(tmp_path, episode)
     entries["moved"]["tracking_sha256"] = "0" * 64
     with pytest.raises(ValueError, match="changed replay"):
         example.recheck(tmp_path, clip, expected)
+
+
+@pytest.mark.parametrize("offset", [-1, 0, 1, 2])
+def test_sequence_ids_cannot_duplicate_or_reverse_acquisition_evidence(episode, offset):
+    log, timing, arm = case(episode, "nominal")
+    packet = deepcopy(log)
+    stamps = [timing["now_ms"] - 8 * j for j in reversed(range(5))]
+    clock = T.clock(stamps)
+    for sample, stamp in zip(packet["samples"], stamps, strict=True):
+        sample.update(ms=stamp, arrival_ms=stamp)
+    first, second = packet["samples"][:2]
+    t = stamps[0] + 4
+    for p, stamp in ((first, t), (second, t + offset)):
+        p.update(ms=stamp, arrival_ms=stamp, error_ms=1)
+        assert J.aligned(p, clock["frames"]) == "ok"
+    with pytest.raises(ValueError, match="acquisition order"):
+        J.check(packet, clock, arm)
+
+
+def test_held_interval_encloses_measurement_uncertainty(episode):
+    log, clock, arm = case(episode, "nominal")
+    packet = deepcopy(log)
+    packet["samples"][-1]["error_ms"] = 1
+    q, d = J.check(packet, clock, arm)
+    assert q == log["samples"][-1]["q_rad"]
+    assert d["independent"]["reason"] == "ok"
+    assert d["history"]["reason"] == "no_held_request"
+    packet["request"]["through_ms"] += 1
+    assert J.check(packet, clock, arm)[1]["history"]["reason"] == "ok"
+
+
+def test_earlier_acquisition_outside_the_hold_cannot_cast_a_vote(episode):
+    log, clock, arm = case(episode, "nominal")
+    packet = deepcopy(log)
+    packet["samples"] = packet["samples"][0:2] + packet["samples"][-1:]
+    packet["request"]["from_ms"] = packet["samples"][0]["ms"]
+    assert J.check(packet, clock, arm)[1]["history"]["reason"] == "ok"
+    packet["samples"][0]["error_ms"] = 1
+    assert J.check(packet, clock, arm)[1]["history"]["reason"] == "missing_history"
+
+
+def test_out_of_range_integer_is_an_invalid_angle(episode):
+    log, clock, arm = case(episode, "nominal")
+    packet = deepcopy(log)
+    packet["request"]["yaw_rad"] = 10**500
+    with pytest.raises(ValueError, match="invalid request"):
+        J.check(packet, clock, arm)
