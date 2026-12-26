@@ -102,3 +102,14 @@ def test_geometry_maps_in_learned_clip(tmp_path):
         assert data.dtype == np.uint16
         assert np.array_equal(seen, data > 0)
     assert record["stats"]["geometry_coverage"] == seen.mean()
+
+
+def test_analytic_and_learned_demo_share_one_pair_baseline():
+    from . import demo
+
+    history = memory.update(plane(), None)
+    left = plane(3).left
+    analytic = demo.predict(history, left, None)
+    learned = demo.predict(history, left, models())
+    np.testing.assert_array_equal(analytic[1], learned[1])
+    np.testing.assert_array_equal(analytic[3], learned[3])
