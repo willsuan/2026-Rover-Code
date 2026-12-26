@@ -53,7 +53,7 @@ python -c 'import _ground_alignment, _stereo_preview, _corridor_sweep'
 python -m pytest -q experiments/precision_control
 ```
 
-Keep output roots separate. The following commands perform two independent physical runs and rebuild the summaries twice. For an initial wiring check use a different root and add `--pilot` to each archive, score, review and intervention invocation. A pilot has two cases per panel and cannot pass. With no discordant cases in a small velocity pilot, there may be no registered example to show.
+Keep output roots separate. The following commands perform two independent physical runs and rebuild the summaries twice. For an initial wiring check use a different root and add `--pilot` to each invocation. A pilot has two cases per panel and cannot pass. With no discordant cases in a small velocity pilot, there may be no registered example to show.
 
 ```bash
 for study in precision_control precision_control.velocity
@@ -79,6 +79,8 @@ do
   python -m precision_control.review "$dest/data" "$dest/results" "$dest/review" --full "${flags[@]}" --verify
   python -m precision_control.interventions "$dest/results" "$dest/checks" --archive "$dest/data" "${flags[@]}"
   python -m precision_control.interventions "$dest/results" "$dest/checks" --archive "$dest/data" "${flags[@]}" --verify
+  python -m precision_control.returns "$dest/results" "$dest/checks" --archive "$dest/data" "${flags[@]}"
+  python -m precision_control.returns "$dest/results" "$dest/checks" --archive "$dest/data" "${flags[@]}" --verify
 done
 ```
 
@@ -86,7 +88,7 @@ An interrupted archive resumes complete groups. `--verify` regenerates all group
 
 The [measurement audit](audit.py) regenerates the parked survey, checks that deliveries obey the assigned clock, reconstructs the velocity inputs and headings, rebuilds every plan from completed prefixes and verifies the exact requests through inhibition and coast. The [follow-up audit](velocity/score.py) also checks correction eligibility, stale observations and the measured displacement reconstructed independently by each velocity pair. The [terminal scorer](../corridor_study/score.py) verifies end conditions and all contact events without consulting predicted positions.
 
-The [supplementary image check](INTERVENTIONS.md) compares each policy with itself on the same road when only the motion imagery changes. It confirms that physical state cannot diverge before commands change, and that commands cannot diverge before the first altered exposure can reach a plan. Omitting `--archive` checks the event CSV and recreates the summaries without reconstructing sensor and force histories.
+The [camera return analysis](RETURNS.md) checks how soon support returns, how much motion error remains and whether the loss overlaps the final two seconds of planned movement. The [supplementary image check](INTERVENTIONS.md) compares each policy with itself on the same road when only the motion imagery changes. It confirms that physical state cannot diverge before commands change, and that commands cannot diverge before the first altered exposure can reach a plan. Omitting `--archive` checks the event CSV and recreates the summaries without reconstructing sensor and force histories.
 
 ## Data dictionary
 
