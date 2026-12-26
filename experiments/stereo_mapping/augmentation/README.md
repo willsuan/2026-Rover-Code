@@ -2,6 +2,8 @@
 
 The [protocol](PROTOCOL.md) pairs clean repeats, global image changes and spatially coherent simulation at the same locations and instants. All models see a sequence of prior stereo pairs and the new left image. Each one predicts a missing right exposure and separately estimates the reliability of the projected geometry.
 
+The [held results](RESULTS.md) include the simulated improvement, the failed geometry criterion and the negative transfer result on a recorded cart.
+
 ## Reproduce
 
 Use the [offline environment](../README.md) and a new local directory outside the checkout. The simulation and fits need no external assets, network, GPU or rover. Run from the repository root. Expect substantially more work than one short demonstration.
