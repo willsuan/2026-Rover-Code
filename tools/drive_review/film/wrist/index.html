@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data: blob:;style-src 'unsafe-inline';script-src 'unsafe-inline';font-src data:;worker-src blob:"
+    />
+    <title>Five millimetres · CU Rover</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ice: #76e6d9;
+        --amber: #ffcc5c;
+        --rust: #ff875e;
+        --paper: #f5f5ea;
+        --mute: #a7b8bf;
+        --rule: #344550;
+        --deep: #0a1015;
+        --mono: "SF Mono", Menlo, Consolas, monospace;
+        color: var(--paper);
+        background: #0a1015;
+        font:
+          15px/1.5 "Helvetica Neue",
+          Helvetica,
+          Arial,
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        padding: 0 clamp(14px, 3vw, 52px) 35px;
+      }
+      main,
+      header,
+      footer {
+        max-width: 1670px;
+        margin: auto;
+      }
+      button,
+      select {
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+        font: inherit;
+        font-weight: 510;
+        background: #132029;
+        color: inherit;
+        cursor: pointer;
+        min-height: 38px;
+        padding: 6px 12px;
+      }
+      button:hover:not(:disabled),
+      select:hover {
+        border-color: #6a99ab;
+        background: #1a2b35;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid var(--amber);
+        outline-offset: 3px;
+      }
+      button[aria-pressed="true"] {
+        color: var(--ice);
+        border-color: #57978f;
+        background: #13302e;
+      }
+      button:disabled,
+      input:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      button.action,
+      button.action[aria-pressed="true"] {
+        background: var(--amber);
+        color: #221600;
+        font-weight: 650;
+        border: 1px solid transparent;
+      }
+      button.action:hover:not(:disabled) {
+        background: #fddd93;
+      }
+      .flex,
+      header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header {
+        min-height: 68px;
+        border-bottom: 1px solid var(--rule);
+        padding: 14px 0;
+        gap: 15px;
+      }
+      .fill {
+        flex: 1;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 750;
+        font-size: 18px;
+        letter-spacing: 0.08em;
+      }
+      .label,
+      small,
+      th {
+        font: 600 11px/1.5 var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 1.3px;
+        color: var(--mute);
+      }
+      h1 {
+        font-weight: 570;
+        letter-spacing: -0.046em;
+        font-size: clamp(32px, 4.5vw, 70px);
+        line-height: 1;
+        margin: 0;
+      }
+      h2 {
+        font-size: 21px;
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+        margin: 0;
+        font-weight: 560;
+      }
+      h3,
+      p {
+        margin: 0;
+      }
+      p {
+        color: #bbc9cd;
+      }
+      p b {
+        color: var(--paper);
+        font-weight: 600;
+      }
+      .lead {
+        align-items: end;
+        margin: 26px 0 25px;
+        gap: 17px;
+      }
+      .lead p {
+        max-width: 40ch;
+        line-height: 1.5;
+      }
+      .primary {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(312px, 24%);
+        gap: 20px;
+        align-items: start;
+      }
+      .panel {
+        background: #101a21;
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        overflow: hidden;
+        min-width: 0;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16/9;
+        touch-action: pan-y;
+        background: #0a1115;
+      }
+      canvas.orbit {
+        cursor: grab;
+      }
+      canvas.orbit:active {
+        cursor: grabbing;
+      }
+      strong {
+        color: var(--paper);
+      }
+      .ice {
+        color: var(--ice);
+      }
+      .gold {
+        color: var(--amber);
+      }
+      .warn {
+        color: var(--rust);
+      }
+      #angles {
+        padding: 13px;
+        border-top: 1px solid var(--rule);
+        justify-content: center;
+        gap: 6px;
+      }
+      #angles button {
+        font-size: 13px;
+        min-height: 34px;
+      }
+      .slider {
+        padding: 10px 15px;
+        gap: 13px;
+      }
+      input[type="range"] {
+        display: block;
+        accent-color: var(--amber);
+        width: 100%;
+        flex: 1 1 100px;
+        min-width: 58px;
+        height: 28px;
+        cursor: pointer;
+        margin: 0;
+      }
+      #play {
+        min-width: 76px;
+      }
+      output {
+        font: 13px/1.5 var(--mono);
+        color: var(--paper);
+        min-width: 80px;
+        text-align: center;
+      }
+      .mark {
+        padding: 13px;
+        border-top: 1px solid var(--rule);
+        gap: 7px;
+      }
+      .mark button {
+        font-size: 13px;
+        min-height: 33px;
+      }
+      aside > .section {
+        padding: 19px 17px;
+        border-bottom: 1px solid var(--rule);
+      }
+      aside > .section:last-child {
+        border-bottom: 0;
+      }
+      #scene {
+        display: block;
+        width: 100%;
+        margin-top: 9px;
+      }
+      .choices {
+        display: grid;
+        gap: 5px;
+        margin: 11px 0 13px;
+      }
+      .choices button,
+      .legend {
+        display: grid;
+        grid-template-columns: 1.08fr 0.9fr 1fr;
+        align-items: center;
+        text-align: left;
+        padding: 9px 10px;
+        font-variant-numeric: tabular-nums;
+        gap: 5px;
+      }
+      .legend {
+        padding: 15px 10px 0;
+        font-size: 10px;
+        letter-spacing: 0.4px;
+      }
+      .legend > span:last-child,
+      .choices button > span:last-child,
+      .choices button > span:nth-child(2),
+      .legend > span:nth-child(2) {
+        text-align: right;
+      }
+      .choices button > span:not(:first-child) {
+        font: 13px var(--mono);
+      }
+      .choices button > span:first-child {
+        font-size: 14px;
+      }
+      #why,
+      #explain,
+      #look {
+        font-size: 14px;
+      }
+      #why {
+        min-height: 63px;
+      }
+      .note {
+        border-top: 1px solid var(--rule);
+        padding-top: 12px;
+        margin-top: 12px;
+      }
+      #evidence {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr 1fr;
+        gap: 26px;
+        padding: 22px;
+        margin: 20px 0;
+      }
+      #evidence > div {
+        min-width: 0;
+      }
+      .numeral {
+        font:
+          430 clamp(33px, 3.2vw, 58px) / 1.45 "Helvetica Neue",
+          Arial,
+          sans-serif;
+        letter-spacing: -0.04em;
+      }
+      .metric {
+        border-left: 1px solid var(--rule);
+        padding-left: 24px;
+      }
+      #sweep {
+        display: grid;
+        grid-template-columns: repeat(41, minmax(0, 1fr));
+        gap: 2px;
+        padding-top: 13px;
+        min-height: 64px;
+        align-items: end;
+      }
+      #sweep button {
+        border: 0;
+        border-radius: 2px;
+        min-height: 0;
+        min-width: 0;
+        padding: 0;
+        width: 100%;
+        height: 22px;
+        background: #5b696e;
+        opacity: 0.85;
+      }
+      #sweep button.hit {
+        background: var(--ice);
+        height: 42px;
+      }
+      #sweep button.miss {
+        background: var(--rust);
+        height: 31px;
+      }
+      #sweep button.current {
+        box-shadow: 0 -4px 0 var(--amber);
+      }
+      #sweep button:hover,
+      #sweep button:focus {
+        opacity: 1;
+        box-shadow: 0 4px 0 white;
+      }
+      #probe {
+        font: 12px/1.5 var(--mono);
+        letter-spacing: -0.1px;
+        padding-top: 10px;
+        min-height: 46px;
+        color: var(--paper);
+      }
+      #unit {
+        padding-top: 3px;
+      }
+      section > h2 {
+        margin: 26px 0 8px;
+      }
+      .outcomes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        padding: 20px 0;
+      }
+      .gridtable {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      caption {
+        font-weight: 590;
+        text-align: left;
+        padding: 15px 15px 8px;
+      }
+      td,
+      th {
+        text-align: right;
+        padding: 10px;
+        border-bottom: 1px solid #203039;
+        font-variant-numeric: tabular-nums;
+      }
+      th {
+        font-size: 10px;
+        letter-spacing: 0.7px;
+      }
+      td:first-child,
+      th:first-child {
+        padding-left: 15px;
+        text-align: left;
+      }
+      td:last-child,
+      th:last-child {
+        padding-right: 15px;
+      }
+      tr:last-child td {
+        border: 0;
+      }
+      #preview {
+        display: flex;
+        gap: 8px;
+        margin-top: 15px;
+      }
+      #preview img {
+        display: block;
+        width: calc(50% - 4px);
+        image-rendering: pixelated;
+        background: #0c141b;
+      }
+      details {
+        border-top: 1px solid var(--rule);
+        padding: 17px 0;
+        color: var(--mute);
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 570;
+        color: var(--paper);
+      }
+      details p {
+        max-width: 96ch;
+        margin: 13px 0;
+      }
+      code {
+        font: 12px var(--mono);
+        overflow-wrap: anywhere;
+      }
+      footer {
+        border-top: 1px solid var(--rule);
+        padding: 22px 0;
+        color: var(--mute);
+        font-size: 13px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #load {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: var(--deep);
+        padding: 30px;
+        z-index: 5;
+      }
+      body.film .primary {
+        display: block;
+        max-width: 1270px;
+        margin: auto;
+      }
+      body.film #context,
+      body.film #evidence,
+      body.film #angles,
+      body.film #points,
+      body.film .outcomes,
+      body.film #outcome,
+      body.film #scope {
+        display: none;
+      }
+      body.export {
+        padding: 0;
+      }
+      body.export header,
+      body.export .lead,
+      body.export .slider,
+      body.export .mark,
+      body.export details,
+      body.export footer {
+        display: none;
+      }
+      body.export .panel {
+        border: 0;
+        border-radius: 0;
+      }
+      body.export main,
+      body.export.film .primary {
+        max-width: none;
+      }
+      @media (max-width: 1090px) {
+        .primary {
+          grid-template-columns: minmax(0, 1fr) 290px;
+          gap: 14px;
+        }
+        .lead p {
+          max-width: 34ch;
+          font-size: 14px;
+        }
+        aside > .section {
+          padding: 14px 11px;
+        }
+        .choices button {
+          padding: 8px 7px;
+        }
+        .slider {
+          padding: 8px;
+          gap: 7px;
+        }
+        #evidence {
+          gap: 15px;
+          padding: 17px;
+        }
+        #angles button {
+          padding: 5px 8px;
+        }
+      }
+      @media (max-width: 900px) {
+        .primary {
+          grid-template-columns: 1fr;
+        }
+        .lead {
+          align-items: start;
+          gap: 8px;
+        }
+        .lead p {
+          max-width: none;
+        }
+        .lead .fill {
+          display: none;
+        }
+        .outcomes {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .label {
+          font-size: 10px;
+        }
+        aside > .section {
+          padding: 17px;
+        }
+        .choices button > span:not(:first-child) {
+          font-size: 14px;
+        }
+        #evidence {
+          grid-template-columns: 1fr 1fr;
+          gap: 16px;
+        }
+        #evidence > div:first-child {
+          grid-column: 1/-1;
+        }
+        .metric {
+          border-left: 0;
+          border-top: 1px solid var(--rule);
+          padding: 12px 0 0;
+        }
+        .lead {
+          margin: 20px 0 18px;
+        }
+        .minor {
+          display: none;
+        }
+      }
+      @media (max-width: 520px) {
+        body {
+          padding-inline: 12px;
+        }
+        header {
+          gap: 8px;
+        }
+        .brand {
+          font-size: 14px;
+          gap: 6px;
+        }
+        .brand svg {
+          width: 24px;
+        }
+        #cinema {
+          font-size: 13px;
+          padding: 7px 9px;
+        }
+        .slider {
+          display: grid;
+          grid-template-columns: auto 1fr auto;
+        }
+        input[type="range"] {
+          grid-column: 1/-1;
+          grid-row: 1;
+        }
+        #angles {
+          padding: 10px 7px;
+          justify-content: start;
+        }
+        #angles button {
+          font-size: 12px;
+          min-height: 34px;
+        }
+        .mark button {
+          padding: 6px;
+          font-size: 12px;
+        }
+        .mark {
+          padding: 9px;
+          gap: 5px;
+        }
+        .numeral {
+          font-size: 30px;
+        }
+        #evidence {
+          padding: 13px;
+          gap: 12px;
+        }
+        #evidence p {
+          font-size: 13px;
+        }
+        td,
+        th {
+          padding: 7px;
+        }
+        th {
+          font-size: 9px;
+          letter-spacing: 0;
+        }
+        td:first-child,
+        th:first-child {
+          padding-left: 8px;
+        }
+        td:last-child,
+        th:last-child {
+          padding-right: 8px;
+        }
+        #sweep {
+          gap: 1px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="load" role="status">Preparing simulated motion…</div>
+    <header>
+      <div class="brand">
+        <svg aria-hidden="true" width="32" height="26" viewBox="0 0 36 25">
+          <g stroke="#ffcc5c" fill="#ffcc5c" stroke-width="2.5">
+            <path d="M4 17 16 5v13m0-13 13 12M16 5l3-3h7" fill="none" />
+            <circle cx="4" cy="20" r="2.4" />
+            <circle cx="16" cy="20" r="2.4" />
+            <circle cx="29" cy="20" r="2.4" />
+          </g></svg
+        >CU ROVER
+      </div>
+      <small class="minor">Manipulation · Wrist search</small>
+      <div class="fill"></div>
+      <span class="label gold">Simulation</span>
+      <button id="cinema" class="action">Watch film</button>
+    </header>
+    <main>
+      <div class="lead flex">
+        <h1>Five millimetres</h1>
+        <div class="fill"></div>
+        <p id="blurb">
+          A single pickup, five release strategies. The handle center must land
+          inside a 5 mm radius. Its angle is free.
+        </p>
+      </div>
+      <div class="primary">
+        <div class="panel">
+          <canvas
+            id="stage"
+            aria-label="Simulated gripper moving a tool. Use the angle and timeline controls to compare placements."
+          ></canvas>
+          <div class="flex slider">
+            <button id="play" class="action">Play</button
+            ><input
+              type="range"
+              aria-label="Replay time"
+              min="0"
+              max="1000"
+              step="1"
+              value="0"
+              id="seek"
+            /><output id="clock" for="seek">0.000 s</output>
+            <select id="rate" aria-label="Speed">
+              <option value=".25">0.25×</option>
+              <option value=".5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+          </div>
+          <div id="angles" class="flex" role="group" aria-label="View">
+            <button data-view="compare">Side by side</button
+            ><button data-view="bench">Whole arm</button
+            ><button data-view="follow">Tool</button
+            ><button data-view="overhead">Overhead</button
+            ><button data-view="search">Release map</button>
+          </div>
+          <div
+            id="points"
+            class="flex mark"
+            role="group"
+            aria-label="Jump to event"
+          ></div>
+          <div
+            id="chapters"
+            class="flex mark"
+            role="group"
+            aria-label="Film chapters"
+            hidden
+          ></div>
+        </div>
+        <aside id="context" class="panel">
+          <div class="section">
+            <label class="label" for="scene">Selected example</label
+            ><select id="scene"></select>
+          </div>
+          <div class="section" id="chooser">
+            <h2>Which release fits?</h2>
+            <div class="legend label">
+              <span>Search</span><span>Turn (rad)</span><span>Final mm</span>
+            </div>
+            <div class="choices" id="policy"></div>
+            <p id="why"></p>
+            <p class="note" id="look"></p>
+          </div>
+          <div class="section" id="declined" hidden>
+            <h2>Pickup withheld</h2>
+            <div id="preview"></div>
+            <p class="note">
+              These are the two synthetic grip views. No release or arm motion
+              was recorded for this request. The wrist search cannot reverse an
+              earlier hold.
+            </p>
+          </div>
+        </aside>
+      </div>
+      <div class="panel" id="evidence">
+        <div>
+          <h2>Heading search</h2>
+          <div
+            id="sweep"
+            role="group"
+            aria-label="Select a tested angle to inspect its first offset screen"
+          ></div>
+          <div id="unit" class="flex">
+            <small>−1 rad</small>
+            <div class="fill"></div>
+            <small>0</small>
+            <div class="fill"></div>
+            <small>+1 rad</small>
+          </div>
+          <div id="probe" aria-live="polite"></div>
+          <p>
+            Each tick shows the first offset screen. Aqua fits the circle in
+            prediction, orange misses and grey has no candidate. The gold cap
+            marks the selected angle.
+          </p>
+        </div>
+        <div class="metric">
+          <small>Predicted miss</small>
+          <div id="prior" class="numeral"></div>
+          <p id="range"></p>
+        </div>
+        <div class="metric">
+          <small>Settled in simulation</small>
+          <div id="result" class="numeral"></div>
+          <p id="elapsed"></p>
+        </div>
+      </div>
+      <section>
+        <h2 id="outcome">All placement requests</h2>
+        <p id="scope">
+          The selected replays above illustrate particular successes and
+          failures. These counts include every earlier hold. Each row uses the
+          same starts within a column.
+        </p>
+        <div id="tables" class="outcomes"></div>
+      </section>
+      <details>
+        <summary>How to read the evidence</summary>
+        <p>
+          The archive contains five simulated transfers with alternative
+          decisions and one declined pickup. Each transfer preserves the grip
+          through departure. The player interpolates between saved poses for
+          display. The timestamps, phase transitions and measured endpoints come
+          from simulation. Decorative link housings and render lighting are
+          illustrative. The simulated cameras saw different imagery. The
+          overhead and final cutaway views hide the arm to expose the handle.
+        </p>
+        <p>
+          The release map uses the local wrist axes. One grid interval
+          represents 5 mm. The yellow cross is the unconstrained offset that
+          would target the mark, with its permitted circle. The selected command
+          is white. The blue area satisfies both command disks after excluding
+          hatched regions for observed obstacles. Every option still needs its
+          original mechanical checks. A clear endpoint says nothing about
+          unsampled contact during travel.
+        </p>
+        <p>
+          In the split view both arms use the same clock. The shorter run stops
+          at its last saved frame. The small cyan ring is the scoring radius at
+          the settled handle height. Numbers in the sidebar include the final
+          measured results for comparison even before the playhead reaches them.
+          The uncertainty radius is an estimate. The predicted miss and the
+          error of prediction are different quantities.
+        </p>
+        <p>
+          The guarded search keeps the original release when no better choice
+          clears its checks. A separate veto may decline a predicted miss
+          instead. All tests here allow free final orientation. A slot or
+          fastener can require a particular heading.
+        </p>
+        <p id="negative"></p>
+        <p>Study SHA-256 <code id="study"></code></p>
+        <p>Scene SHA-256 <code id="sha"></code></p>
+      </details>
+    </main>
+    <footer>
+      Offline review · Simulated contacts and camera estimates · No device
+      connection
+    </footer>
+    <script type="application/octet-stream" id="bundle" data-hash="__DIGEST__">
+      __DATA__
+    </script>
+    <script>
+      /* SCRIPT */
+    </script>
+  </body>
+</html>

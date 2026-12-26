@@ -85,7 +85,10 @@ function bench() {
   return new T.MeshStandardMaterial({ map, roughness: 0.76, metalness: 0.17 });
 }
 
-class Bench {
+type RigRecord = Pick<Grip, "table_z_m" | "destination_m" | "obstacles"> & {
+  decisions: { fused: { trace: Pose[] } };
+};
+export class Bench<D extends RigRecord = Grip> {
   readonly scene = new T.Scene();
   readonly black = material(0x141e27, 0.35, 0.47);
   readonly joint = material(0x394352, 0.72, 0.36);
@@ -104,7 +107,7 @@ class Bench {
   readonly end: number;
   constructor(
     public lens: Lens,
-    public d: Grip,
+    public d: D,
   ) {
     const tr = d.decisions.fused.trace;
     const first = tr[0],
@@ -321,8 +324,8 @@ class Bench {
     }
     return a;
   }
-  place(ms: number) {
-    const [a, b, t] = bracket(this.d.decisions.fused.trace, ms);
+  place(ms: number, track: Pose[] = this.d.decisions.fused.trace) {
+    const [a, b, t] = bracket(track, ms);
     this.shapes.forEach((body, k) => place(body, a.boxes[k], b.boxes[k], t));
     const nodes = a.joints_m.map(
       (p, i) => new T.Vector3(...point(p, b.joints_m[i], t)),

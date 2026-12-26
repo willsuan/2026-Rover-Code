@@ -4,15 +4,16 @@
 
 Start with a failure a teammate can repeat. Use the original inputs, inspect the first differing decision, and compare both executions against evidence the decision could not see. The results below come from different experiments. No result qualifies a real rover, and combining their best scores would give a misleading picture of a mission.
 
-## Three short reviews
+## Short reviews
 
 | Question | Open | Try |
 |---|---|---|
 | How do seven drives from one pose diverge? | [Seven drives](tools/drive_review/film/choices/README.md) | Compare the same request with the six alternatives. Check where the simulated chassis goes, then inspect a generated exposure beside the simulator measurement. |
 | What can be known before departure? | [Before the wheels turn](tools/drive_review/film/README.md) | Watch where the camera has support and where it predicts missing terrain. Compare that evidence with the actual contact geometry. |
 | Does asking for zero speed always remove a strike? | [After the warning](tools/drive_review/film/stops/README.md) | Find the rear strike prevented by an early change. Compare the front strike caused by one. Alter the intervention time by 20 ms. |
+| How does wrist angle change placement? | [Five millimetres](tools/drive_review/film/wrist/README.md) | Keep a common grip. Change the release, compare motion times and inspect decisions that still miss the 5 mm requirement. |
 
-All three use simulation. They are selected explanations. Every scored comparison below includes the corresponding failures and refusals. The browser builds work offline after preparation. A separate [measured heading review](experiments/stereo_odometry/sky/RESULTS.md#inspect-the-failure-on-the-same-scale) uses the University of Toronto's pushcart survey with injected faults clearly separated.
+All four use simulation. They are selected explanations. Every scored comparison below includes the corresponding failures and refusals. The browser builds work offline after preparation. A separate [measured heading review](experiments/stereo_odometry/sky/RESULTS.md#inspect-the-failure-on-the-same-scale) uses the University of Toronto's pushcart survey with injected faults clearly separated.
 
 ## Recorded vehicles and cameras
 
