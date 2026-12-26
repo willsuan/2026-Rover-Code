@@ -4,6 +4,8 @@ Predict what changes if the *same* rover requests a different turn. The inputs s
 
 Read the [design](PROTOCOL.md), [optimization choices](TRAINING.md) and [development decision](SELECTION.md). For a larger run use the [batch guide](cluster/README.md). The frozen video features are optional outside the full comparison. The [camera generator](imagine/README.md) asks whether imagined views distinguish the commands. The [CPU trials](efficient/PROTOCOL.md) check the full cost of making a guarded choice.
 
+For a 3D comparison, build the [offline seven-drive review](../../tools/drive_review/film/choices/README.md). It includes five original simulation starts, all 35 articulated outcomes and images from the trained camera generator.
+
 ## See the seven alternatives immediately
 
 Install Python 3.11, NumPy and OpenCV, then run in a new shell from the repository root. No training dependencies are used by this example.

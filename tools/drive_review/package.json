@@ -11,6 +11,8 @@
     "test": "node --test tests/*.test.mjs film/pack.test.mjs",
     "film:build": "node film/build.mjs",
     "film:render": "node film/render.mjs",
+    "choices:build": "node film/choices/build.mjs",
+    "choices:test": "node --test film/choices/choices.test.mjs",
     "film:test": "node --test film/pack.test.mjs film/reel.test.mjs"
   },
   "dependencies": {
