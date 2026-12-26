@@ -14,7 +14,7 @@ from drive_review import export as viewer
 from rover_replay.records import canonical, digest, seal
 from terrain_forecast.preview import RES, X_MIN, Y_MIN
 
-from . import drive, geometry, planner, score
+from . import capture, drive, geometry, planner, score
 
 
 def png(gray):
@@ -139,26 +139,31 @@ def course(setup, recipe, package, arrays):
     )
 
 
+def fetch(setup, root, label):
+    block = label.split("/")[0]
+    part, seed, index = capture.resolve(label)
+    if block in capture.DEVELOPMENT:
+        # Development clips are regenerated, never counted as fresh roads.
+        recipe = dict(
+            block=block,
+            part=part,
+            lag=0,
+            seed=seed,
+            arms=["selected", "candidate"],
+        )
+        row, arrays = drive.produce(recipe, setup, index, reuse=False)
+        return recipe, row, arrays, None
+    repo = drive.store(root, block, setup)
+    ((row, arrays),) = repo.read(index=index)
+    return repo.recipe, row, arrays, repo.inventory()[1]
+
+
 def build(setup, root, examples):
     courses, sources = [], {}
     for label in examples:
-        block, number = label.split("/")
-        index = int(number)
-        if block in ("devA", "devB"):
-            # Development clips are regenerated, never counted as fresh roads.
-            recipe = dict(
-                block=block,
-                part="combined",
-                lag=0,
-                seed=771941 if block == "devA" else 771961,
-                arms=["selected", "candidate"],
-            )
-            row, arrays = drive.produce(recipe, setup, index, reuse=False)
-        else:
-            repo = drive.store(root, block, setup)
-            recipe = repo.recipe
-            sources[block] = repo.inventory()[1]
-            ((row, arrays),) = repo.read(index=index)
+        recipe, row, arrays, source = fetch(setup, root, label)
+        if source is not None:
+            sources[recipe["block"]] = source
         courses.append(course(setup, recipe, row, arrays))
     shafts, hubs, radius, length, width = geometry.body()
     return dict(

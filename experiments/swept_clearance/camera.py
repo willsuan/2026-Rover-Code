@@ -60,6 +60,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("height", "residuals", "input", "out"):
         p.add_argument(name, type=Path)
+    p.add_argument("--verify", action="store_true")
     a = p.parse_args()
     cv2.setNumThreads(1)
     bank = CameraReview.open(a.height, a.residuals)
@@ -83,7 +84,11 @@ def main():
         )
         + b"\n"
     )
-    seal(a.out, data)
+    if a.verify:
+        if a.out.read_bytes() != data:
+            raise ValueError("different camera review")
+    else:
+        seal(a.out, data)
     print(digest(data))
 
 
