@@ -12,7 +12,7 @@ import numpy as np
 from rover_replay.records import canonical, digest, parse, seal
 from study_io import opencv
 
-from . import archive, audit, ledger, simulate
+from . import archive, audit, ledger, reader, simulate
 from .simulate import S
 
 PAIR = ("precision", "targeted")
@@ -184,6 +184,32 @@ def page(data):
     return template.replace(marker, payload).encode("utf-8")
 
 
+def overview(doc, velocity):
+    """Keep selected cases in the context of both native controls and every decline."""
+    section = doc["pooled"] if velocity else doc["panels"]["combined"]
+    order = (
+        ("weighted", "precision", "direct", "targeted_native", "incumbent")
+        if velocity
+        else reader.ARMS
+    )
+    return dict(
+        n=section["requests"],
+        starts=section["started"],
+        advance=doc["decision"]["followup_simulation_only"],
+        interval=doc["decision"]["primary"]["interval95"],
+        arms=[
+            dict(
+                id=k,
+                **{
+                    field: section["arms"][k][field]
+                    for field in ("success", "strike", "held_after_start", "unsettled")
+                },
+            )
+            for k in order
+        ],
+    )
+
+
 def release(
     source, evidence, out, *, pilot=False, full=False, verify=False, velocity=False
 ):
@@ -228,7 +254,12 @@ def release(
     if not cases:
         raise ValueError("no paired departures available for review")
     public = dict(
-        source=key, scope="synthetic", pilot=pilot, cases=cases, study=cases[0]["study"]
+        source=key,
+        scope="synthetic",
+        pilot=pilot,
+        cases=cases,
+        study=cases[0]["study"],
+        overview=overview(doc, velocity),
     )
     put("review.html", page(public))
     if full:

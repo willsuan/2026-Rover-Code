@@ -73,3 +73,54 @@ def test_velocity_is_shown_only_at_the_decision_using_it():
     )
     assert rows[1] == dict(ms=400, code="H")
     assert rows[-1] == dict(ms=7000, code="H")
+
+
+@pytest.mark.parametrize("velocity", [False, True])
+def test_released_examples_are_selected_from_the_scored_runs(velocity):
+    from . import ledger
+    from .velocity import ledger as second
+    from rover_replay.records import digest
+
+    module = second if velocity else ledger
+    file = module.HERE / "review.html"
+    if not file.exists():
+        pytest.skip("examples not released")
+    page = file.read_bytes()
+    doc = parse(
+        page.split(b'<script type="application/json" id="data">')[1].split(
+            b"</script>"
+        )[0]
+    )
+    report = (module.HERE / ledger.JSON).read_bytes()
+    scores = parse(report)
+    rows = module.read((module.HERE / ledger.CSV).read_bytes())
+    assert not doc["pilot"] and doc["source"] == digest(report)
+    assert doc["overview"] == review.overview(scores, velocity)
+    assert page == review.page(doc)
+    if velocity:
+        requested = [(z["part"], z["index"], z["roles"]) for z in scores["examples"]]
+    else:
+        requested = [
+            (p, x["index"], x["roles"])
+            for p in ("combined", "glare", "blind")
+            for x in scores["examples"][p]
+        ]
+    shown = []
+    for scene in doc["cases"]:
+        part, i = scene["part"], scene["index"]
+        shown.append((part, i, scene["roles"]))
+        assert scene["source"] == scores["origin"]["manifests"][part]
+        for run in scene["runs"]:
+            key = run["id"]
+            z = rows[part][i][key]
+            actual = np.asarray(run["actual"])
+            assert actual.shape == np.shape(run["estimate"]) == (83, 3)
+            assert run["received"].count("1") == z["delivered"]
+            assert run["support"].count("1") == z["supported"]
+            assert run["outcome"]["success"] == z["success"]
+            assert run["outcome"]["first_ms"] == z["first_ms"]
+            end = np.linalg.norm(actual[-1, :2] - np.asarray(scene["plan"])[-1, :2])
+            assert end == pytest.approx(z["end_m"], abs=2e-6)
+            if velocity and key == "weighted":
+                assert "".join(r["code"] for r in run["feedback"]) == z["status"]
+    assert sorted(shown) == sorted(requested)

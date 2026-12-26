@@ -68,3 +68,11 @@ def test_no_change_without_evidence_and_no_change_during_final_coast():
         I.times(a, b)
     with pytest.raises(ValueError):
         I.clocks(7100, 7200)
+
+
+@pytest.mark.parametrize("velocity", [False, True])
+def test_released_event_summary(velocity):
+    folder = (I.velocity_ledger if velocity else I.ledger).HERE
+    if not (folder / I.CSV).exists():
+        pytest.skip("paired events not released")
+    I.release(folder, folder, velocity=velocity, verify=True)

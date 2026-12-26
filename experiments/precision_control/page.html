@@ -23,6 +23,7 @@ small,footer,p { color:var(--slate) }
 p { margin-top:.55rem; max-width:80ch }
 button,select { padding:.54rem .8rem; color:var(--ink); border:1px solid #a8bcbc; border-radius:7px; background:white; font:600 .88rem/1.35 system-ui,sans-serif }
 button { cursor:pointer }
+button[aria-pressed="true"] { color:white; background:var(--teal) }
 button:hover, select:hover { border-color:var(--teal) }
 button:focus-visible, select:focus-visible,input:focus-visible { outline:3px solid #529ed7 }
 #play { background:var(--ink); color:white; min-width:82px }
@@ -47,7 +48,16 @@ article { padding:clamp(12px,1.5vw,22px) }
 .details strong { display:block; font-size:1.23rem; font-variant-numeric:tabular-nums }
 .sample { min-height:1.5rem; font-weight:550; font-size:.88rem }
 .terminal { border-top:1px solid var(--edge); padding-top:11px; font-size:.84rem; font-variant-numeric:tabular-nums }
-footer { font-size:.84rem; padding:18px 2px }
+footer { font-size:.84rem; padding:18px 2px; overflow-wrap:anywhere }
+details { margin-top:16px; font-size:.91rem }
+summary { cursor:pointer; font-weight:660; color:var(--ink) }
+.table { overflow-x:auto }
+table { width:100%; margin-top:12px; border-collapse:collapse; font-variant-numeric:tabular-nums }
+th,td { border-bottom:1px solid var(--edge); text-align:right; padding:.45rem; white-space:nowrap }
+th:first-child { text-align:left }
+td:nth-child(2) { width:30%; min-width:110px }
+.bar { min-width:3.5rem; display:flex; gap:.6rem; align-items:center; justify-content:space-between }
+.bar i { display:block; height:8px; border-radius:2px; background:var(--teal) }
 footer p { max-width:105ch }
 @media (max-width:910px) { main{grid-template-columns:1fr} .legend{gap:.8rem} .panel{padding:14px} }
 @media (max-width:460px) { .details strong{font-size:1rem} .label{font-size:.63rem} .buttons{gap:6px} select{min-width:0} }
@@ -67,6 +77,7 @@ footer p { max-width:105ch }
       <button id="start">Start</button>
       <button id="horizon">5 s</button>
       <button id="end">Finish</button>
+      <button id="focus" aria-pressed="false">Zoom to goal</button>
     </div>
     <div class="legend">
       <span><i class="key"></i>Simulated</span><span><i class="key est"></i>Estimated</span>
@@ -80,10 +91,20 @@ footer p { max-width:105ch }
   <small id="caption"></small>
 </section>
 <main id="cards"></main>
+<details id="overview" hidden>
+  <summary id="comparison"></summary>
+  <p id="interval"></p>
+  <div class="table">
+    <table>
+      <thead><tr><th>Reader</th><th>Arrivals</th><th>Strikes</th><th>Later holds</th><th>Unsettled</th></tr></thead>
+      <tbody id="totals"></tbody>
+    </table>
+  </div>
+</details>
 <footer>
-  <p id="plan-note">The dark mark on the dotted plan shows the timed target. The ring at the destination has an 80 mm radius. Arrows show heading. Both maps use the same scale, with positive X to the right and positive Y up. The display samples every 100 ms.</p>
+  <p id="plan-note">The dark mark on the dotted plan shows the timed target. The ring at the destination has an 80 mm radius. Each arrow ends at a position marker. Lines follow the vehicle center. The physical contact check uses the entire articulated fixture. Both maps use the same scale, with positive X to the right and positive Y up. The display samples every 100 ms.</p>
   <p id="cameras">Camera strips show filled dots for optical support, open circles for other delivered pairs and crosses for missing scheduled pairs. The 5 Hz filter counts a nonzero camera update. The 10 Hz filter counts available measurements. The vertical line tracks replay time. A red tick marks first contact above 1 N.</p>
-  <p>Arrival requires the position and heading limits, a settled final 200 ms, no hold and no non-tire strike. A hold suppresses requests. Displayed positions continue through the coast. These examples are selected for review. Use the complete paired results to compare policies.</p>
+  <p>Arrival requires at most 80 mm of position error and 0.08 rad of heading error, with speed at most 0.025 m/s and yaw rate at most 0.04 rad/s over the final 200 ms, no hold and no non-tire strike. A hold suppresses requests. Displayed positions continue through the coast. These examples are selected for review. Use the complete paired results to compare policies.</p>
   <p id="source"></p>
 </footer>
 <script type="application/json" id="data">__MEASUREMENTS__</script>
@@ -92,7 +113,17 @@ footer p { max-width:105ch }
 const el=id=>document.getElementById(id);
 const payload=JSON.parse(el("data").textContent);
 const followup=payload.study==="velocity";
-const armNames={weighted:"Weighted · 5 Hz",precision:"Precision · 5 Hz",targeted:"Targeted · 10 Hz"};
+const armNames={weighted:"Weighted · 5 Hz",precision:"Precision · 5 Hz",targeted:"Targeted · 10 Hz",targeted_native:"Targeted native · 10 Hz",incumbent:"Incumbent · 10 Hz",direct:"Direct · 5 Hz",local:"Local · No camera",keyframe:"Keyframe · 5 Hz"};
+if(payload.overview){
+  const d=payload.overview;
+  const verdict=payload.pilot?"Pilot only":d.advance?"Another simulation warranted":"Criteria missed";
+  const group=followup?"two combined panels":"combined panel";
+  el("overview").hidden=false;
+  el("comparison").textContent=d.n+" requests · "+d.arms[0].success+" vs "+d.arms[1].success+" arrivals · "+verdict+" · Compare all readers";
+  const names=followup?"Weighted minus Precision":"Precision minus Targeted";
+  el("interval").textContent=names+" on the "+group+" has a paired 95% interval of "+d.interval.map(v=>(100*v).toFixed(1)).join(" to ")+" percentage points. Each reader shares "+(d.n-d.starts)+" launch refusals. Other appearance tests also enter the decision.";
+  el("totals").innerHTML=d.arms.map(a=>'<tr><th scope="row">'+armNames[a.id]+'</th><td><div class="bar"><i style="width:'+Math.round(100*a.success/d.n)+'%"></i>'+a.success+'</div></td><td>'+a.strike+'</td><td>'+a.held_after_start+'</td><td>'+a.unsettled+'</td></tr>').join("");
+}
 const labels=followup?{gains:"Weighted arrival only",losses:"Precision arrival only",added:"Weighted strike only",removed:"Precision strike only"}:{gains:"5 Hz arrival only",losses:"10 Hz arrival only",added:"5 Hz strike only",removed:"10 Hz strike only",departure:"Departure",failure:"5 Hz failure"};
 if(followup){
   el("heading").textContent="Can stereo help estimate speed?";
@@ -100,7 +131,7 @@ if(followup){
 }
 const clock=el("frame");
 const colors={ink:"#102f3b",teal:"#006965",amber:"#a45306",slate:"#59727b",red:"#a13129"};
-let active, scale, timer;
+let active, scale, timer, focused=false;
 if(payload.pilot) el("type").textContent+=" · Pilot only";
 el("source").textContent="Source comparison "+payload.source.slice(0,16)+" · Offline simulation only";
 payload.cases.forEach((s,i)=>{
@@ -112,21 +143,27 @@ const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const line=(x,y,X,Y,c,w=1)=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+c+'" stroke-width="'+w+'"/>';
 const circle=(x,y,r,fill,stroke="none",w=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>';
 function limits(s){
-  const pts=[...s.plan,...s.runs.flatMap(r=>[...r.actual,...r.estimate])];
-  for(const p of s.terrain) pts.push([p.x-p.half_length,p.y-p.half_width],[p.x+p.half_length,p.y+p.half_width]);
+  const at=focused?60:0;
+  const pts=[...s.plan.slice(at),...s.runs.flatMap(r=>[...r.actual.slice(at),...r.estimate.slice(at)])];
+  if(focused){
+    const [u,v]=s.plan[82];
+    pts.push([u-.30,v-.2],[u+.30,v+.2]);
+  } else for(const p of s.terrain) pts.push([p.x-p.half_length,p.y-p.half_width],[p.x+p.half_length,p.y+p.half_width]);
   const lo=[0,1].map(i=>Math.min(...pts.map(p=>p[i])));
   const hi=[0,1].map(i=>Math.max(...pts.map(p=>p[i])));
-  const k=Math.min(574/(hi[0]-lo[0]),244/Math.max(1,hi[1]-lo[1]));
+  const k=Math.min(574/(hi[0]-lo[0]),244/Math.max(focused ? 0.4 : 1,hi[1]-lo[1]));
   return {k,x:a=>320+k*(a-(lo[0]+hi[0])/2),y:b=>160-k*(b-(lo[1]+hi[1])/2)};
 }
 function plot(r,t){
   const {k,x,y}=scale;
-  const trace=(points,color,width,style="")=>'<polyline fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-dasharray="'+style+'" points="'+points.map(p=>x(p[0])+","+y(p[1])).join(" ")+'"/>';
-  const arrow=(p,c)=>'<path d="M 14 0 L -9 7 L -5 0 L -9 -7 Z" fill="'+c+'" stroke="white" stroke-width="1.5" transform="translate('+x(p[0])+' '+y(p[1])+') rotate('+(-p[2]*180/Math.PI)+')"/>';
+  const trace=(points,color,width,style="none")=>'<polyline fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-dasharray="'+style+'" points="'+points.map(p=>x(p[0])+","+y(p[1])).join(" ")+'"/>';
+  const arrow=(p,c)=>'<path d="M 0 0 L -20 8 L -15 0 L -20 -8 Z" fill="'+c+'" stroke="white" stroke-width="1.5" transform="translate('+x(p[0])+' '+y(p[1])+') rotate('+(-p[2]*180/Math.PI)+')"/>';
   let svg="";
-  for(let i=-20;i<32;i++){
-    svg+=line(x(i/2),0,x(i/2),320,"#e1ebea");
-    svg+=line(0,y(i/2),640,y(i/2),"#e1ebea");
+  const unit=focused ? 0.1 : 0.5;
+  for(let i=-50;i<76;i++){
+    const u=x(i*unit), v=y(i*unit);
+    if(u>=0 && u<=640) svg+=line(u,0,u,320,"#e1ebea");
+    if(v>=0 && v<=320) svg+=line(0,v,640,v,"#e1ebea");
   }
   for(const p of active.terrain){
     svg+='<rect x="'+x(p.x-p.half_length)+'" y="'+y(p.y+p.half_width)+'" width="'+2*p.half_length*k+'" height="'+2*p.half_width*k+'" fill="#e8ddcb" stroke="#9c8466"/>';
@@ -138,8 +175,9 @@ function plot(r,t){
   svg+=trace(r.actual.slice(0,t+1),colors.teal,4)+trace(r.estimate.slice(0,t+1),colors.amber,2.7,"7 4");
   svg+=line(x(real[0]),y(real[1]),x(est[0]),y(est[1]),colors.amber,1.5);
   svg+=arrow(est,colors.amber)+arrow(real,colors.teal);
-  svg+=line(18,302,18+k*.5,302,colors.slate,2);
-  svg+='<text x="18" y="294" fill="'+colors.slate+'">0.5 m</text>';
+  for(const [p,c] of [[est,colors.amber],[real,colors.teal]]) svg+=circle(x(p[0]),y(p[1]),4,c,"white",1);
+  svg+=line(18,302,18+k*unit,302,colors.slate,2);
+  svg+='<text x="18" y="294" fill="'+colors.slate+'">'+unit+' m</text>';
   return svg;
 }
 function rail(r,t){
@@ -178,8 +216,15 @@ function describeVelocity(r,t){
   const memory=v.age_ms>0?" · Historical pair "+v.age_ms+" ms old":"";
   return when+" · "+names[v.code]+" · Forward speed "+v.before.toFixed(3)+" → "+speed+memory;
 }
+function focusView(on){
+  focused=on;
+  el("focus").setAttribute("aria-pressed",String(on));
+  el("focus").textContent=on?"Full track":"Zoom to goal";
+  scale=limits(active);
+}
 function update(){
   const t=Number(clock.value);
+  if(focused && t<60) focusView(false);
   el("time").textContent=(t/10).toFixed(1)+" s";
   active.runs.forEach((r,i)=>{
     const z=r.outcome;
@@ -205,7 +250,7 @@ function stop(){
 function select(){
   stop();
   active=payload.cases[Number(el("case").value)];
-  scale=limits(active);
+  focusView(false);
   const x=active.lost;
   const gap=x.length===83?"No motion imagery":x.length?"Missing exposure slots from "+(x[0]/10).toFixed(1)+" to "+(x[x.length-1]/10).toFixed(1)+" s":"All scheduled images available";
   el("caption").textContent=gap+" · Steering every 200 ms · Zero request after 7.2 s";
@@ -224,6 +269,12 @@ function select(){
   update();
 }
 el("case").onchange=select;
+el("focus").onclick=()=>{
+  stop();
+  if(!focused) clock.value=82;
+  focusView(!focused);
+  update();
+};
 clock.oninput=()=>{stop();update()};
 for(const [key,t] of [["start",0],["horizon",50],["end",82]]){
   el(key).onclick=()=>{stop();clock.value=t;update()};
