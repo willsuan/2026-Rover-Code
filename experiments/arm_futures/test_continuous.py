@@ -129,6 +129,20 @@ def test_early_failure_and_no_observation_remain_in_every_denominator():
         assert negative["wrong_tool"] and sum(negative.values()) == 1
 
 
+def test_checked_radial_clips_are_counted_in_a_canonical_report():
+    from . import command_trial as T, command_score, continuous as P
+    from rover_replay.records import canonical
+
+    v = dict(verified=True, mechanical=True, error_mm=0.0, elapsed_ms=400)
+    decision = dict(index=0, checked=1, fraction=1.0, raw_mm=[P.RADIUS_MM + 1, 0])
+    row = dict(status="selected", rollouts=[v], choices={"inverse": decision})
+    stats = command_score.stats(
+        [row], "inverse", np.zeros((1, len(T.EVENTS)), np.uint8)
+    )
+    assert stats["screen"]["radial_clip"] == 1
+    assert b'"radial_clip":1' in canonical(stats)
+
+
 def test_held_archive_keeps_the_original_scene_index(monkeypatch):
     from . import command_trial as T
 
