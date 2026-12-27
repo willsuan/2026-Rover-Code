@@ -20,6 +20,7 @@ ABSORBANCE_ROWS = {
 }
 MINERAL_DECISIONS = "295f28733e942a36af7062d08e7be1f6fef06d6fae6a948f0613e30151681314"
 WATER_ROWS = "9d3dc2472e8d5e4b7548dd856cc9f804a76b22874f79688f3cd177c9097376fa"
+STREAM_ROWS = "76fafd15373c87cadbecdc4676128c1e8b5ff61387c686dbd57e8001d5db43dc"
 HERE = Path(__file__).resolve().parent
 
 
@@ -65,7 +66,9 @@ def reference_data(path):
     return {"sources": sources, "records": records}
 
 
-def build(output, absorbance=None, minerals=None, soil=True, catalog=None, water=None):
+def build(
+    output, absorbance=None, minerals=None, soil=True, catalog=None, water=None, streams=None
+):
     data = {}
     if absorbance:
         study = asset(absorbance, "format", "harvey-absorbance-1")
@@ -135,6 +138,14 @@ def build(output, absorbance=None, minerals=None, soil=True, catalog=None, water
             if abs(rmse - trial["overall"]["rmse"]) > 5.1e-7:
                 raise ValueError("Water predictions disagree with the published study summary")
         data["water"] = {"report": review, "points": points}
+    if streams:
+        readings = asset(streams, "format", "hf459-readings-1")
+        if reference.digest(readings) != STREAM_ROWS:
+            raise ValueError("Expected the 96 reviewed Harvard Forest records")
+        report = asset(HERE / "stream_study/summary.json", "schema", "hf459-transfer-v1")
+        if any(readings[k] != report[k] for k in ("attribution", "license", "source")):
+            raise ValueError("Expected matching Harvard Forest attribution")
+        data["streams"] = {"observations": readings, "report": report}
     if soil:
         data["soil"] = asset(HERE / "soil_study/summary.json", "schema", "soil-transfer-v1")
         data["soilModels"] = asset(HERE / "soil_models/summary.json", "schema", "soil-models-v1")
@@ -179,6 +190,15 @@ if __name__ == "__main__":
     p.add_argument(
         "--water", type=Path, help="Paired observations and holdout estimates from water_study"
     )
+    p.add_argument("--streams", type=Path, help="Harvard Forest optical export from stream_study")
     p.add_argument("--no-soil", action="store_true", help="Omit the grouped transfer summary")
     args = p.parse_args()
-    build(args.out, args.absorbance, args.minerals, not args.no_soil, args.catalog, args.water)
+    build(
+        args.out,
+        args.absorbance,
+        args.minerals,
+        not args.no_soil,
+        args.catalog,
+        args.water,
+        args.streams,
+    )

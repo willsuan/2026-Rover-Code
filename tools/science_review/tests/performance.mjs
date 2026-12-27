@@ -42,6 +42,15 @@ try {
         p95_ms: times[Math.ceil(0.95 * rounds) - 1],
       };
     }
+    const streamFolds = S.assets.streams
+      ? measure(150, () =>
+          globalThis.RoverStreamFit.replay(
+            S.assets.streams.observations.rows,
+            "new_brook_2025",
+            250,
+          ),
+        )
+      : null;
     const parseSmall = measure(140, () => T.parse(row));
     const parseLarge = measure(20, () => T.parse(full));
     const trace = T.parse(full);
@@ -73,6 +82,7 @@ try {
     S.desk(false);
     const render = performance.now() - now;
     return {
+      streamFolds,
       parse2048: parseSmall,
       parse50000: parseLarge,
       envelope,

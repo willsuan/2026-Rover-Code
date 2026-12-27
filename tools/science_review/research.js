@@ -22,7 +22,35 @@
      </div>
    </article>
    <article class="panel pad">
-     <h2>What the papers actually tested</h2>
+     <h2>Can a database identify a mixture?</h2>
+     ${paper(
+       "Brown et al. · 1995",
+       "https://opg.optica.org/as/abstract.cfm?uri=as-49-7-1022",
+       "A guided UV–visible search of 200 reference compounds found both ingredients in 12 of 15 two-component mixtures, one in two cases and neither in one. It found all three in one of two three-component examples.",
+       "Small mixtures from a defined library can be tractable. The study leaves generalization to unknown soil open.",
+     )}
+     ${paper(
+       "Herzler et al. · 2003",
+       "https://pubmed.ncbi.nlm.nih.gov/12820746/",
+       "Of 2,682 separate substances in one database, only 60.4% had a unique UV spectrum under the authors’ similarity rule. Adding chromatographic retention information raised that to 84.2%.",
+       "Distinct materials can look identical even before mixing. The percentages describe that library and rule. They do not measure rover accuracy.",
+     )}
+     ${paper(
+       "Serag et al. · 2025",
+       "https://www.nature.com/articles/s41598-025-89187-7",
+       "Neural networks estimated concentrations of three specified ingredients from UV data. The authors report R² of 0.9997–0.9998 for 20 independently prepared validation mixtures after training on 25 mixtures.",
+       "The three ingredients were specified before fitting. This tests concentration estimates within a controlled system. It cannot tell us which unknown ingredients occur in a field sample.",
+     )}
+   </article>
+   <article class="panel pad">
+     <h2>What the field studies actually tested</h2>
+     ${paper(
+       "Fichot et al. · 2026",
+       "https://harvardforest1.fas.harvard.edu/exist/apps/datasets/showData.html?id=HF459",
+       "The HF459 archive includes stream absorption curves and independent dissolved carbon results. We matched 96 readings by laboratory, station and date.",
+       "In our test on 24 readings from a later year at a different brook, full-spectrum ridge lost to a 254 nm line. Partial least squares gave the lowest error of eight planned fits, but three estimates were negative. " +
+         (assets.streams ? '<a href="#lab/streams">Refit on the published measurements →</a>' : ""),
+     )}
      ${paper(
        "Li et al. · 2026",
        "https://soil.copernicus.org/articles/12/1307/2026/soil-12-1307-2026.html#section3",
@@ -35,6 +63,7 @@
        "A soil study using an Ocean Optics USB4000 reported R² of 0.86 and RMSE of 2.10 g/dm³ for organic matter. It combined the instrument with a second infrared spectrometer and modeled 437–2149 nm reflectance.",
        "Even the same device name can refer to a substantially different measurement. Check the full optical system and the validation split.",
      )}
+     <details id="opticalPapers"><summary>Seven more studies on water, optical interference and soil</summary>
      ${paper(
        "Avagyan et al. · 2014",
        "https://pure.mpg.de/rest/items/item_2044972_2/component/file_2044971/content#page=7",
@@ -79,6 +108,7 @@
        "In natural mineral dust, some important distinguishing features were in the shortwave infrared. Reflectance and X-ray diffraction supplied complementary information.",
        "A more complex classifier cannot recover spectral features the instrument never observed.",
      )}
+     </details>
    </article>
    <article class="panel pad">
      <h2>Where our models failed</h2>

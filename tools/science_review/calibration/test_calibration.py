@@ -127,6 +127,10 @@ class Calibration(unittest.TestCase):
         self.assertEqual(report["specimens"], 12)
         self.assertEqual(report["independent_blocks"], 4)
         self.assertLess(report["pooled"]["single_band"]["mae"], 1e-12)
+        self.assertEqual(report["format"], "water-doc-evaluation-2")
+        self.assertEqual(report["pls_max_components"], 2)
+        self.assertLess(report["pooled"]["pls2"]["mae"], 1e-12)
+        self.assertEqual(report["pooled"]["pls2"]["negative_estimates"], 0)
         self.assertGreater(report["pooled"]["mean"]["mae"], 1.0)
         self.assertEqual(sum(f["test"] for f in report["groups"]), 12)
         self.assertNotIn("physical0", out.read_text(encoding="utf-8"))
@@ -239,7 +243,7 @@ class Calibration(unittest.TestCase):
         for result in (before, after):
             self.assertEqual(len(result["groups"]), 4)
         i = next(i for i, g in enumerate(before["groups"]) if g["held_out"]["site"] == ["site0"])
-        for key in ("mean", "single_band", "ridge"):
+        for key in ("mean", "single_band", "ridge", "pls2"):
             self.assertAlmostEqual(
                 after["groups"][i]["errors"][key]["bias"],
                 before["groups"][i]["errors"][key]["bias"] - 100,
@@ -247,9 +251,34 @@ class Calibration(unittest.TestCase):
         x = np.array([[i, 0.0] for i in range(4)])
         y = x[:, 0]
         pred, fit = study.estimate(x, y, np.array([[2.0, 4.0], [1e6, 1e6]]), 1)
-        self.assertEqual(fit, {"single_band_constant": True, "ridge_channels": 1})
+        self.assertEqual(
+            fit, {"single_band_constant": True, "ridge_channels": 1, "pls_components": 1}
+        )
+        np.testing.assert_allclose(pred["pls2"], [2.0, 1e6])
         self.assertAlmostEqual(pred["single_band"][0], 1.5)
         self.assertAlmostEqual(pred["ridge"][0], 1.5 + 0.5 * 4 / 5)
+
+    def test_rank_zero_pls_falls_back_to_training_mean(self):
+        x = np.ones((6, 3))
+        y = np.arange(6, dtype=float)
+        for train in [x, np.outer([1, 2, 3, 3, 2, 1], x[0])]:
+            outputs, fit = study.estimate(train, y, np.full((3, 3), 42.0), 0)
+            np.testing.assert_equal(outputs["pls2"], np.full(3, y.mean()))
+            self.assertEqual(fit["pls_components"], 0)
+
+    def test_two_pls_directions_agree_with_independent_subspace_solve(self):
+        rng = np.random.default_rng(312)
+        x, y, z = rng.normal(size=(14, 17)), rng.normal(size=14), rng.normal(size=(8, 17))
+        a, b = x - x.mean(0), y - y.mean()
+        first = a.T @ b
+        directions = np.column_stack([first, a.T @ (a @ first)])
+        pred, info = study.estimate(x, y, z, 4)
+        self.assertEqual(info["pls_components"], 2)
+        beta = np.linalg.lstsq(a @ directions, b, rcond=None)[0]
+        expected = y.mean() + (z - x.mean(0)) @ directions @ beta
+        np.testing.assert_allclose(pred["pls2"], expected, atol=1e-12)
+        more, _ = study.estimate(x, y, np.vstack((z, 1000 * z)), 4)
+        np.testing.assert_allclose(more["pls2"][: len(z)], expected, atol=1e-12)
 
 
 if __name__ == "__main__":

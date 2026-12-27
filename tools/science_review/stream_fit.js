@@ -1,0 +1,87 @@
+// Offline replay restricted to the reviewed HF459 public records.
+// The fitted function receives optical coefficients alone when predicting.
+(function () {
+  "use strict";
+  const starts = [250, 280, 300, 350, 420];
+  const modes = ["new_brook_2025", "same_brooks_2025", "new_brook_all_years"];
+  const brook = (r) => (r.station === "nb" ? "Nelson" : "Arthur");
+  function dot(a, b) {
+    let out = 0;
+    for (let j = 0; j < a.length; j++) out += a[j] * b[j];
+    return out;
+  }
+  function add(dest, v, factor) {
+    for (let j = 0; j < dest.length; j++) dest[j] += v[j] * factor;
+  }
+  function project(x, weights, n) {
+    const dest = new Float64Array(n);
+    for (let i = 0; i < x.length; i++) add(dest, x[i], weights[i]);
+    return dest;
+  }
+  function fit(train, start) {
+    const offset = start - 250,
+      n = 701 - start;
+    const mean = new Float64Array(n);
+    let c = 0;
+    for (const r of train) {
+      c += r.lab / train.length;
+      for (let j = 0; j < n; j++) mean[j] += r.values[j + offset] / train.length;
+    }
+    const centered = (values) => {
+      const x = new Float64Array(n);
+      for (let j = 0; j < n; j++) x[j] = values[j + offset] - mean[j];
+      return x;
+    };
+    const x = train.map((r) => centered(r.values)),
+      y = Float64Array.from(train, (r) => r.lab - c);
+    const scale = Math.sqrt(dot(y, y) * x.reduce((s, a) => s + dot(a, a), 0));
+    const steps = [];
+    for (let k = 0; k < 2; k++) {
+      const w = project(x, y, n),
+        norm = Math.sqrt(dot(w, w));
+      if (norm <= Number.EPSILON * Math.max(n, x.length) * scale) break;
+      for (let j = 0; j < n; j++) w[j] /= norm;
+      const t = Float64Array.from(x, (r) => dot(w, r)),
+        denom = dot(t, t);
+      const beta = dot(t, y) / denom,
+        p = project(x, t, n);
+      for (let j = 0; j < n; j++) p[j] /= denom;
+      steps.push({ w, beta, p });
+      for (let i = 0; i < x.length; i++) add(x[i], p, -t[i]);
+      add(y, t, -beta);
+    }
+    return (values) => {
+      const q = centered(values);
+      let result = c;
+      for (const { w, beta, p } of steps) {
+        const t = dot(q, w);
+        result += t * beta;
+        add(q, p, -t);
+      }
+      return result;
+    };
+  }
+  function replay(rows, mode, start) {
+    if (!modes.includes(mode) || !starts.includes(start)) throw Error("Unknown public comparison");
+    const later = (r) => r.date >= "2025-01-01";
+    const across = mode !== "same_brooks_2025",
+      future = mode !== "new_brook_all_years";
+    const splits = across ? ["Arthur", "Nelson"] : ["All"];
+    return splits.flatMap((name) => {
+      const training = rows.filter((r) => (!across || brook(r) !== name) && (!future || !later(r)));
+      const testing = rows.filter((r) => (!across || brook(r) === name) && (!future || later(r)));
+      if (!training.length || !testing.length) throw Error("Missing training or test group");
+      const predict = fit(training, start);
+      return testing.map((r) => ({
+        key: r.station + "-" + r.date,
+        row: r,
+        brook: brook(r),
+        estimate: predict(r.values),
+        n: training.length,
+      }));
+    });
+  }
+  const api = Object.freeze({ replay, starts: Object.freeze(starts), modes: Object.freeze(modes) });
+  if (typeof module === "object") module.exports = api;
+  else globalThis.RoverStreamFit = api;
+})();

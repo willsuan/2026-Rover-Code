@@ -32,6 +32,7 @@ Files are limited to 4 MiB and 50,000 rows each. A review supports up to 48 samp
 | Does soil prediction travel? | On 386 Swiss laboratory measurements, visible-band ridge error rose from 2.42 to 3.37 g/kg when whole fields were held out. | [Geographic transfer](soil_study/README.md) |
 | Does added model complexity help? | Tuning on entire fields, nonlinear ridge reduced visible pooled error by 1.4% relative to linear ridge while raising the worst field error from 4.43 to 5.43 g/kg. | [Exploratory follow-up](soil_models/README.md) |
 | What about an optical estimate of dissolved carbon? | On Finnish peatland water, single-band linear error was 6.66 mg/L for runoff and 18.46 mg/L for porewater. A nonlinear monotone fit scored 12.70 mg/L on porewater. The input units are cm⁻¹. | [Water comparison](water_study/README.md) |
+| How much does UV help? | Partial least squares gave 1.58 mg/L RMSE on 24 later readings from a held-out brook. Three estimates were negative. In an exploratory visible-only comparison the error rose to 4.08 mg/L. The UV range view refits the model from 96 measured curves. | [Harvard Forest streams](stream_study/README.md) |
 | Can an automatic quality alarm replace visual review? | A synthetic-only detector flagged 18.6% of unfamiliar clean curves. It is excluded from the sample workflow. | [Quality study](quality_study/README.md) |
 | Where does the reference data live? | The optional [SQLite catalog](library/README.md) has 190 measured spectra, 58,830 values and separate query and training roles. The app lets you search and export a record with its labels. | [Schema](library/schema.sql) |
 
@@ -39,19 +40,21 @@ These are different optical measurements and different targets. The results are 
 
 ### Evaluate a defined target on team data
 
-The [optional calibration tool](calibration/README.md) pairs review packets with independent laboratory results for **dissolved organic carbon in water**. This is a possible research target if the team has compatible data. The tool evaluates a training mean, predeclared single wavelength and ridge model on entire groups connected by site, run or session. It keeps one chosen reading per specimen, rejects simulations, checks for duplicate curves, keeps labels out of the optical features and writes an aggregate report. It does not deploy a model. Only synthetic tests have been run through this path.
+The [optional calibration tool](calibration/README.md) pairs review packets with independent laboratory results for **dissolved organic carbon in water**. This is a possible research target if the team has compatible data. The tool evaluates a training mean, predeclared single wavelength, ridge regression and two-component partial least squares on entire groups connected by site, run or session. It keeps one chosen reading per specimen, rejects simulations, checks for duplicate curves, keeps labels out of the optical features and writes an aggregate report. It does not deploy a model. Only synthetic tests have been run through this path.
 
 Decide what quantity, units, type of material and error the team can defend before examining model scores. Verify the actual optical configuration and native export. Keep independent specimens, site and session IDs and separate lab values. Multiple heights do not increase the number of independent specimens. A model that only works on familiar sites should stay a research example.
 
 ## Build with the optional public data
 
-Use a clean Python 3.11 environment and the pinned [requirements](requirements.txt). Get the exact source releases from the [mineral study](mineral_study/README.md), [absorbance study](absorbance_study/README.md) and [water study](water_study/README.md). Keep them outside the checkout. Set `USGS_SPLIB07A` to the USGS ZIP, `ROVER_HARVEY_WORKBOOK` to the original XLSX, and `WATER` to the directory containing the two Finnish source files. Choose an empty output directory `OUT` outside the repository. Run from the repository root.
+Use a clean Python 3.11 environment and the pinned [requirements](requirements.txt). Get the exact source releases from the [mineral study](mineral_study/README.md), [absorbance study](absorbance_study/README.md), [water study](water_study/README.md) and [stream study](stream_study/README.md). Keep them outside the checkout. Set `USGS_SPLIB07A` to the USGS ZIP, `ROVER_HARVEY_WORKBOOK` to the original XLSX, `WATER` to the directory containing the two Finnish source files and `ROVER_STREAM_SOURCES` to the directory with the six HF459 CSVs. Choose an empty output directory `OUT` outside the repository. Run from the repository root.
 
 ```sh
 python -m pip install -r tools/science_review/requirements.txt
 s=tools/science_review
 export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1
-export USGS_SPLIB07A ROVER_HARVEY_WORKBOOK
+export USGS_SPLIB07A ROVER_HARVEY_WORKBOOK ROVER_STREAM_SOURCES
+export ROVER_STREAM_EXAMPLES="$OUT/streams.json"
+export ROVER_STREAM_PREDICTIONS="$OUT/stream-predictions.csv"
 export ROVER_MINERAL_EXAMPLES="$OUT/minerals.json"
 export ROVER_HARVEY_EXAMPLES="$OUT/absorbance.json"
 export ROVER_WATER_EXAMPLES="$OUT/water.json"
@@ -59,11 +62,12 @@ export ROVER_CATALOG="$OUT/reference.sqlite3"
 python -B "$s/mineral_study/study.py" "$USGS_SPLIB07A" --verify "$s/mineral_study/metrics.json" --examples "$ROVER_MINERAL_EXAMPLES"
 python -B "$s/absorbance_study/study.py" "$ROVER_HARVEY_WORKBOOK" --examples "$ROVER_HARVEY_EXAMPLES"
 python -B "$s/water_study/water.py" "$WATER" --check --examples "$ROVER_WATER_EXAMPLES"
+python -B -m tools.science_review.stream_study.study "$ROVER_STREAM_SOURCES" --check --examples "$ROVER_STREAM_EXAMPLES" --predictions "$ROVER_STREAM_PREDICTIONS"
 python -B "$s/library/catalog.py" build "$ROVER_MINERAL_EXAMPLES" "$ROVER_HARVEY_WORKBOOK" "$ROVER_CATALOG"
-python -B "$s/build.py" --minerals "$ROVER_MINERAL_EXAMPLES" --absorbance "$ROVER_HARVEY_EXAMPLES" --water "$ROVER_WATER_EXAMPLES" --catalog "$ROVER_CATALOG"
+python -B "$s/build.py" --minerals "$ROVER_MINERAL_EXAMPLES" --absorbance "$ROVER_HARVEY_EXAMPLES" --water "$ROVER_WATER_EXAMPLES" --catalog "$ROVER_CATALOG" --streams "$ROVER_STREAM_EXAMPLES"
 ```
 
-Only pass local, trusted study exports to the builder. Optional study exports include reference answers and training data. Keep them separate from field input. The application checks pinned observations and discrete decisions and embeds frozen teaching models. The mixture estimates are recomputed on the device. Mineral decisions and held-out water points are replayed. The two soil comparisons use recorded aggregate scores. No generated database or raw measurement files are required for normal repository builds.
+Only pass local, trusted study exports to the builder. Optional study exports include reference answers and training data. Keep them separate from field input. The application checks pinned observations and discrete decisions and embeds frozen teaching models. The browser recomputes mixture estimates and fits two-component partial least squares on the Harvard Forest study. Mineral decisions and held-out Finnish water points are replayed. The two soil comparisons use recorded aggregate scores. No generated database or raw measurement files are required for normal repository builds.
 
 ## Test
 
@@ -81,4 +85,4 @@ To exercise the two smaller builds as well, generate them with `--out tools/scie
 
 The browser workflow checks a visit, file import, incorrect units and IDs, correction, overlays, byte-for-byte export, return record, save and recovery from altered data. Preview runs across three viewport sizes. Timing uses synthetic packets and labeled teaching examples. Missing public source files cause explicitly marked skips for the associated unit tests. Study READMEs document full regeneration of published-data results.
 
-**Data terms.** Software is covered by the repository [license](../../LICENSE). Public source measurements and adapted datasets retain their own terms. The USGS subset is CC0 1.0, the Harvey teaching examples are CC BY-NC-SA 4.0, and the Swiss and Finnish data are CC BY 4.0. Retain the study-specific citations, transformation notes and licenses with any shared data. The full public-data build includes noncommercial teaching material.
+**Data terms.** Software is covered by the repository [license](../../LICENSE). Public source measurements and adapted datasets retain their own terms. The USGS subset and Harvard Forest streams are CC0 1.0, the Harvey teaching examples are CC BY-NC-SA 4.0, and the Swiss and Finnish data are CC BY 4.0. Retain the study-specific citations, transformation notes and licenses with any shared data. The full public-data build includes noncommercial teaching material.

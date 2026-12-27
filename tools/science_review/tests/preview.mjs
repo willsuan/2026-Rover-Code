@@ -28,6 +28,7 @@ try {
       ["lab/minerals", "#mineralPlot svg"],
       ["lab/library", "#catalogPlot svg"],
       ["lab/water", "#waterSvg"],
+      ["lab/streams", "#streamPlot svg"],
       ["lab/fields", ".fieldtable"],
       ["desk", "#plotabsorbance svg"],
       ["debrief", ".debriefitem"],

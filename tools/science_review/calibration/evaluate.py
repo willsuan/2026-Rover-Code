@@ -12,6 +12,11 @@ import subprocess
 
 import numpy as np
 
+if __package__:
+    from .pls import response_path
+else:
+    from pls import response_path
+
 
 BRIDGE = Path(__file__).with_name("packets.cjs")
 KEY = ("run", "site", "sample_id", "scan_id", "trace_sha256")
@@ -130,7 +135,13 @@ def estimate(train, y, test, band):
         weights = np.linalg.solve(gram + np.eye(len(train)), target)
         kernel = np.einsum("ij,kj->ik", z, x) / x.shape[1]
         ridge += np.einsum("ij,j->i", kernel, weights)
-    return {"mean": baseline, "single_band": single, "ridge": ridge}, {
+    if np.any(keep):
+        path, components = response_path(train[:, keep], y, test[:, keep], 2)
+        pls = path[:, -1]
+    else:
+        pls, components = baseline.copy(), 0
+    return {"mean": baseline, "single_band": single, "ridge": ridge, "pls2": pls}, {
+        "pls_components": components,
         "single_band_constant": not bool(keep[band]),
         "ridge_channels": int(keep.sum()),
     }
@@ -184,16 +195,22 @@ def evaluate(paths, data, band_nm):
             }
             for name, values in estimates.items():
                 residual = values - y[held]
-                result["errors"][name] = metrics(residual)
+                result["errors"][name] = {
+                    **metrics(residual),
+                    "negative_estimates": int((values < 0).sum()),
+                }
                 errors.setdefault(name, []).extend(residual)
             scores.append(result)
         pooled = {k: metrics(np.asarray(v)) for k, v in errors.items()}
         for name in pooled:
+            pooled[name]["negative_estimates"] = sum(
+                s["errors"][name]["negative_estimates"] for s in scores
+            )
             pooled[name]["equal_group_mae"] = float(
                 np.mean([s["errors"][name]["mae"] for s in scores])
             )
     return {
-        "format": "water-doc-evaluation-1",
+        "format": "water-doc-evaluation-2",
         "scope": "Retrospective evaluation of user-declared labels. No independent provenance check.",
         "target": "dissolved organic carbon in water",
         "error_units": "mg/L",
@@ -204,6 +221,7 @@ def evaluate(paths, data, band_nm):
         "grid_nm": [axis[0], axis[-1]],
         "channels": len(axis),
         "ridge_penalty": 1.0,
+        "pls_max_components": 2,
         "labels_sha256": hashlib.sha256(data).hexdigest(),
         "packet_files": sorted(packet["packets"], key=lambda r: r["run"]),
         "pooled": pooled,

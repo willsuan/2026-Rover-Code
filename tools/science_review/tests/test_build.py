@@ -51,13 +51,14 @@ INPUTS = {
     "minerals": "ROVER_MINERAL_EXAMPLES",
     "absorbance": "ROVER_HARVEY_EXAMPLES",
     "water": "ROVER_WATER_EXAMPLES",
+    "streams": "ROVER_STREAM_EXAMPLES",
 }
 
 
 @pytest.fixture
 def sources():
     if not all(os.getenv(e) for e in INPUTS.values()):
-        pytest.skip("Set all four public export variables to check the full build")
+        pytest.skip("Set all five public export variables to check the full build")
     return {k: Path(os.environ[e]) for k, e in INPUTS.items()}
 
 
@@ -83,6 +84,9 @@ def test_complete_build_contains_original_data_but_no_lookup_predictions(tmp_pat
             assert ex["absorbance"] == subset
     assert len(data["water"]["points"]["runoff"]) == 665
     assert len(data["water"]["points"]["porewater"]) == 319
+    streams = data["streams"]["observations"]["rows"]
+    assert len(streams) == 96 and sum(len(r["values"]) for r in streams) == 43296
+    assert all(set(r) == {"station", "date", "lab", "values"} for r in streams)
 
 
 @pytest.mark.parametrize("key", list(INPUTS))
@@ -100,6 +104,8 @@ def test_compilation_refuses_changed_source_rows(tmp_path, sources, key):
         data = json.loads(sources[key].read_bytes())
         if key == "minerals":
             data["cases"][0]["actual"] = "different"
+        elif key == "streams":
+            data["rows"][0]["values"][4] += 0.1
         elif key == "water":
             data["runoff"][0]["uv"] += 0.1
         else:

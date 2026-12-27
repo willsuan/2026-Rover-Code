@@ -1884,3 +1884,55 @@ footer {
 .outsideUV {
   color: #cca4ff;
 }
+
+.streamBars {
+  display: grid;
+  gap: 3px;
+  margin: 16px 0;
+}
+.streamBars .streamRange {
+  display: grid;
+  grid-template-columns: 98px minmax(30px, 1fr) 42px;
+  gap: 13px;
+  align-items: center;
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 12px;
+  font: 13px/1.3 var(--mono);
+  text-align: left;
+  border-radius: 6px;
+  color: var(--ink);
+}
+.streamRange strong {
+  text-align: right;
+}
+.streamRange:hover {
+  background: var(--bg);
+}
+.streamRange[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--mint);
+}
+.streamRange .track {
+  display: block;
+  height: 9px;
+  border-radius: 3px;
+  background: #dce7e5;
+}
+.streamRange i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #5d817d;
+}
+.streamRange[aria-pressed="true"] i {
+  background: var(--mint);
+}
+@media (max-width: 460px) {
+  .streamBars .streamRange {
+    grid-template-columns: 76px minmax(16px, 1fr) 35px;
+    gap: 6px;
+    font-size: 11px;
+    padding: 7px 5px;
+  }
+}

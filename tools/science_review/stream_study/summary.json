@@ -1,0 +1,1495 @@
+{
+  "schema": "hf459-transfer-v1",
+  "source": "https://doi.org/10.6073/pasta/8c70d34ad58a58021dea56acf49e8523",
+  "attribution": "Fichot, Whittington, Hong, Kaiser & Ghosh (2026) · HF459 v1",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "splits": {
+    "new_brook_2025": {
+      "train_test_sizes": [
+        [
+          24,
+          16
+        ],
+        [
+          48,
+          8
+        ]
+      ],
+      "results": {
+        "All": {
+          "n": 24,
+          "models": {
+            "mean": {
+              "mae": 23.010494,
+              "rmse": 24.17116,
+              "bias": 11.683793,
+              "worst_absolute_error": 32.780929,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-16",
+                "lab": 38.134805,
+                "predicted": 5.353876
+              }
+            },
+            "uv254": {
+              "mae": 1.852852,
+              "rmse": 2.039334,
+              "bias": -0.863773,
+              "worst_absolute_error": 3.723294,
+              "negative_estimates": 3,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 21.186688
+              }
+            },
+            "visible420": {
+              "mae": 2.542844,
+              "rmse": 2.94884,
+              "bias": -0.828927,
+              "worst_absolute_error": 6.894323,
+              "negative_estimates": 6,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 24.357716
+              }
+            },
+            "two_band": {
+              "mae": 1.762628,
+              "rmse": 1.970521,
+              "bias": -1.477024,
+              "worst_absolute_error": 3.50278,
+              "negative_estimates": 3,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 30.595728
+              }
+            },
+            "visible_ridge": {
+              "mae": 2.241866,
+              "rmse": 4.490469,
+              "bias": 1.307453,
+              "worst_absolute_error": 16.466188,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 33.929581
+              }
+            },
+            "ridge": {
+              "mae": 1.439447,
+              "rmse": 3.088273,
+              "bias": 0.772552,
+              "worst_absolute_error": 11.286912,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 28.750306
+              }
+            },
+            "pls2": {
+              "mae": 1.371158,
+              "rmse": 1.581559,
+              "bias": -1.169031,
+              "worst_absolute_error": 2.090525,
+              "negative_estimates": 3,
+              "worst": {
+                "station": "au",
+                "date": "2025-01-14",
+                "lab": 1.444443,
+                "predicted": -0.646082
+              }
+            },
+            "gaussian": {
+              "mae": 15.437051,
+              "rmse": 17.565094,
+              "bias": 7.095396,
+              "worst_absolute_error": 30.446785,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-16",
+                "lab": 38.134805,
+                "predicted": 7.68802
+              }
+            },
+            "pls_from_280": {
+              "mae": 1.104969,
+              "rmse": 1.283225,
+              "bias": -0.946322,
+              "worst_absolute_error": 1.73199,
+              "negative_estimates": 2,
+              "worst": {
+                "station": "au",
+                "date": "2025-03-18",
+                "lab": 3.89757,
+                "predicted": 2.16558
+              }
+            },
+            "pls_from_300": {
+              "mae": 0.961231,
+              "rmse": 1.022406,
+              "bias": -0.511716,
+              "worst_absolute_error": 1.473151,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-03-18",
+                "lab": 6.995567,
+                "predicted": 5.522416
+              }
+            },
+            "pls_from_350": {
+              "mae": 1.687012,
+              "rmse": 1.982485,
+              "bias": 0.089411,
+              "worst_absolute_error": 4.557984,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-16",
+                "lab": 38.134805,
+                "predicted": 42.692789
+              }
+            },
+            "pls_from_420": {
+              "mae": 3.818964,
+              "rmse": 4.08326,
+              "bias": -1.014348,
+              "worst_absolute_error": 7.51763,
+              "negative_estimates": 9,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 41.616139
+              }
+            }
+          }
+        },
+        "Arthur": {
+          "n": 16,
+          "models": {
+            "mean": {
+              "mae": 26.020715,
+              "rmse": 26.40409,
+              "bias": 26.020715,
+              "worst_absolute_error": 29.893617,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "au",
+                "date": "2025-02-19",
+                "lab": 1.23413,
+                "predicted": 31.127748
+              }
+            },
+            "uv254": {
+              "mae": 2.336724,
+              "rmse": 2.378059,
+              "bias": -1.508391,
+              "worst_absolute_error": 3.723294,
+              "negative_estimates": 3,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 21.186688
+              }
+            },
+            "visible420": {
+              "mae": 3.062681,
+              "rmse": 3.336823,
+              "bias": -1.459408,
+              "worst_absolute_error": 6.894323,
+              "negative_estimates": 6,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 24.357716
+              }
+            },
+            "two_band": {
+              "mae": 2.116729,
+              "rmse": 2.136273,
+              "bias": -1.707192,
+              "worst_absolute_error": 2.313515,
+              "negative_estimates": 3,
+              "worst": {
+                "station": "al",
+                "date": "2025-01-14",
+                "lab": 3.930239,
+                "predicted": 1.616725
+              }
+            },
+            "visible_ridge": {
+              "mae": 2.498946,
+              "rmse": 5.304298,
+              "bias": 2.377803,
+              "worst_absolute_error": 16.466188,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 33.929581
+              }
+            },
+            "ridge": {
+              "mae": 1.579158,
+              "rmse": 3.647737,
+              "bias": 1.079428,
+              "worst_absolute_error": 11.286912,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 28.750306
+              }
+            },
+            "pls2": {
+              "mae": 1.80034,
+              "rmse": 1.873427,
+              "bias": -1.707138,
+              "worst_absolute_error": 2.090525,
+              "negative_estimates": 3,
+              "worst": {
+                "station": "au",
+                "date": "2025-01-14",
+                "lab": 1.444443,
+                "predicted": -0.646082
+              }
+            },
+            "gaussian": {
+              "mae": 16.899335,
+              "rmse": 18.229939,
+              "bias": 16.899335,
+              "worst_absolute_error": 24.18945,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "au",
+                "date": "2025-02-19",
+                "lab": 1.23413,
+                "predicted": 25.423581
+              }
+            },
+            "pls_from_280": {
+              "mae": 1.465619,
+              "rmse": 1.522495,
+              "bias": -1.3513,
+              "worst_absolute_error": 1.73199,
+              "negative_estimates": 2,
+              "worst": {
+                "station": "au",
+                "date": "2025-03-18",
+                "lab": 3.89757,
+                "predicted": 2.16558
+              }
+            },
+            "pls_from_300": {
+              "mae": 1.154873,
+              "rmse": 1.165286,
+              "bias": -0.911703,
+              "worst_absolute_error": 1.473151,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-03-18",
+                "lab": 6.995567,
+                "predicted": 5.522416
+              }
+            },
+            "pls_from_350": {
+              "mae": 1.301686,
+              "rmse": 1.343326,
+              "bias": -1.094716,
+              "worst_absolute_error": 2.170673,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-03-18",
+                "lab": 6.995567,
+                "predicted": 4.824893
+              }
+            },
+            "pls_from_420": {
+              "mae": 3.624984,
+              "rmse": 3.670708,
+              "bias": -3.624984,
+              "worst_absolute_error": 4.161184,
+              "negative_estimates": 9,
+              "worst": {
+                "station": "au",
+                "date": "2025-03-18",
+                "lab": 3.89757,
+                "predicted": -0.263614
+              }
+            }
+          }
+        },
+        "Nelson": {
+          "n": 8,
+          "models": {
+            "mean": {
+              "mae": 16.990052,
+              "rmse": 18.931006,
+              "bias": -16.990052,
+              "worst_absolute_error": 32.780929,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-16",
+                "lab": 38.134805,
+                "predicted": 5.353876
+              }
+            },
+            "uv254": {
+              "mae": 0.885109,
+              "rmse": 1.079964,
+              "bias": 0.425462,
+              "worst_absolute_error": 2.146949,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 36.245457
+              }
+            },
+            "visible420": {
+              "mae": 1.50317,
+              "rmse": 1.95402,
+              "bias": 0.432035,
+              "worst_absolute_error": 4.242935,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 38.341443
+              }
+            },
+            "two_band": {
+              "mae": 1.054427,
+              "rmse": 1.587933,
+              "bias": -1.01669,
+              "worst_absolute_error": 3.50278,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 30.595728
+              }
+            },
+            "visible_ridge": {
+              "mae": 1.727708,
+              "rmse": 2.054698,
+              "bias": -0.833246,
+              "worst_absolute_error": 3.004604,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-16",
+                "lab": 38.134805,
+                "predicted": 35.130201
+              }
+            },
+            "ridge": {
+              "mae": 1.160024,
+              "rmse": 1.41433,
+              "bias": 0.1588,
+              "worst_absolute_error": 2.690459,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 36.788967
+              }
+            },
+            "pls2": {
+              "mae": 0.512794,
+              "rmse": 0.696084,
+              "bias": -0.092817,
+              "worst_absolute_error": 1.692462,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 32.406046
+              }
+            },
+            "gaussian": {
+              "mae": 12.512482,
+              "rmse": 16.153522,
+              "bias": -12.512482,
+              "worst_absolute_error": 30.446785,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-16",
+                "lab": 38.134805,
+                "predicted": 7.68802
+              }
+            },
+            "pls_from_280": {
+              "mae": 0.383669,
+              "rmse": 0.551379,
+              "bias": -0.136367,
+              "worst_absolute_error": 1.2904,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 32.808109
+              }
+            },
+            "pls_from_300": {
+              "mae": 0.573948,
+              "rmse": 0.648196,
+              "bias": 0.288258,
+              "worst_absolute_error": 0.973799,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-16",
+                "lab": 38.134805,
+                "predicted": 39.108604
+              }
+            },
+            "pls_from_350": {
+              "mae": 2.457664,
+              "rmse": 2.860365,
+              "bias": 2.457664,
+              "worst_absolute_error": 4.557984,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-16",
+                "lab": 38.134805,
+                "predicted": 42.692789
+              }
+            },
+            "pls_from_420": {
+              "mae": 4.206924,
+              "rmse": 4.803213,
+              "bias": 4.206924,
+              "worst_absolute_error": 7.51763,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 41.616139
+              }
+            }
+          }
+        }
+      }
+    },
+    "same_brooks_2025": {
+      "train_test_sizes": [
+        [
+          72,
+          24
+        ]
+      ],
+      "results": {
+        "All": {
+          "n": 24,
+          "models": {
+            "mean": {
+              "mae": 9.025116,
+              "rmse": 10.593743,
+              "bias": 3.092502,
+              "worst_absolute_error": 24.189639,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-16",
+                "lab": 38.134805,
+                "predicted": 13.945166
+              }
+            },
+            "uv254": {
+              "mae": 0.909262,
+              "rmse": 1.562354,
+              "bias": 0.610894,
+              "worst_absolute_error": 4.612941,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 22.076335
+              }
+            },
+            "visible420": {
+              "mae": 1.606682,
+              "rmse": 2.820923,
+              "bias": 1.141058,
+              "worst_absolute_error": 7.667213,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 25.130607
+              }
+            },
+            "two_band": {
+              "mae": 0.449407,
+              "rmse": 0.792285,
+              "bias": 0.166962,
+              "worst_absolute_error": 2.97185,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 20.435244
+              }
+            },
+            "visible_ridge": {
+              "mae": 2.17787,
+              "rmse": 4.5504,
+              "bias": 1.608561,
+              "worst_absolute_error": 15.646025,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 33.109418
+              }
+            },
+            "ridge": {
+              "mae": 1.667386,
+              "rmse": 3.284246,
+              "bias": 1.212981,
+              "worst_absolute_error": 10.89049,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 28.353883
+              }
+            },
+            "pls2": {
+              "mae": 0.324892,
+              "rmse": 0.512388,
+              "bias": -0.046554,
+              "worst_absolute_error": 1.68901,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 32.409499
+              }
+            },
+            "gaussian": {
+              "mae": 1.444496,
+              "rmse": 2.152096,
+              "bias": 0.378133,
+              "worst_absolute_error": 4.973574,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 22.436967
+              }
+            },
+            "pls_from_280": {
+              "mae": 0.282356,
+              "rmse": 0.473668,
+              "bias": -0.110461,
+              "worst_absolute_error": 1.705212,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 32.393297
+              }
+            },
+            "pls_from_300": {
+              "mae": 0.347893,
+              "rmse": 0.515955,
+              "bias": 0.094952,
+              "worst_absolute_error": 1.276798,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 18.740191
+              }
+            },
+            "pls_from_350": {
+              "mae": 0.722288,
+              "rmse": 1.038095,
+              "bias": 0.466367,
+              "worst_absolute_error": 2.826909,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 36.925417
+              }
+            },
+            "pls_from_420": {
+              "mae": 0.930287,
+              "rmse": 1.669852,
+              "bias": 0.729157,
+              "worst_absolute_error": 4.877821,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 38.976329
+              }
+            }
+          }
+        },
+        "Arthur": {
+          "n": 16,
+          "models": {
+            "mean": {
+              "mae": 9.338294,
+              "rmse": 9.910143,
+              "bias": 8.838134,
+              "worst_absolute_error": 12.711036,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "au",
+                "date": "2025-02-19",
+                "lab": 1.23413,
+                "predicted": 13.945166
+              }
+            },
+            "uv254": {
+              "mae": 0.711631,
+              "rmse": 1.552404,
+              "bias": 0.418275,
+              "worst_absolute_error": 4.612941,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 22.076335
+              }
+            },
+            "visible420": {
+              "mae": 1.197047,
+              "rmse": 2.62587,
+              "bias": 0.753999,
+              "worst_absolute_error": 7.667213,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 25.130607
+              }
+            },
+            "two_band": {
+              "mae": 0.473097,
+              "rmse": 0.918891,
+              "bias": 0.152906,
+              "worst_absolute_error": 2.97185,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 20.435244
+              }
+            },
+            "visible_ridge": {
+              "mae": 2.086874,
+              "rmse": 5.002116,
+              "bias": 1.711258,
+              "worst_absolute_error": 15.646025,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 33.109418
+              }
+            },
+            "ridge": {
+              "mae": 1.51227,
+              "rmse": 3.529276,
+              "bias": 1.19984,
+              "worst_absolute_error": 10.89049,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 28.353883
+              }
+            },
+            "pls2": {
+              "mae": 0.24338,
+              "rmse": 0.410281,
+              "bias": 0.02077,
+              "worst_absolute_error": 1.363704,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 18.827098
+              }
+            },
+            "gaussian": {
+              "mae": 0.655009,
+              "rmse": 1.359207,
+              "bias": 0.539617,
+              "worst_absolute_error": 4.973574,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 22.436967
+              }
+            },
+            "pls_from_280": {
+              "mae": 0.220415,
+              "rmse": 0.340095,
+              "bias": -0.004392,
+              "worst_absolute_error": 1.04574,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 18.509134
+              }
+            },
+            "pls_from_300": {
+              "mae": 0.288458,
+              "rmse": 0.490969,
+              "bias": 0.089681,
+              "worst_absolute_error": 1.276798,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 18.740191
+              }
+            },
+            "pls_from_350": {
+              "mae": 0.415672,
+              "rmse": 0.633694,
+              "bias": 0.233401,
+              "worst_absolute_error": 1.881462,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-02",
+                "lab": 14.428214,
+                "predicted": 16.309676
+              }
+            },
+            "pls_from_420": {
+              "mae": 0.300953,
+              "rmse": 0.536127,
+              "bias": 0.04046,
+              "worst_absolute_error": 1.824868,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-02",
+                "lab": 14.428214,
+                "predicted": 16.253081
+              }
+            }
+          }
+        },
+        "Nelson": {
+          "n": 8,
+          "models": {
+            "mean": {
+              "mae": 8.398762,
+              "rmse": 11.843154,
+              "bias": -8.398762,
+              "worst_absolute_error": 24.189639,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-16",
+                "lab": 38.134805,
+                "predicted": 13.945166
+              }
+            },
+            "uv254": {
+              "mae": 1.304523,
+              "rmse": 1.582066,
+              "bias": 0.996132,
+              "worst_absolute_error": 3.276628,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 37.375136
+              }
+            },
+            "visible420": {
+              "mae": 2.425952,
+              "rmse": 3.175285,
+              "bias": 1.915177,
+              "worst_absolute_error": 7.18607,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 41.284579
+              }
+            },
+            "two_band": {
+              "mae": 0.402026,
+              "rmse": 0.440935,
+              "bias": 0.195074,
+              "worst_absolute_error": 0.696551,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-05-14",
+                "lab": 20.068699,
+                "predicted": 20.76525
+              }
+            },
+            "visible_ridge": {
+              "mae": 2.359861,
+              "rmse": 3.475066,
+              "bias": 1.403165,
+              "worst_absolute_error": 8.692219,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 42.790727
+              }
+            },
+            "ridge": {
+              "mae": 1.977619,
+              "rmse": 2.72896,
+              "bias": 1.239264,
+              "worst_absolute_error": 6.595412,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 40.69392
+              }
+            },
+            "pls2": {
+              "mae": 0.487917,
+              "rmse": 0.671538,
+              "bias": -0.181202,
+              "worst_absolute_error": 1.68901,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 32.409499
+              }
+            },
+            "gaussian": {
+              "mae": 3.023471,
+              "rmse": 3.193691,
+              "bias": 0.055164,
+              "worst_absolute_error": 4.741004,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 38.839513
+              }
+            },
+            "pls_from_280": {
+              "mae": 0.406237,
+              "rmse": 0.664647,
+              "bias": -0.322598,
+              "worst_absolute_error": 1.705212,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 32.393297
+              }
+            },
+            "pls_from_300": {
+              "mae": 0.466763,
+              "rmse": 0.562608,
+              "bias": 0.105494,
+              "worst_absolute_error": 1.121093,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-03-18",
+                "lab": 16.008981,
+                "predicted": 14.887888
+              }
+            },
+            "pls_from_350": {
+              "mae": 1.335521,
+              "rmse": 1.558777,
+              "bias": 0.932299,
+              "worst_absolute_error": 2.826909,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 36.925417
+              }
+            },
+            "pls_from_420": {
+              "mae": 2.188955,
+              "rmse": 2.791121,
+              "bias": 2.106551,
+              "worst_absolute_error": 4.877821,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 38.976329
+              }
+            }
+          }
+        }
+      }
+    },
+    "new_brook_all_years": {
+      "train_test_sizes": [
+        [
+          32,
+          64
+        ],
+        [
+          64,
+          32
+        ]
+      ],
+      "results": {
+        "All": {
+          "n": 96,
+          "models": {
+            "mean": {
+              "mae": 23.639628,
+              "rmse": 24.939683,
+              "bias": 7.879876,
+              "worst_absolute_error": 45.111997,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 5.292165
+              }
+            },
+            "uv254": {
+              "mae": 2.211709,
+              "rmse": 2.955521,
+              "bias": -1.887323,
+              "worst_absolute_error": 16.006623,
+              "negative_estimates": 3,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 34.397539
+              }
+            },
+            "visible420": {
+              "mae": 3.082537,
+              "rmse": 4.32033,
+              "bias": -2.614545,
+              "worst_absolute_error": 17.983848,
+              "negative_estimates": 2,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 32.420313
+              }
+            },
+            "two_band": {
+              "mae": 1.826681,
+              "rmse": 2.451414,
+              "bias": -1.561311,
+              "worst_absolute_error": 13.911608,
+              "negative_estimates": 5,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 36.492553
+              }
+            },
+            "visible_ridge": {
+              "mae": 3.377219,
+              "rmse": 5.349527,
+              "bias": -1.088942,
+              "worst_absolute_error": 21.191566,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 29.212595
+              }
+            },
+            "ridge": {
+              "mae": 1.794354,
+              "rmse": 3.203561,
+              "bias": -0.667623,
+              "worst_absolute_error": 17.144379,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 33.259782
+              }
+            },
+            "pls2": {
+              "mae": 1.373737,
+              "rmse": 1.976086,
+              "bias": -0.879049,
+              "worst_absolute_error": 11.808073,
+              "negative_estimates": 3,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 38.596088
+              }
+            },
+            "gaussian": {
+              "mae": 12.235923,
+              "rmse": 15.663701,
+              "bias": 0.597026,
+              "worst_absolute_error": 40.234996,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 10.169166
+              }
+            },
+            "pls_from_280": {
+              "mae": 1.123714,
+              "rmse": 1.770808,
+              "bias": -0.546373,
+              "worst_absolute_error": 11.346787,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 39.057374
+              }
+            },
+            "pls_from_300": {
+              "mae": 1.085694,
+              "rmse": 1.881492,
+              "bias": -0.225152,
+              "worst_absolute_error": 12.869593,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 37.534569
+              }
+            },
+            "pls_from_350": {
+              "mae": 1.777806,
+              "rmse": 2.595737,
+              "bias": 0.243882,
+              "worst_absolute_error": 12.092636,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 38.311526
+              }
+            },
+            "pls_from_420": {
+              "mae": 3.428691,
+              "rmse": 3.834468,
+              "bias": -1.240618,
+              "worst_absolute_error": 11.923309,
+              "negative_estimates": 29,
+              "worst": {
+                "station": "nb",
+                "date": "2024-04-12",
+                "lab": 7.246356,
+                "predicted": 19.169666
+              }
+            }
+          }
+        },
+        "Arthur": {
+          "n": 64,
+          "models": {
+            "mean": {
+              "mae": 23.639628,
+              "rmse": 23.939646,
+              "bias": 23.639628,
+              "worst_absolute_error": 27.697663,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "au",
+                "date": "2025-02-19",
+                "lab": 1.23413,
+                "predicted": 28.931793
+              }
+            },
+            "uv254": {
+              "mae": 1.693276,
+              "rmse": 1.795547,
+              "bias": -1.464945,
+              "worst_absolute_error": 3.838734,
+              "negative_estimates": 3,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 21.302128
+              }
+            },
+            "visible420": {
+              "mae": 1.927108,
+              "rmse": 2.202387,
+              "bias": -1.451768,
+              "worst_absolute_error": 6.809343,
+              "negative_estimates": 2,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 24.272736
+              }
+            },
+            "two_band": {
+              "mae": 1.632586,
+              "rmse": 1.686672,
+              "bias": -1.516383,
+              "worst_absolute_error": 2.409107,
+              "negative_estimates": 5,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 19.872501
+              }
+            },
+            "visible_ridge": {
+              "mae": 1.76182,
+              "rmse": 3.017089,
+              "bias": 1.456737,
+              "worst_absolute_error": 15.824414,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 33.287807
+              }
+            },
+            "ridge": {
+              "mae": 0.949277,
+              "rmse": 1.931689,
+              "bias": 0.419519,
+              "worst_absolute_error": 10.437715,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 27.901109
+              }
+            },
+            "pls2": {
+              "mae": 1.426831,
+              "rmse": 1.467577,
+              "bias": -1.372286,
+              "worst_absolute_error": 2.018405,
+              "negative_estimates": 3,
+              "worst": {
+                "station": "au",
+                "date": "2024-01-15",
+                "lab": 2.618758,
+                "predicted": 0.600354
+              }
+            },
+            "gaussian": {
+              "mae": 9.567694,
+              "rmse": 11.01166,
+              "bias": 9.445245,
+              "worst_absolute_error": 16.50014,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "au",
+                "date": "2024-02-19",
+                "lab": 1.262716,
+                "predicted": 17.762856
+              }
+            },
+            "pls_from_280": {
+              "mae": 1.01851,
+              "rmse": 1.063667,
+              "bias": -0.955964,
+              "worst_absolute_error": 1.646723,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "au",
+                "date": "2023-09-07",
+                "lab": 2.094358,
+                "predicted": 0.447635
+              }
+            },
+            "pls_from_300": {
+              "mae": 0.77932,
+              "rmse": 0.826904,
+              "bias": -0.678462,
+              "worst_absolute_error": 1.421673,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2024-12-16",
+                "lab": 6.829815,
+                "predicted": 5.408142
+              }
+            },
+            "pls_from_350": {
+              "mae": 0.98227,
+              "rmse": 1.05848,
+              "bias": -0.935362,
+              "worst_absolute_error": 1.953861,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2024-12-16",
+                "lab": 6.829815,
+                "predicted": 4.875954
+              }
+            },
+            "pls_from_420": {
+              "mae": 3.302892,
+              "rmse": 3.333576,
+              "bias": -3.302892,
+              "worst_absolute_error": 4.854614,
+              "negative_estimates": 29,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 12.60878
+              }
+            }
+          }
+        },
+        "Nelson": {
+          "n": 32,
+          "models": {
+            "mean": {
+              "mae": 23.639628,
+              "rmse": 26.828157,
+              "bias": -23.639628,
+              "worst_absolute_error": 45.111997,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 5.292165
+              }
+            },
+            "uv254": {
+              "mae": 3.248575,
+              "rmse": 4.444923,
+              "bias": -2.732079,
+              "worst_absolute_error": 16.006623,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 34.397539
+              }
+            },
+            "visible420": {
+              "mae": 5.393395,
+              "rmse": 6.804024,
+              "bias": -4.9401,
+              "worst_absolute_error": 17.983848,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 32.420313
+              }
+            },
+            "two_band": {
+              "mae": 2.214871,
+              "rmse": 3.512629,
+              "bias": -1.651166,
+              "worst_absolute_error": 13.911608,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 36.492553
+              }
+            },
+            "visible_ridge": {
+              "mae": 6.608019,
+              "rmse": 8.224759,
+              "bias": -6.180301,
+              "worst_absolute_error": 21.191566,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 29.212595
+              }
+            },
+            "ridge": {
+              "mae": 3.484509,
+              "rmse": 4.829655,
+              "bias": -2.841906,
+              "worst_absolute_error": 17.144379,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 33.259782
+              }
+            },
+            "pls2": {
+              "mae": 1.26755,
+              "rmse": 2.721614,
+              "bias": 0.107423,
+              "worst_absolute_error": 11.808073,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 38.596088
+              }
+            },
+            "gaussian": {
+              "mae": 17.57238,
+              "rmse": 22.215788,
+              "bias": -17.099411,
+              "worst_absolute_error": 40.234996,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 10.169166
+              }
+            },
+            "pls_from_280": {
+              "mae": 1.334124,
+              "rmse": 2.672921,
+              "bias": 0.272808,
+              "worst_absolute_error": 11.346787,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 39.057374
+              }
+            },
+            "pls_from_300": {
+              "mae": 1.698443,
+              "rmse": 3.041792,
+              "bias": 0.681468,
+              "worst_absolute_error": 12.869593,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 37.534569
+              }
+            },
+            "pls_from_350": {
+              "mae": 3.368877,
+              "rmse": 4.239433,
+              "bias": 2.602369,
+              "worst_absolute_error": 12.092636,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 38.311526
+              }
+            },
+            "pls_from_420": {
+              "mae": 3.68029,
+              "rmse": 4.678032,
+              "bias": 2.883931,
+              "worst_absolute_error": 11.923309,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-04-12",
+                "lab": 7.246356,
+                "predicted": 19.169666
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
