@@ -29,6 +29,7 @@ try {
       ["lab/library", "#catalogPlot svg"],
       ["lab/water", "#waterSvg"],
       ["lab/streams", "#streamPlot svg"],
+      ["lab/coastal", "#coastPlot svg"],
       ["lab/fields", ".fieldtable"],
       ["desk", "#plotabsorbance svg"],
       ["debrief", ".debriefitem"],

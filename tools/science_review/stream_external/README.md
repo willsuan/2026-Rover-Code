@@ -32,6 +32,12 @@ For Mississippi Plume `sample-090` on 23 June 2000, the measured DOC was 0.715 m
 - Chris Osburn, Thomas Bianchi, Robert F. Chen, Paula Coble, Eurico D’Sa, George B. Gardner and Xu-Chen Wang. [Gulf of Mexico absorption spectra and DOC, GoMX NACP-OCB, BCO-DMO 3296](https://www.bco-dmo.org/dataset/3296), final version 21 June 2011. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) permits including the unchanged [CDOM.csv](https://datadocs.bco-dmo.org/dataset/3296/file/6YYMwQkhPYVV2r/CDOM.csv) in an offline copy. Keep this attribution, source and license with the file and preserve recipients’ reuse rights. The pairing, band selection, conversion to mg C/L, predictions and summaries are our own analysis. No endorsement is implied.
 - C. Fichot, A. Whittington, J. Hong, K. Kaiser and N. Ghosh (2026), [Harvard Forest HF459 v1](https://doi.org/10.6073/pasta/8c70d34ad58a58021dea56acf49e8523), Environmental Data Initiative, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
+## Inspect an individual result
+
+Build the [science app](../README.md) with both `--streams` and `--coastal`. The same parser verifies the unchanged coastal source, selects 451 channels and excludes the eleven missing lab results. The browser gets the published curves and reference values. It refits the two PLS variants and the line on 72 earlier Harvard Forest records. Coastal predictions receive spectra alone. No coastal label is used to adjust the fit. The browser checks each survey and the combined errors and negative counts. The [independent check](test_browser.py) compares all 702 predictions and tests that changing the 2025 forest measurements cannot change the results.
+
+The **Coastal test** opens on a deliberately selected failure, `sample-090` from 23 June 2000. The published value converts to 0.715 mg C/L. The line gives 0.722 while original PLS gives −0.130 and the zero-intercept version gives −0.085. Both negatives remain in the reported errors. Use **Largest miss** on the combined data to see `GOM18S`. Its lab result was 3.797 mg C/L, and all three methods missed by over 2.45 mg C/L. These examples demonstrate failure modes. Use all observations for a performance comparison.
+
 ## Reproduce
 
 Follow the [HF459 download and environment instructions](../stream_study/README.md#reproduce). Set `ROVER_STREAM_SOURCES` to that folder, `ROVER_COASTAL_CSV` to the unchanged 13,367,663-byte CSV linked above and `OUT` to an empty directory. The [reader](archive.py) pins its SHA-256. Run from the repository root.

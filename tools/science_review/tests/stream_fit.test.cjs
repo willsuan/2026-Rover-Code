@@ -85,3 +85,20 @@ test(
     assert.ok(maxDiff < 1e-9);
   },
 );
+test("Coastal comparison refuses incomplete inputs and a constant baseline channel", () => {
+  const { transfer } = require("../stream_fit.js");
+  const rows = Array.from({ length: 72 }, (_, i) => ({
+    date: "2024-01-02",
+    lab: 2 + i * 3,
+    values: Array.from({ length: 451 }, (_, j) => i * (j + 1)),
+  }));
+  const predict = transfer(rows);
+  const point = rows[4].values;
+  assert.ok(Math.abs(predict(point).uv254 - rows[4].lab) < 1e-9);
+  assert.throws(() => transfer(rows.slice(1)), /72 earlier/);
+  assert.throws(() => predict(point.slice(1)), /451 finite/);
+  assert.throws(() => predict(new Array(451)), /451 finite/);
+  assert.throws(() => predict([...point.slice(0, -1), NaN]), /451 finite/);
+  for (const r of rows) r.values[4] = 3;
+  assert.throws(() => transfer(rows), /constant/);
+});

@@ -32,6 +32,7 @@
     ["fields", "Soil carbon", F],
     ["water", "Water", assets.water],
     ["streams", "UV range", assets.streams],
+    ["coastal", "Coastal test", assets.streams?.coastal],
     ["library", "Library", assets.library],
   ]
     .map(([mode, label, obj]) =>
@@ -583,6 +584,7 @@
   S.lab = (mode, id) => {
     if (mode === "water" && assets.water) S.water(rail("water"));
     else if (mode === "streams" && assets.streams) S.streams(rail("streams"));
+    else if (mode === "coastal" && assets.streams?.coastal) S.coastal(rail("coastal"));
     else if (mode === "library" && assets.library) S.library(rail("library"), id);
     else if (mode === "minerals" && M) {
       const ex = M.cases.find((v) => v.id === id);

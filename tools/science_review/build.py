@@ -9,8 +9,10 @@ from pathlib import Path
 
 if __package__:
     from .library import catalog as reference
+    from .stream_external import archive as coast
 else:
     from library import catalog as reference
+    from stream_external import archive as coast
 
 # Hash input measurements and discrete decisions. Floating point fits can
 # differ in the last digits between BLAS implementations.
@@ -66,9 +68,39 @@ def reference_data(path):
     return {"sources": sources, "records": records}
 
 
+def coastal_data(path, report):
+    """The predictions are refitted in the browser from the Harvard Forest training split."""
+    records = coast.records_from_text(coast.verified_text(path))
+    rows = [
+        {"campaign": name, "station": station, "date": date, "values": values, "lab": carbon}
+        for name, station, date, _, values, carbon in records
+        if math.isfinite(carbon)
+    ]
+    if (
+        report["external"]["sha256"] != coast.SHA256
+        or len(rows) != report["groups"]["All"]["n"]
+        or len(records) - len(rows) != report["external"]["missing_doc"]
+        or any(
+            sum(r["campaign"] == name for r in rows) != report["groups"][name]["n"]
+            for name in coast.CAMPAIGNS
+        )
+    ):
+        raise ValueError("Expected the reviewed coastal observations")
+    return rows
+
+
 def build(
-    output, absorbance=None, minerals=None, soil=True, catalog=None, water=None, streams=None
+    output,
+    absorbance=None,
+    minerals=None,
+    soil=True,
+    catalog=None,
+    water=None,
+    streams=None,
+    coastal=None,
 ):
+    if coastal and not streams:
+        raise ValueError("Coastal comparison requires the Harvard Forest readings")
     data = {}
     if absorbance:
         study = asset(absorbance, "format", "harvey-absorbance-1")
@@ -160,6 +192,8 @@ def build(
             "followup": followup,
             "external": external,
         }
+        if coastal:
+            data["streams"]["coastal"] = coastal_data(coastal, external)
     if soil:
         data["soil"] = asset(HERE / "soil_study/summary.json", "schema", "soil-transfer-v1")
         data["soilModels"] = asset(HERE / "soil_models/summary.json", "schema", "soil-models-v1")
@@ -205,6 +239,9 @@ if __name__ == "__main__":
         "--water", type=Path, help="Paired observations and holdout estimates from water_study"
     )
     p.add_argument("--streams", type=Path, help="Harvard Forest optical export from stream_study")
+    p.add_argument(
+        "--coastal", type=Path, help="Unchanged coastal CDOM.csv for comparison with --streams"
+    )
     p.add_argument("--no-soil", action="store_true", help="Omit the grouped transfer summary")
     args = p.parse_args()
     build(
@@ -215,4 +252,5 @@ if __name__ == "__main__":
         args.catalog,
         args.water,
         args.streams,
+        args.coastal,
     )

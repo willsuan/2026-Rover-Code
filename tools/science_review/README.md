@@ -66,10 +66,10 @@ python -B "$s/absorbance_study/study.py" "$ROVER_HARVEY_WORKBOOK" --examples "$R
 python -B "$s/water_study/water.py" "$WATER" --check --examples "$ROVER_WATER_EXAMPLES"
 python -B -m tools.science_review.stream_study.study "$ROVER_STREAM_SOURCES" --check --examples "$ROVER_STREAM_EXAMPLES" --predictions "$ROVER_STREAM_PREDICTIONS"
 python -B "$s/library/catalog.py" build "$ROVER_MINERAL_EXAMPLES" "$ROVER_HARVEY_WORKBOOK" "$ROVER_CATALOG"
-python -B "$s/build.py" --minerals "$ROVER_MINERAL_EXAMPLES" --absorbance "$ROVER_HARVEY_EXAMPLES" --water "$ROVER_WATER_EXAMPLES" --catalog "$ROVER_CATALOG" --streams "$ROVER_STREAM_EXAMPLES"
+python -B "$s/build.py" --minerals "$ROVER_MINERAL_EXAMPLES" --absorbance "$ROVER_HARVEY_EXAMPLES" --water "$ROVER_WATER_EXAMPLES" --catalog "$ROVER_CATALOG" --streams "$ROVER_STREAM_EXAMPLES" --coastal "$ROVER_COASTAL_CSV"
 ```
 
-Reproduce the follow-up checks, generate the two reader forms and build the separate score page with the same environment. The main app uses the versioned aggregate summaries. Running the coastal check requires the unchanged CSV.
+Reproduce the follow-up checks, generate the two reader forms and build the separate score page with the same environment. The optional **Coastal test** view requires the unchanged CSV and `--streams`. Omit `--coastal` to keep just the summary in **UV range**. In the full build, start on `sample-090` to see two impossible predictions. Change surveys to see the rankings reverse. The app checks all three fits against the archived survey results before displaying a reading.
 
 ```sh
 python -B -W error -m tools.science_review.stream_followup.study "$ROVER_STREAM_SOURCES" --check
@@ -91,12 +91,15 @@ node tools/science_review/tests/preview.mjs
 node tools/science_review/tests/performance.mjs
 node tools/science_review/tests/sample_workflow.mjs
 node tools/science_review/tests/sample_edits.mjs
+node tools/science_review/tests/plot_performance.mjs
 node tools/science_review/tests/reader_workflow.mjs
 ```
 
 To exercise the two smaller builds as well, generate them with `--out tools/science_review/build/base.html` and `--no-soil --out tools/science_review/build/empty.html`, then set `CHECK_SMALL_BUILDS=1` for the preview command.
 
 For before-and-after timings, put the older app in `tools/science_review/build/review-before.html` and append `review-before.html index.html` to both the performance and sample edit commands. Each run checks that both builds produce the same checksum on the same 500,000 synthetic rows. Reopening verifies a newly parsed file every time. Saving an already verified project is timed separately from serializing fresh input. These are local browser times without disk writes or final screen painting. There is no hardware timing claim.
+
+The chart test separately measures cursor and zoom interactions and checks the SVG geometry and original values before and after a resize. It accepts a directory with older `charts.js` and `plot_math.js` sources as an optional first argument.
 
 The browser workflow checks a visit, file import, incorrect units and IDs, correction, overlays, byte-for-byte export, return record, save and recovery from altered data. Preview runs across three viewport sizes. Timing uses synthetic packets and labeled teaching examples. Missing public source files cause explicitly marked skips for the associated unit tests. Study READMEs document full regeneration of published-data results.
 

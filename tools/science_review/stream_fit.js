@@ -1,4 +1,4 @@
-// Offline replay restricted to the reviewed HF459 public records.
+// Offline replay of the reviewed HF459 and Gulf of Mexico optical studies.
 // The fitted function receives optical coefficients alone when predicting.
 (function () {
   "use strict";
@@ -93,7 +93,41 @@
     }
     return compare(rows, mode, start, true);
   }
+  // Hold out every 2025 record and every coastal result. The prediction
+  // function only receives 451 coefficients, never a site, date or lab value.
+  function transfer(forest) {
+    const train = forest.filter((r) => r.date < "2025-01-01");
+    const complete = (x) => {
+      if (!Array.isArray(x) || x.length !== 451) return false;
+      for (const v of x) if (!Number.isFinite(v)) return false;
+      return true;
+    };
+    if (train.length !== 72 || train.some((r) => !complete(r.values) || !Number.isFinite(r.lab)))
+      throw Error("Expected the 72 earlier Harvard Forest observations");
+    const uv = train.map((r) => r.values[4]);
+    const center = uv.reduce((a, b) => a + b, 0) / train.length;
+    const response = train.reduce((a, r) => a + r.lab, 0) / train.length;
+    const offset = uv.map((v) => v - center);
+    const sumSquares = dot(offset, offset);
+    if (!(sumSquares > 0)) throw Error("The 254 nm training channel is constant");
+    const slope =
+      dot(
+        offset,
+        train.map((r) => r.lab - response),
+      ) / sumSquares;
+    const original = fit(train, 250, false);
+    const zero = fit(train, 250, true);
+    return (values) => {
+      if (!complete(values)) throw Error("Coastal comparison requires 451 finite coefficients");
+      return {
+        uv254: response + slope * (values[4] - center),
+        pls2: original(values),
+        post_zero: zero(values),
+      };
+    };
+  }
   const api = Object.freeze({
+    transfer,
     replay,
     replayZero,
     starts: Object.freeze(starts),

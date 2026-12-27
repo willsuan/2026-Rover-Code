@@ -99,6 +99,7 @@
       </div>
       <p>For a new brook in 2025 the change helped Arthur and hurt Nelson. For the same test in 2024, pooled error barely changed across ${early.n} readings (${number(early.models.pls2.rmse)} to ${number(early.models.post_zero.rmse)} mg/L).</p>
       <h3>Independent test · Gulf of Mexico</h3>
+      ${S.assets.streams.coastal ? '<p><a href="#lab/coastal">Compare all three fits on individual coastal spectra →</a></p>' : ""}
       <p>We trained on ${external.training.n} Harvard Forest readings from 2023–24 and tested on two coastal surveys with no local adjustment. <b>The 254 nm line had the lowest pooled error.</b> The full spectra worked better at Atchafalaya.</p>
       <div class="scroll"><table class="scoretable" id="coastalErrors">
         <thead><tr><th scope="col">Survey</th><th scope="col">Readings</th><th scope="col">254 nm RMSE</th><th scope="col">Negative</th><th scope="col">Original RMSE</th><th scope="col">Negative</th><th scope="col">Zero intercept RMSE</th><th scope="col">Negative</th></tr></thead>
