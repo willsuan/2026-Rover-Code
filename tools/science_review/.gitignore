@@ -3,6 +3,11 @@ data/
 *.sqlite3
 *.sqlite3-*
 *.science.json
+reader-*.json
+suggestions-*.json
+Reader-A.html
+Reader-B.html
+Score.html
 *.csv.source.json
 *.reference.json
 *.xlsx
