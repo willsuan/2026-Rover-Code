@@ -26,8 +26,10 @@
     `<div class="choices" role="group" aria-label="${esc(label)}">${values.map(([k, t]) => btn(esc(t), "", `aria-pressed="${k === value}" data-${name}="${esc(k)}"`)).join("")}</div>`;
   const title = (kicker, name, description, aside = "") =>
     `<div class="lead"><div><div class="eyebrow">${kicker}</div><h1>${name}</h1><p>${description}</p></div>${aside}</div>`;
+  const recorded = (value, fallback = "Unknown") =>
+    esc(String(value ?? "").trim() ? value : fallback);
   const info = (label, value) =>
-    `<div><dt>${esc(label)}</dt><dd>${esc(value) || "Unknown"}</dd></div>`;
+    `<div><dt>${esc(label)}</dt><dd${/[\r\n\t]|  /.test(value) ? ' class="pre"' : ""}>${recorded(value)}</dd></div>`;
   const badge = (text, style = "") => `<span class="badge ${style}">${esc(text)}</span>`;
   const srcLink = (href, label) =>
     `<a href="${esc(href)}" target="_blank" rel="noreferrer noopener">${esc(label)} ↗</a>`;
@@ -137,6 +139,7 @@
     btn,
     icons,
     info,
+    recorded,
     select,
     options,
     choices,

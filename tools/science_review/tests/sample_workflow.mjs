@@ -34,6 +34,12 @@ try {
     await tap("#edit [type=submit]");
     await loc("#dialog").waitFor({ state: "hidden" });
   }
+  async function rejected(name, value, error) {
+    await edit(name, value);
+    await tap("#edit [type=submit]");
+    await waitText("#formError", error);
+    assert.equal(await field(name).inputValue(), value);
+  }
   async function download() {
     const [file] = await Promise.all([page.waitForEvent("download"), tap("#save")]);
     assert.equal(await file.failure(), null);
@@ -80,10 +86,21 @@ try {
   await tap("#first");
   await edit("site", "ridge");
   await edit("id", "a1");
+  await rejected("slot", "a".repeat(160) + "-tail", /handoff slot.*160/);
+  await edit("slot", "");
+  await rejected("notes", "n".repeat(3000) + " end", /science notes.*3000/);
+  await edit("notes", "");
+  await rejected("depthCm", "1e-400", /nonzero.*too small/);
+  await edit("depthCm", "");
   await submit();
   assert.ok(await beforeUnload());
   await waitText(".samplehead", /Handoff slot unknown/);
   await importForm(1);
+  const setup = await field("settings").inputValue();
+  await rejected("settings", "α".repeat(600) + " end", /settings note.*600/);
+  assert.equal(await loc("#details").textContent(), "Files (0)");
+  await edit("settings", setup);
+  console.log("ok overlong entries and nonzero underflow keep the full draft and selected file");
   await delayNextRead();
   await tap("#edit [type=submit]");
   await page.waitForFunction(() => typeof window.releaseRead === "function");
@@ -215,26 +232,82 @@ try {
   const unusual = await page.evaluate(async (notes) => {
     const p = structuredClone(globalThis.Science.project);
     p.samples[0].notes = notes;
+    p.samples[0].slot = " \t ";
     p.samples[0].scans[0].info.settings = notes;
+    p.samples[0].scans[1].info.reference = " \t ";
     return globalThis.RoverProject.serialize(p);
   }, entered);
   await loc("#projectFile").setInputFiles(packet(Buffer.from(unusual), "with-spaces.json"));
   await waitText("#status", /match the saved checksums/);
+  await waitText(".debriefitem .facts div", /Handoff slotUnknown/);
+  await waitText(".scanContext", /R-03[\s\S]*Reference Unknown/);
   await tap(".debriefitem [data-sample]");
   await tap("#editSample");
   await edit("container", "V-01");
   await submit();
   await tap("#details");
+  await waitText("#dialog .facts div", /ReferenceUnknown/);
+  assert.equal(
+    await loc("#dialog .facts dd")
+      .filter({ hasText: "line one" })
+      .evaluate((el) => getComputedStyle(el).whiteSpace),
+    "pre-wrap",
+  );
   await tap('[data-correct="0"]');
   await edit("instrument", "V-03");
   await submit();
   const kept = JSON.parse(await download()).project.samples[0];
   assert.equal(kept.notes, entered);
+  assert.equal(kept.slot, " \t ");
   assert.equal(kept.scans[0].info.settings, entered);
+  assert.equal(kept.scans[1].info.reference, " \t ");
+  await tap("#confirmSave");
+  console.log("ok blank labels show as unknown and unrelated edits preserve the exact source text");
+
+  // Two samples at one site can share a receipt's run and site. A delayed
+  // file read must attach only to the sample the operator chose.
+  await tap("#addSample");
+  await edit("id", "a2");
+  await edit("site", "ridge");
+  await edit("depthCm", "0e-400");
+  await submit();
+  const receipt = {
+    schema: "rover-site-receipt-v1",
+    run: "offline",
+    site: "ridge",
+    subject: "stone",
+    epoch: 1,
+    revision: 2,
+    fingerprint: "fe".repeat(32),
+    flags: [],
+  };
+  await tap("#visit");
+  await field("receipt").setInputFiles(packet(Buffer.from(JSON.stringify(receipt))));
+  await delayNextRead();
+  await tap("#edit [type=submit]");
+  await page.waitForFunction(() => typeof window.releaseRead === "function");
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => {
+    location.hash = "#debrief";
+  });
+  await page.waitForURL("**#debrief");
+  await release();
+  await waitText(".debriefitem", /stone · r2/);
+  await tap('.debriefitem [data-sample="1"]');
+  await tap("#visit");
+  await field("receipt").setInputFiles(packet(Buffer.alloc(0), "empty.json"));
+  await field("remove").check();
+  await tap("#edit [type=submit]");
+  await waitText("#formError", /new receipt or unlink/);
+  await tap("#cancel");
+  const [first, second] = JSON.parse(await download()).project.samples;
+  assert.equal(first.receipt, null);
+  assert.deepEqual(second.receipt, receipt);
+  assert.equal(second.depthCm, 0);
   await tap("#confirmSave");
   await tap('nav [href="#debrief"]');
-  await loc(".debriefitem").waitFor();
-  console.log("ok unrelated edits preserve exact notes, line endings and instrument settings");
+  await loc(".debriefitem").first().waitFor();
+  console.log("ok same-site receipt stays attached through delayed import and ambiguous unlink");
   await loc("#projectFile").setInputFiles(packet(demo));
   await waitText(".runbar", /rehearsal-07/);
   assert.equal(await loc(".scanContext").count(), 2);

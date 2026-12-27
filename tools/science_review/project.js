@@ -31,6 +31,12 @@
       !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(v)
     );
   }
+  function checkLabel(value, name, max = 160) {
+    check(
+      label(value, max),
+      `Check the ${name}. Use at most ${max} characters and avoid control characters.`,
+    );
+  }
   function validateReceipt(o) {
     fields(o, "schema run site revision epoch subject fingerprint flags", "site receipt");
     check(o.schema === "rover-site-receipt-v1", "Unsupported site receipt.");
@@ -111,9 +117,12 @@
       validName(s.id) && validName(s.site),
       "Sample and site need short IDs. Start with a letter or digit, then use letters, digits, dots, underscores or dashes.",
     );
-    for (const k of ["container", "slot", "handoff", "depthEvidence"])
-      check(label(s[k]), "Check " + k + ".");
-    check(label(s.reason, 600) && label(s.notes, 3000), "Check the site rationale and notes.");
+    checkLabel(s.container, "cuvette ID");
+    checkLabel(s.slot, "handoff slot");
+    checkLabel(s.handoff, "arm handoff record");
+    checkLabel(s.depthEvidence, "depth evidence");
+    checkLabel(s.reason, "site rationale", 600);
+    checkLabel(s.notes, "science notes", 3000);
     check(
       s.depthCm === null || (Number.isFinite(s.depthCm) && s.depthCm >= 0),
       "Depth must be nonnegative or unknown.",
@@ -134,9 +143,11 @@
       "reading",
     );
     check(validName(info.id), "Use a short reading ID.");
-    for (const k of ["capturedAt", "instrument", "dark", "reference"])
-      check(label(info[k]), "Invalid " + k + ".");
-    check(label(info.settings, 600), "Check the settings note.");
+    checkLabel(info.capturedAt, "capture time");
+    checkLabel(info.instrument, "instrument ID");
+    checkLabel(info.dark, "dark record ID");
+    checkLabel(info.reference, "reference record ID");
+    checkLabel(info.settings, "settings note", 600);
     check(
       ["unknown", "commanded", "measured"].includes(info.positionSource),
       "Unknown position source.",
@@ -238,10 +249,10 @@
         "Mass must be nonnegative or unknown.",
       );
       check(
-        ["unknown", "recorded", "sealed", "returned", "handed over"].includes(c.state) &&
-          label(c.note, 900),
-        "Check the return status or note.",
+        ["unknown", "recorded", "sealed", "returned", "handed over"].includes(c.state),
+        "Check the return status.",
       );
+      checkLabel(c.note, "return note", 900);
     }
     return p;
   }

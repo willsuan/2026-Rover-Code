@@ -11,6 +11,7 @@
     options,
     select,
     info,
+    recorded,
     badge,
     title,
     modal,
@@ -34,12 +35,14 @@
   const limit = (v, max) => {
     if (v.size > max || !v.size) throw Error("File is empty or exceeds the size limit.");
   };
+  // The project validator reports length errors. HTML maxlength would
+  // silently truncate pasted text before the operator could review it.
   const input = (k, name, value = "", p = "", extra = "") =>
-    `<label class="control">${esc(name)}<input name="${k}" type="text" maxlength="160" value="${esc(value)}" placeholder="${esc(p)}" ${extra}></label>`;
+    `<label class="control">${esc(name)}<input name="${k}" type="text" value="${esc(value)}" placeholder="${esc(p)}" ${extra}></label>`;
   const decimal = (n, name, value, min = "") =>
     `<label class="control">${esc(name)}<input type="number" step="any" name="${n}" value="${esc(value)}" placeholder="Unknown" ${min}></label>`;
-  const area = (k, name, value = "", max = 600) =>
-    `<label class="control">${esc(name)}<textarea name="${k}" rows="3" maxlength="${max}">
+  const area = (k, name, value = "") =>
+    `<label class="control">${esc(name)}<textarea name="${k}" rows="3">
 ${esc(value)}</textarea></label>`;
   // Browsers normalize newlines in form controls. Changing an unrelated field
   // must leave the original notes, settings and identifiers intact.
@@ -50,7 +53,13 @@ ${esc(value)}</textarea></label>`;
     if (value === shown) return previous;
     return multiline && value.trim() ? value : value.trim();
   }
-  const num = (v) => (v === "" ? null : Number(v));
+  function num(v) {
+    if (v === "") return null;
+    const value = Number(v);
+    if (value === 0 && /[1-9]/.test(v.split(/[eE]/, 1)[0]))
+      throw Error("A nonzero measurement is too small to represent. Check the value and unit.");
+    return value;
+  }
   const position = (t) =>
     t.info.positionMm === null
       ? "Unknown position"
@@ -244,7 +253,7 @@ ${esc(value)}</textarea></label>`;
     </div>
     ${input("depthEvidence", "Depth evidence", s.depthEvidence, "File or log reference")}
     ${area("reason", "Why this site?", s.reason)}
-    ${area("notes", "Science notes and uncertainty", s.notes, 3000)}`;
+    ${area("notes", "Science notes and uncertainty", s.notes)}`;
     modal(
       prev ? "Review sample details" : "Add sample",
       form,
@@ -288,7 +297,7 @@ ${esc(value)}</textarea></label>`;
         const f = fd.get("receipt");
         let receipt = null;
         if (fd.get("remove")) {
-          if (f.size) throw Error("Choose a new receipt or unlink the existing one.");
+          if (f.name || f.size) throw Error("Choose a new receipt or unlink the existing one.");
         } else {
           limit(f, 65536);
           receipt = P.validateReceipt(JSON.parse(P.decode(await f.arrayBuffer())));
@@ -313,7 +322,7 @@ ${esc(value)}</textarea></label>`;
         ${decimal("massG", "Reported mass (g)", c.massG, 'min="0"')}
         <label class="control">Recorded state<select name="state">${options(states, c.state)}</select></label>
       </div>
-      ${area("note", "Mass, depth, seal and handoff evidence", c.note, 900)}`;
+      ${area("note", "Mass, depth, seal and handoff evidence", c.note)}`;
     modal("Return record", form, async (fd) => {
       const cache = {
         id: fd.get("id").trim(),
@@ -497,13 +506,12 @@ ${esc(value)}</textarea></label>`;
       if (!groups.has(key)) groups.set(key, { setup: t, readings: [] });
       groups.get(key).readings.push(t.id);
     }
-    const value = (v) => esc(v) || "Unknown";
     return Array.from(
       groups.values(),
       ({ setup, readings }) =>
         `<div class="scanContext long"><strong>${groups.size === 1 ? "All readings" : esc(readings.join(", "))}</strong>
-      · Instrument ${value(setup.instrument)} · Dark ${value(setup.dark)} · Reference ${value(setup.reference)}
-      <div class="pre">Settings and source · ${value(setup.settings)}</div></div>`,
+      · Instrument ${recorded(setup.instrument)} · Dark ${recorded(setup.dark)} · Reference ${recorded(setup.reference)}
+      <div class="pre">Settings and source · ${recorded(setup.settings)}</div></div>`,
     ).join("");
   }
   function debriefRow(s, i) {
@@ -512,7 +520,7 @@ ${esc(value)}</textarea></label>`;
     return `<article class="panel pad debriefitem">
      <div class="print-context">${esc(S.project.run)} &nbsp; / &nbsp; ${sim() ? "Simulation" : "User files"} &nbsp; / &nbsp; Sample ${i + 1} of ${S.project.samples.length}</div>
      <div class="row between wrap"><h2>${esc(s.site)} <span class="quiet">/</span> ${esc(s.id)}</h2>${btn("Inspect " + icons.arrow, "link", 'data-sample="' + i + '"')}</div>
-     <p class="pre">${esc(s.reason) || "No site rationale recorded."}</p>
+     <p class="pre">${recorded(s.reason, "No site rationale recorded.")}</p>
      <dl class="facts wide">
        ${info("Cuvette", s.container)}${info("Handoff slot", s.slot)}
        ${info("Depth", s.depthCm === null ? "" : s.depthCm + " cm")}${info("Depth source", s.depthEvidence)}
@@ -536,7 +544,7 @@ ${esc(value)}</textarea></label>`;
          : "<p>No observations recorded.</p>"
      }
      <div class="row wrap tags">${issues.map(chip).join("") || badge("No missing fields detected")}</div>
-     <h3>Science interpretation</h3><p class="pre">${esc(s.notes) || "No interpretation recorded."}</p>
+     <h3>Science interpretation</h3><p class="pre">${recorded(s.notes, "No interpretation recorded.")}</p>
    </article>`;
   }
   function debrief() {
@@ -567,7 +575,7 @@ ${esc(value)}</textarea></label>`;
        ${
          c
            ? `<dl class="facts wide">${info("Container ID", c.id)}${info("Linked sample", c.sampleId)}
-         ${info("Mass", c.massG === null ? "" : c.massG + " g")}${info("State", c.state)}</dl><p class="pre">${esc(c.note) || "No supporting evidence recorded."}</p>`
+         ${info("Mass", c.massG === null ? "" : c.massG + " g")}${info("State", c.state)}</dl><p class="pre">${recorded(c.note, "No supporting evidence recorded.")}</p>`
            : "<p>No return recorded. Scans alone cannot establish what was returned.</p>"
        }
      </article><p class="credit">This review records what the operator supplied. It cannot verify the science, contents, physical handoff or competition compliance.</p>`,
@@ -641,7 +649,7 @@ ${esc(value)}</textarea></label>`;
       <div class="under">Each trace retains its own wavelength coordinates. Cursor values come from the nearest recorded row. Position labels distinguish commands from reported measurements.</div>
       <div class="panel pad">
          <div class="row between wrap"><h2>Science notes</h2><a href="#debrief">View debrief →</a></div>
-         <p class="pre">${esc(s.notes) || "No notes recorded. Use Edit details to add an interpretation or describe uncertainty."}</p>
+         <p class="pre">${recorded(s.notes, "No notes recorded. Use Edit details to add an interpretation or describe uncertainty.")}</p>
          <details><summary>What can I import?</summary>
             <p>Start a new run, then add a sample and one normalized CSV or TSV per reading. Supply <code>wavelength_nm,absorbance_od</code> or <code>wavelength_nm,intensity_counts</code>. Positive wavelengths must increase. Negative readings are allowed. Each file may contain up to 50,000 rows and 4 MiB.</p>
             <p>When you download an edited review, open the same file to check that it matches or choose I saved a copy after checking Downloads. Save review creates one JSON file with the source text and checksums. It holds up to 48 samples, 100 readings per sample and 500,000 total rows or 16 MiB of trace data. Open review checks saved data before replacing the current run. Keep original exports separately.</p>
