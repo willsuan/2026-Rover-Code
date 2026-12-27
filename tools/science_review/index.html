@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>CU Rover · Science</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="science.css">
+</head>
+<body>
+<header class="mast">
+  <div class="container bar">
+    <a href="#lab" class="brand" aria-label="CU Rover Science home">
+      <svg aria-hidden="true" width="47" height="35" viewBox="0 0 51 36" fill="none">
+        <path d="M2 28L15 10L21 19L30 5L49 30H7L15 19L21 27L30 14L38 25" stroke="#e0bd77" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M1 34H50" stroke="#e0bd77" stroke-width="2"/><circle cx="42" cy="7" r="3.2" fill="#fff7dc"/>
+      </svg>
+      <span>CU ROVER <b>SCIENCE</b></span>
+    </a>
+    <nav aria-label="Workspace"><a href="#lab">Reference lab</a><a href="#desk">Samples</a><a href="#debrief">Debrief</a><a href="#studies">Research</a></nav>
+    <div class="status"><span></span> Offline</div>
+  </div>
+</header>
+<main class="container" id="main" tabindex="-1">
+  <section id="startup" class="panel pad"><h1>Science review</h1><p>Opening the local workspace…</p><noscript>Enable JavaScript in this file to inspect the spectra.</noscript></section>
+</main>
+<footer class="container"><span>CU Rover &nbsp; / &nbsp; Offline science review</span><span>Recorded data only &nbsp; · &nbsp; No device connection</span></footer>
+<dialog id="dialog"><div id="dialogBody"></div></dialog>
+<div class="toast" role="status" id="status" hidden></div>
+<input type="file" id="projectFile" accept=".json" hidden>
+<script id="assets" type="application/json">{}</script>
+<script src="traces.js"></script>
+<script src="plot_math.js"></script>
+<script src="project.js"></script>
+<script src="estimates.js"></script>
+<script src="charts.js"></script>
+<script src="demo.js"></script>
+<script src="app.js"></script>
+<script src="library.js"></script>
+<script src="water.js"></script>
+<script src="lab.js"></script>
+<script src="desk.js"></script>
+<script src="research.js"></script>
+</body>
+</html>
