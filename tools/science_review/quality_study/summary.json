@@ -1,0 +1,280 @@
+{
+  "scope": "synthetic only",
+  "splits": {
+    "train": {
+      "seed": 1701,
+      "groups": 512,
+      "families": [
+        "tones",
+        "bumps"
+      ]
+    },
+    "validation": {
+      "seed": 1702,
+      "groups": 256,
+      "families": [
+        "tones",
+        "bumps"
+      ]
+    },
+    "matched": {
+      "seed": 1703,
+      "groups": 256,
+      "families": [
+        "tones",
+        "bumps"
+      ]
+    },
+    "shifted": {
+      "seed": 1704,
+      "groups": 512,
+      "families": [
+        "chirp",
+        "corners"
+      ]
+    },
+    "feature_check": {
+      "seed": 1706,
+      "groups": 512,
+      "families": [
+        "chirp",
+        "corners"
+      ]
+    }
+  },
+  "validation_alarm_budget": 0.05,
+  "thresholds": {
+    "rules": 4.12890625,
+    "logistic": 0.522140651
+  },
+  "validation_false_alarms": {
+    "rules": 12,
+    "logistic": 12
+  },
+  "matched": {
+    "rules": {
+      "false_alarms": {
+        "flagged": 16,
+        "total": 256,
+        "rate": 0.0625
+      },
+      "hard_clean_false_alarms": {
+        "flagged": 16,
+        "total": 128,
+        "rate": 0.125
+      },
+      "ordinary_clean_false_alarms": {
+        "flagged": 0,
+        "total": 128,
+        "rate": 0.0
+      },
+      "recall": {
+        "flagged": 686,
+        "total": 768,
+        "rate": 0.893229
+      },
+      "new_alert_fraction": {
+        "flagged": 642,
+        "total": 768,
+        "rate": 0.835938
+      },
+      "by_fault": {
+        "clipping": {
+          "flagged": 255,
+          "total": 256,
+          "rate": 0.996094
+        },
+        "interruption": {
+          "flagged": 237,
+          "total": 256,
+          "rate": 0.925781
+        },
+        "stuck": {
+          "flagged": 194,
+          "total": 256,
+          "rate": 0.757812
+        }
+      }
+    },
+    "logistic": {
+      "false_alarms": {
+        "flagged": 12,
+        "total": 256,
+        "rate": 0.046875
+      },
+      "hard_clean_false_alarms": {
+        "flagged": 12,
+        "total": 128,
+        "rate": 0.09375
+      },
+      "ordinary_clean_false_alarms": {
+        "flagged": 0,
+        "total": 128,
+        "rate": 0.0
+      },
+      "recall": {
+        "flagged": 682,
+        "total": 768,
+        "rate": 0.888021
+      },
+      "new_alert_fraction": {
+        "flagged": 647,
+        "total": 768,
+        "rate": 0.842448
+      },
+      "by_fault": {
+        "clipping": {
+          "flagged": 238,
+          "total": 256,
+          "rate": 0.929688
+        },
+        "interruption": {
+          "flagged": 242,
+          "total": 256,
+          "rate": 0.945312
+        },
+        "stuck": {
+          "flagged": 202,
+          "total": 256,
+          "rate": 0.789062
+        }
+      }
+    },
+    "logistic_minus_rules": {
+      "recall": {
+        "difference": -0.005208,
+        "ci95": [
+          -0.027344,
+          0.014355
+        ]
+      },
+      "false_alarms": {
+        "difference": -0.015625,
+        "ci95": [
+          -0.042969,
+          0.011719
+        ]
+      }
+    }
+  },
+  "shifted": {
+    "rules": {
+      "false_alarms": {
+        "flagged": 136,
+        "total": 512,
+        "rate": 0.265625
+      },
+      "hard_clean_false_alarms": {
+        "flagged": 136,
+        "total": 256,
+        "rate": 0.53125
+      },
+      "ordinary_clean_false_alarms": {
+        "flagged": 0,
+        "total": 256,
+        "rate": 0.0
+      },
+      "recall": {
+        "flagged": 975,
+        "total": 1536,
+        "rate": 0.634766
+      },
+      "new_alert_fraction": {
+        "flagged": 572,
+        "total": 1536,
+        "rate": 0.372396
+      },
+      "by_fault": {
+        "clipping": {
+          "flagged": 429,
+          "total": 512,
+          "rate": 0.837891
+        },
+        "interruption": {
+          "flagged": 297,
+          "total": 512,
+          "rate": 0.580078
+        },
+        "stuck": {
+          "flagged": 249,
+          "total": 512,
+          "rate": 0.486328
+        }
+      }
+    },
+    "logistic": {
+      "false_alarms": {
+        "flagged": 95,
+        "total": 512,
+        "rate": 0.185547
+      },
+      "hard_clean_false_alarms": {
+        "flagged": 95,
+        "total": 256,
+        "rate": 0.371094
+      },
+      "ordinary_clean_false_alarms": {
+        "flagged": 0,
+        "total": 256,
+        "rate": 0.0
+      },
+      "recall": {
+        "flagged": 1090,
+        "total": 1536,
+        "rate": 0.709635
+      },
+      "new_alert_fraction": {
+        "flagged": 807,
+        "total": 1536,
+        "rate": 0.525391
+      },
+      "by_fault": {
+        "clipping": {
+          "flagged": 386,
+          "total": 512,
+          "rate": 0.753906
+        },
+        "interruption": {
+          "flagged": 396,
+          "total": 512,
+          "rate": 0.773438
+        },
+        "stuck": {
+          "flagged": 308,
+          "total": 512,
+          "rate": 0.601562
+        }
+      }
+    },
+    "logistic_minus_rules": {
+      "recall": {
+        "difference": 0.07487,
+        "ci95": [
+          0.035807,
+          0.113298
+        ]
+      },
+      "false_alarms": {
+        "difference": -0.080078,
+        "ci95": [
+          -0.121094,
+          -0.037109
+        ]
+      }
+    }
+  },
+  "feature_check": {
+    "rules": {
+      "false_alarms": 142,
+      "faults_flagged": 962
+    },
+    "logistic": {
+      "false_alarms": 93,
+      "faults_flagged": 1051
+    },
+    "logistic_three": {
+      "false_alarms": 87,
+      "faults_flagged": 746
+    }
+  }
+}

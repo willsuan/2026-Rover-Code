@@ -1,0 +1,730 @@
+{
+  "citation": "Kokaly et al. (2017), USGS Spectral Library Version 7 Data, U.S. Geological Survey.",
+  "format": "mineral-reliability-1",
+  "license": "CC0 1.0",
+  "parent_sha256": "8d1b66e4d48bb61df5f44e1ac334475b4b036318fa1d4d3fe36ced5e2b09ab18",
+  "retrospective": {
+    "folds": [
+      {
+        "fold": 1,
+        "thresholds": {
+          "ridge": {
+            "base": 0.436879641,
+            "labels": [
+              "Actinolite",
+              "Almandine",
+              "Hematite",
+              "Jarosite",
+              "Muscovite",
+              "Olivine"
+            ],
+            "matched": 0.280881249,
+            "strict": 0.148407017
+          },
+          "shape": {
+            "base": 0.319111673,
+            "labels": [
+              "Actinolite",
+              "Almandine",
+              "Hematite",
+              "Jarosite",
+              "Muscovite",
+              "Olivine"
+            ],
+            "matched": 0.202307286,
+            "strict": 0.140743648
+          }
+        }
+      },
+      {
+        "fold": 2,
+        "thresholds": {
+          "ridge": {
+            "base": 0.410916579,
+            "labels": [
+              "Actinolite",
+              "Almandine",
+              "Hematite",
+              "Jarosite",
+              "Muscovite",
+              "Olivine"
+            ],
+            "matched": 0.222014779,
+            "strict": 0.14044673
+          },
+          "shape": {
+            "base": 0.340049446,
+            "labels": [
+              "Actinolite",
+              "Almandine",
+              "Hematite",
+              "Jarosite",
+              "Muscovite",
+              "Olivine"
+            ],
+            "matched": 0.163754241,
+            "strict": 0.13997919
+          }
+        }
+      },
+      {
+        "fold": 3,
+        "thresholds": {
+          "ridge": {
+            "base": 0.417409208,
+            "labels": [
+              "Actinolite",
+              "Almandine",
+              "Hematite",
+              "Jarosite",
+              "Olivine"
+            ],
+            "matched": 0.15606445,
+            "strict": 0.142173123
+          },
+          "shape": {
+            "base": 0.322798141,
+            "labels": [
+              "Actinolite",
+              "Almandine",
+              "Hematite",
+              "Jarosite",
+              "Olivine"
+            ],
+            "matched": 0.15395695,
+            "strict": 0.142173123
+          }
+        }
+      },
+      {
+        "fold": 4,
+        "thresholds": {
+          "ridge": {
+            "base": 0.423646331,
+            "labels": [
+              "Actinolite",
+              "Almandine",
+              "Hematite",
+              "Jarosite",
+              "Olivine"
+            ],
+            "matched": 0.152645489,
+            "strict": 0.140743648
+          },
+          "shape": {
+            "base": 0.280282686,
+            "labels": [
+              "Actinolite",
+              "Almandine",
+              "Hematite",
+              "Jarosite",
+              "Muscovite",
+              "Olivine"
+            ],
+            "matched": 0.207563007,
+            "strict": 0.132844936
+          }
+        }
+      },
+      {
+        "fold": 5,
+        "thresholds": {
+          "ridge": {
+            "base": 0.389388433,
+            "labels": [
+              "Actinolite",
+              "Almandine",
+              "Hematite",
+              "Jarosite",
+              "Muscovite",
+              "Olivine"
+            ],
+            "matched": 0.232752698,
+            "strict": 0.142173123
+          },
+          "shape": {
+            "base": 0.2940905,
+            "labels": [
+              "Actinolite",
+              "Almandine",
+              "Hematite",
+              "Jarosite",
+              "Muscovite",
+              "Olivine"
+            ],
+            "matched": 0.222140648,
+            "strict": 0.132844936
+          }
+        }
+      }
+    ],
+    "known_by_label": {
+      "Actinolite": {
+        "ridge": {
+          "accepted": 4,
+          "correct": 4
+        },
+        "shape": {
+          "accepted": 3,
+          "correct": 3
+        },
+        "test": 5
+      },
+      "Almandine": {
+        "ridge": {
+          "accepted": 5,
+          "correct": 5
+        },
+        "shape": {
+          "accepted": 5,
+          "correct": 5
+        },
+        "test": 6
+      },
+      "Alunite": {
+        "ridge": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "shape": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "test": 6
+      },
+      "Hematite": {
+        "ridge": {
+          "accepted": 4,
+          "correct": 4
+        },
+        "shape": {
+          "accepted": 4,
+          "correct": 4
+        },
+        "test": 5
+      },
+      "Jarosite": {
+        "ridge": {
+          "accepted": 8,
+          "correct": 8
+        },
+        "shape": {
+          "accepted": 8,
+          "correct": 8
+        },
+        "test": 8
+      },
+      "Kaolinite": {
+        "ridge": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "shape": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "test": 8
+      },
+      "Montmorillonite": {
+        "ridge": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "shape": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "test": 7
+      },
+      "Muscovite": {
+        "ridge": {
+          "accepted": 5,
+          "correct": 5
+        },
+        "shape": {
+          "accepted": 7,
+          "correct": 7
+        },
+        "test": 13
+      },
+      "Olivine": {
+        "ridge": {
+          "accepted": 11,
+          "correct": 11
+        },
+        "shape": {
+          "accepted": 11,
+          "correct": 11
+        },
+        "test": 11
+      }
+    },
+    "totals": {
+      "known": {
+        "groups": 69,
+        "ridge": {
+          "base": {
+            "accepted": 53,
+            "correct": 43,
+            "rejected": 16,
+            "wrong": 10
+          },
+          "matched": {
+            "accepted": 38,
+            "correct": 35,
+            "rejected": 31,
+            "wrong": 3
+          },
+          "screened": {
+            "accepted": 37,
+            "correct": 37,
+            "rejected": 32,
+            "wrong": 0
+          },
+          "strict": {
+            "accepted": 28,
+            "correct": 28,
+            "rejected": 41,
+            "wrong": 0
+          }
+        },
+        "shape": {
+          "base": {
+            "accepted": 58,
+            "correct": 48,
+            "rejected": 11,
+            "wrong": 10
+          },
+          "matched": {
+            "accepted": 41,
+            "correct": 38,
+            "rejected": 28,
+            "wrong": 3
+          },
+          "screened": {
+            "accepted": 38,
+            "correct": 38,
+            "rejected": 31,
+            "wrong": 0
+          },
+          "strict": {
+            "accepted": 30,
+            "correct": 30,
+            "rejected": 39,
+            "wrong": 0
+          }
+        }
+      },
+      "mixture": {
+        "groups": 416,
+        "ridge": {
+          "base": {
+            "accepted": 203,
+            "rejected": 213
+          },
+          "matched": {
+            "accepted": 73,
+            "rejected": 343
+          },
+          "screened": {
+            "accepted": 139,
+            "rejected": 277
+          },
+          "strict": {
+            "accepted": 29,
+            "rejected": 387
+          }
+        },
+        "shape": {
+          "base": {
+            "accepted": 193,
+            "rejected": 223
+          },
+          "matched": {
+            "accepted": 69,
+            "rejected": 347
+          },
+          "screened": {
+            "accepted": 112,
+            "rejected": 304
+          },
+          "strict": {
+            "accepted": 32,
+            "rejected": 384
+          }
+        }
+      },
+      "unknown": {
+        "groups": 41,
+        "ridge": {
+          "base": {
+            "accepted": 14,
+            "rejected": 27
+          },
+          "matched": {
+            "accepted": 1,
+            "rejected": 40
+          },
+          "screened": {
+            "accepted": 4,
+            "rejected": 37
+          },
+          "strict": {
+            "accepted": 1,
+            "rejected": 40
+          }
+        },
+        "shape": {
+          "base": {
+            "accepted": 11,
+            "rejected": 30
+          },
+          "matched": {
+            "accepted": 4,
+            "rejected": 37
+          },
+          "screened": {
+            "accepted": 2,
+            "rejected": 39
+          },
+          "strict": {
+            "accepted": 1,
+            "rejected": 40
+          }
+        }
+      }
+    }
+  },
+  "sourceUrl": "https://doi.org/10.5066/F7RR1WDJ",
+  "transfer": {
+    "additional_labels_accepted": {
+      "ridge": {},
+      "shape": {
+        "Jadeite": 1,
+        "Uralite": 1
+      }
+    },
+    "known_by_label": {
+      "Actinolite": {
+        "ridge": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "shape": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "test": 3
+      },
+      "Almandine": {
+        "ridge": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "shape": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "test": 1
+      },
+      "Alunite": {
+        "ridge": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "shape": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "test": 2
+      },
+      "Hematite": {
+        "ridge": {
+          "accepted": 1,
+          "correct": 1
+        },
+        "shape": {
+          "accepted": 1,
+          "correct": 1
+        },
+        "test": 1
+      },
+      "Jarosite": {
+        "ridge": {
+          "accepted": 3,
+          "correct": 3
+        },
+        "shape": {
+          "accepted": 3,
+          "correct": 3
+        },
+        "test": 3
+      },
+      "Kaolinite": {
+        "ridge": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "shape": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "test": 3
+      },
+      "Montmorillonite": {
+        "ridge": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "shape": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "test": 2
+      },
+      "Muscovite": {
+        "ridge": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "shape": {
+          "accepted": 2,
+          "correct": 2
+        },
+        "test": 3
+      },
+      "Olivine": {
+        "ridge": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "shape": {
+          "accepted": 0,
+          "correct": 0
+        },
+        "test": 2
+      }
+    },
+    "skipped": {
+      "additional": 4
+    },
+    "test": 80,
+    "thresholds": {
+      "ridge": {
+        "base": 0.436879641,
+        "labels": [
+          "Almandine",
+          "Hematite",
+          "Jarosite",
+          "Olivine"
+        ],
+        "matched": 0.142173123,
+        "strict": 0.13418735
+      },
+      "shape": {
+        "base": 0.300378588,
+        "labels": [
+          "Almandine",
+          "Hematite",
+          "Jarosite",
+          "Muscovite",
+          "Olivine"
+        ],
+        "matched": 0.190457847,
+        "strict": 0.126228635
+      }
+    },
+    "totals": {
+      "additional": {
+        "groups": 45,
+        "ridge": {
+          "base": {
+            "accepted": 16,
+            "rejected": 29
+          },
+          "matched": {
+            "accepted": 1,
+            "rejected": 44
+          },
+          "screened": {
+            "accepted": 0,
+            "rejected": 45
+          },
+          "strict": {
+            "accepted": 1,
+            "rejected": 44
+          }
+        },
+        "shape": {
+          "base": {
+            "accepted": 19,
+            "rejected": 26
+          },
+          "matched": {
+            "accepted": 7,
+            "rejected": 38
+          },
+          "screened": {
+            "accepted": 2,
+            "rejected": 43
+          },
+          "strict": {
+            "accepted": 0,
+            "rejected": 45
+          }
+        }
+      },
+      "known": {
+        "groups": 20,
+        "ridge": {
+          "base": {
+            "accepted": 16,
+            "correct": 10,
+            "rejected": 4,
+            "wrong": 6
+          },
+          "matched": {
+            "accepted": 5,
+            "correct": 5,
+            "rejected": 15,
+            "wrong": 0
+          },
+          "screened": {
+            "accepted": 4,
+            "correct": 4,
+            "rejected": 16,
+            "wrong": 0
+          },
+          "strict": {
+            "accepted": 5,
+            "correct": 5,
+            "rejected": 15,
+            "wrong": 0
+          }
+        },
+        "shape": {
+          "base": {
+            "accepted": 14,
+            "correct": 7,
+            "rejected": 6,
+            "wrong": 7
+          },
+          "matched": {
+            "accepted": 8,
+            "correct": 6,
+            "rejected": 12,
+            "wrong": 2
+          },
+          "screened": {
+            "accepted": 6,
+            "correct": 6,
+            "rejected": 14,
+            "wrong": 0
+          },
+          "strict": {
+            "accepted": 4,
+            "correct": 4,
+            "rejected": 16,
+            "wrong": 0
+          }
+        }
+      },
+      "unknown": {
+        "groups": 11,
+        "ridge": {
+          "base": {
+            "accepted": 9,
+            "rejected": 2
+          },
+          "matched": {
+            "accepted": 0,
+            "rejected": 11
+          },
+          "screened": {
+            "accepted": 0,
+            "rejected": 11
+          },
+          "strict": {
+            "accepted": 0,
+            "rejected": 11
+          }
+        },
+        "shape": {
+          "base": {
+            "accepted": 6,
+            "rejected": 5
+          },
+          "matched": {
+            "accepted": 1,
+            "rejected": 10
+          },
+          "screened": {
+            "accepted": 0,
+            "rejected": 11
+          },
+          "strict": {
+            "accepted": 0,
+            "rejected": 11
+          }
+        }
+      }
+    },
+    "train": 53,
+    "unique_known_subset": {
+      "groups": 4,
+      "ridge": {
+        "base": {
+          "accepted": 4,
+          "correct": 3,
+          "rejected": 0,
+          "wrong": 1
+        },
+        "matched": {
+          "accepted": 3,
+          "correct": 3,
+          "rejected": 1,
+          "wrong": 0
+        },
+        "screened": {
+          "accepted": 3,
+          "correct": 3,
+          "rejected": 1,
+          "wrong": 0
+        },
+        "strict": {
+          "accepted": 3,
+          "correct": 3,
+          "rejected": 1,
+          "wrong": 0
+        }
+      },
+      "shape": {
+        "base": {
+          "accepted": 4,
+          "correct": 3,
+          "rejected": 0,
+          "wrong": 1
+        },
+        "matched": {
+          "accepted": 3,
+          "correct": 3,
+          "rejected": 1,
+          "wrong": 0
+        },
+        "screened": {
+          "accepted": 3,
+          "correct": 3,
+          "rejected": 1,
+          "wrong": 0
+        },
+        "strict": {
+          "accepted": 3,
+          "correct": 3,
+          "rejected": 1,
+          "wrong": 0
+        }
+      }
+    }
+  },
+  "window": "visible"
+}

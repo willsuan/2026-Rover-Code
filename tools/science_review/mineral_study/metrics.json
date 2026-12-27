@@ -1,0 +1,2444 @@
+{
+  "archive_sha256": "d232645740869a82aafcad5839448c50b1dc72965ce042d1374f29b7a798a91c",
+  "citation": "Kokaly et al. (2017), USGS Spectral Library Version 7 Data, U.S. Geological Survey.",
+  "format": "mineral-study-1",
+  "known": [
+    "Actinolite",
+    "Almandine",
+    "Alunite",
+    "Hematite",
+    "Jarosite",
+    "Kaolinite",
+    "Montmorillonite",
+    "Muscovite",
+    "Olivine"
+  ],
+  "license": "CC0 1.0",
+  "outside": [
+    "Andradite",
+    "Grossular",
+    "Halloysite",
+    "Illite",
+    "Lepidolite",
+    "Phlogopite",
+    "Quartz",
+    "Spessartine",
+    "Talc",
+    "Goethite",
+    "Antigorite",
+    "Gypsum"
+  ],
+  "sourceUrl": "https://doi.org/10.5066/F7RR1WDJ",
+  "windows": {
+    "broad": {
+      "bands": 304,
+      "classes": {
+        "Actinolite": {
+          "angle": {
+            "accepted": 2,
+            "accepted_correct": 2,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.8,
+            "correct": 4,
+            "rejected": 3,
+            "usable": 5
+          },
+          "ridge": {
+            "accepted": 3,
+            "accepted_correct": 3,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 5,
+            "rejected": 2,
+            "usable": 5
+          },
+          "shape": {
+            "accepted": 3,
+            "accepted_correct": 3,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 5,
+            "rejected": 2,
+            "usable": 5
+          }
+        },
+        "Almandine": {
+          "angle": {
+            "accepted": 4,
+            "accepted_correct": 4,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.833333,
+            "correct": 5,
+            "rejected": 2,
+            "usable": 6
+          },
+          "ridge": {
+            "accepted": 5,
+            "accepted_correct": 5,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 6,
+            "rejected": 1,
+            "usable": 6
+          },
+          "shape": {
+            "accepted": 5,
+            "accepted_correct": 5,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 6,
+            "rejected": 1,
+            "usable": 6
+          }
+        },
+        "Alunite": {
+          "angle": {
+            "accepted": 4,
+            "accepted_correct": 4,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 6,
+            "rejected": 2,
+            "usable": 6
+          },
+          "ridge": {
+            "accepted": 6,
+            "accepted_correct": 6,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 6,
+            "rejected": 0,
+            "usable": 6
+          },
+          "shape": {
+            "accepted": 6,
+            "accepted_correct": 6,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 6,
+            "rejected": 0,
+            "usable": 6
+          }
+        },
+        "Andradite": {
+          "angle": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          }
+        },
+        "Antigorite": {
+          "angle": {
+            "accepted": 0,
+            "rejected": 2,
+            "usable": 2
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 2,
+            "usable": 2
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 2,
+            "usable": 2
+          }
+        },
+        "Goethite": {
+          "angle": {
+            "accepted": 0,
+            "rejected": 3,
+            "usable": 3
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 3,
+            "usable": 3
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 3,
+            "usable": 3
+          }
+        },
+        "Grossular": {
+          "angle": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          }
+        },
+        "Gypsum": {
+          "angle": {
+            "accepted": 0,
+            "rejected": 2,
+            "usable": 2
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 2,
+            "usable": 2
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 2,
+            "usable": 2
+          }
+        },
+        "Halloysite": {
+          "angle": {
+            "accepted": 2,
+            "rejected": 2,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 2,
+            "rejected": 2,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 2,
+            "rejected": 2,
+            "usable": 4
+          }
+        },
+        "Hematite": {
+          "angle": {
+            "accepted": 3,
+            "accepted_correct": 3,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.6,
+            "correct": 3,
+            "rejected": 2,
+            "usable": 5
+          },
+          "ridge": {
+            "accepted": 3,
+            "accepted_correct": 3,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 5,
+            "rejected": 2,
+            "usable": 5
+          },
+          "shape": {
+            "accepted": 3,
+            "accepted_correct": 3,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 5,
+            "rejected": 2,
+            "usable": 5
+          }
+        },
+        "Illite": {
+          "angle": {
+            "accepted": 2,
+            "rejected": 2,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          }
+        },
+        "Jarosite": {
+          "angle": {
+            "accepted": 4,
+            "accepted_correct": 4,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 8,
+            "rejected": 4,
+            "usable": 8
+          },
+          "ridge": {
+            "accepted": 7,
+            "accepted_correct": 7,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 8,
+            "rejected": 1,
+            "usable": 8
+          },
+          "shape": {
+            "accepted": 7,
+            "accepted_correct": 7,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 8,
+            "rejected": 1,
+            "usable": 8
+          }
+        },
+        "Kaolinite": {
+          "angle": {
+            "accepted": 8,
+            "accepted_correct": 8,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 8,
+            "rejected": 0,
+            "usable": 8
+          },
+          "ridge": {
+            "accepted": 8,
+            "accepted_correct": 8,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 8,
+            "rejected": 0,
+            "usable": 8
+          },
+          "shape": {
+            "accepted": 8,
+            "accepted_correct": 8,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 8,
+            "rejected": 0,
+            "usable": 8
+          }
+        },
+        "Lepidolite": {
+          "angle": {
+            "accepted": 2,
+            "rejected": 2,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          }
+        },
+        "Montmorillonite": {
+          "angle": {
+            "accepted": 5,
+            "accepted_correct": 4,
+            "accepted_wrong": 1,
+            "balanced_accuracy": 0.666667,
+            "correct": 4,
+            "rejected": 1,
+            "usable": 6
+          },
+          "ridge": {
+            "accepted": 4,
+            "accepted_correct": 4,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 6,
+            "rejected": 2,
+            "usable": 6
+          },
+          "shape": {
+            "accepted": 4,
+            "accepted_correct": 4,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 6,
+            "rejected": 2,
+            "usable": 6
+          }
+        },
+        "Muscovite": {
+          "angle": {
+            "accepted": 10,
+            "accepted_correct": 9,
+            "accepted_wrong": 1,
+            "balanced_accuracy": 0.846154,
+            "correct": 11,
+            "rejected": 3,
+            "usable": 13
+          },
+          "ridge": {
+            "accepted": 10,
+            "accepted_correct": 10,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 13,
+            "rejected": 3,
+            "usable": 13
+          },
+          "shape": {
+            "accepted": 10,
+            "accepted_correct": 10,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 13,
+            "rejected": 3,
+            "usable": 13
+          }
+        },
+        "Olivine": {
+          "angle": {
+            "accepted": 10,
+            "accepted_correct": 10,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 11,
+            "rejected": 1,
+            "usable": 11
+          },
+          "ridge": {
+            "accepted": 11,
+            "accepted_correct": 11,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 11,
+            "rejected": 0,
+            "usable": 11
+          },
+          "shape": {
+            "accepted": 11,
+            "accepted_correct": 11,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 11,
+            "rejected": 0,
+            "usable": 11
+          }
+        },
+        "Phlogopite": {
+          "angle": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          }
+        },
+        "Quartz": {
+          "angle": {
+            "accepted": 0,
+            "rejected": 3,
+            "usable": 3
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 3,
+            "usable": 3
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 3,
+            "usable": 3
+          }
+        },
+        "Spessartine": {
+          "angle": {
+            "accepted": 1,
+            "rejected": 2,
+            "usable": 3
+          },
+          "ridge": {
+            "accepted": 1,
+            "rejected": 2,
+            "usable": 3
+          },
+          "shape": {
+            "accepted": 1,
+            "rejected": 2,
+            "usable": 3
+          }
+        },
+        "Talc": {
+          "angle": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          }
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "known": {
+            "angle": {
+              "accepted": 9,
+              "accepted_correct": 9,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 0.888889,
+              "correct": 12,
+              "rejected": 4,
+              "usable": 13
+            },
+            "ridge": {
+              "accepted": 10,
+              "accepted_correct": 10,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 1.0,
+              "correct": 13,
+              "rejected": 3,
+              "usable": 13
+            },
+            "shape": {
+              "accepted": 10,
+              "accepted_correct": 10,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 1.0,
+              "correct": 13,
+              "rejected": 3,
+              "usable": 13
+            }
+          },
+          "references": 55,
+          "thresholds": {
+            "angle": 0.047931424,
+            "ridge": 0.251286151,
+            "shape": 0.251286151
+          }
+        },
+        {
+          "fold": 2,
+          "known": {
+            "angle": {
+              "accepted": 11,
+              "accepted_correct": 11,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 0.833333,
+              "correct": 13,
+              "rejected": 4,
+              "usable": 15
+            },
+            "ridge": {
+              "accepted": 13,
+              "accepted_correct": 13,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 1.0,
+              "correct": 15,
+              "rejected": 2,
+              "usable": 15
+            },
+            "shape": {
+              "accepted": 13,
+              "accepted_correct": 13,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 1.0,
+              "correct": 15,
+              "rejected": 2,
+              "usable": 15
+            }
+          },
+          "references": 53,
+          "thresholds": {
+            "angle": 0.037722766,
+            "ridge": 0.277883547,
+            "shape": 0.277883547
+          }
+        },
+        {
+          "fold": 3,
+          "known": {
+            "angle": {
+              "accepted": 13,
+              "accepted_correct": 12,
+              "accepted_wrong": 1,
+              "balanced_accuracy": 0.944444,
+              "correct": 14,
+              "rejected": 2,
+              "usable": 15
+            },
+            "ridge": {
+              "accepted": 14,
+              "accepted_correct": 14,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 1.0,
+              "correct": 15,
+              "rejected": 1,
+              "usable": 15
+            },
+            "shape": {
+              "accepted": 14,
+              "accepted_correct": 14,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 1.0,
+              "correct": 15,
+              "rejected": 1,
+              "usable": 15
+            }
+          },
+          "references": 53,
+          "thresholds": {
+            "angle": 0.055253441,
+            "ridge": 0.272816566,
+            "shape": 0.272816566
+          }
+        },
+        {
+          "fold": 4,
+          "known": {
+            "angle": {
+              "accepted": 10,
+              "accepted_correct": 9,
+              "accepted_wrong": 1,
+              "balanced_accuracy": 0.708333,
+              "correct": 9,
+              "rejected": 2,
+              "usable": 12
+            },
+            "ridge": {
+              "accepted": 11,
+              "accepted_correct": 11,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 1.0,
+              "correct": 12,
+              "rejected": 1,
+              "usable": 12
+            },
+            "shape": {
+              "accepted": 11,
+              "accepted_correct": 11,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 1.0,
+              "correct": 12,
+              "rejected": 1,
+              "usable": 12
+            }
+          },
+          "references": 56,
+          "thresholds": {
+            "angle": 0.043828928,
+            "ridge": 0.2633354,
+            "shape": 0.2633354
+          }
+        },
+        {
+          "fold": 5,
+          "known": {
+            "angle": {
+              "accepted": 7,
+              "accepted_correct": 7,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 0.962963,
+              "correct": 12,
+              "rejected": 6,
+              "usable": 13
+            },
+            "ridge": {
+              "accepted": 9,
+              "accepted_correct": 9,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 1.0,
+              "correct": 13,
+              "rejected": 4,
+              "usable": 13
+            },
+            "shape": {
+              "accepted": 9,
+              "accepted_correct": 9,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 1.0,
+              "correct": 13,
+              "rejected": 4,
+              "usable": 13
+            }
+          },
+          "references": 55,
+          "thresholds": {
+            "angle": 0.035010934,
+            "ridge": 0.2633354,
+            "shape": 0.2633354
+          }
+        }
+      ],
+      "paired_known": {
+        "angle": {
+          "baseline_only": 0,
+          "ridge_only": 8,
+          "same_correctness": 60
+        },
+        "shape": {
+          "baseline_only": 0,
+          "ridge_only": 0,
+          "same_correctness": 68
+        }
+      },
+      "segments_nm": [
+        [
+          420,
+          780
+        ],
+        [
+          880,
+          1320
+        ],
+        [
+          1500,
+          1800
+        ],
+        [
+          2000,
+          2400
+        ]
+      ],
+      "step_nm": 5,
+      "totals": {
+        "asd_known": {
+          "angle": {
+            "accepted": 15,
+            "accepted_correct": 11,
+            "accepted_wrong": 4,
+            "balanced_accuracy": 0.62963,
+            "correct": 13,
+            "rejected": 5,
+            "usable": 20
+          },
+          "ridge": {
+            "accepted": 15,
+            "accepted_correct": 15,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 20,
+            "rejected": 5,
+            "usable": 20
+          },
+          "shape": {
+            "accepted": 15,
+            "accepted_correct": 15,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 20,
+            "rejected": 5,
+            "usable": 20
+          }
+        },
+        "asd_unknown": {
+          "angle": {
+            "accepted": 0,
+            "rejected": 11,
+            "usable": 11
+          },
+          "ridge": {
+            "accepted": 1,
+            "rejected": 10,
+            "usable": 11
+          },
+          "shape": {
+            "accepted": 1,
+            "rejected": 10,
+            "usable": 11
+          }
+        },
+        "known": {
+          "angle": {
+            "accepted": 50,
+            "accepted_correct": 48,
+            "accepted_wrong": 2,
+            "balanced_accuracy": 0.860684,
+            "correct": 60,
+            "rejected": 18,
+            "usable": 68
+          },
+          "ridge": {
+            "accepted": 57,
+            "accepted_correct": 57,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 68,
+            "rejected": 11,
+            "usable": 68
+          },
+          "shape": {
+            "accepted": 57,
+            "accepted_correct": 57,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 68,
+            "rejected": 11,
+            "usable": 68
+          }
+        },
+        "mixture": {
+          "angle": {
+            "accepted": 123,
+            "rejected": 281,
+            "usable": 404
+          },
+          "ridge": {
+            "accepted": 58,
+            "rejected": 346,
+            "usable": 404
+          },
+          "shape": {
+            "accepted": 58,
+            "rejected": 346,
+            "usable": 404
+          }
+        },
+        "unknown": {
+          "angle": {
+            "accepted": 7,
+            "rejected": 34,
+            "usable": 41
+          },
+          "ridge": {
+            "accepted": 3,
+            "rejected": 38,
+            "usable": 41
+          },
+          "shape": {
+            "accepted": 3,
+            "rejected": 38,
+            "usable": 41
+          }
+        }
+      },
+      "unavailable": {
+        "asd_known": 0,
+        "asd_unknown": 0,
+        "known": 1,
+        "unknown": 0
+      }
+    },
+    "near": {
+      "bands": 98,
+      "classes": {
+        "Actinolite": {
+          "angle": {
+            "accepted": 2,
+            "accepted_correct": 2,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.6,
+            "correct": 3,
+            "rejected": 3,
+            "usable": 5
+          },
+          "ridge": {
+            "accepted": 3,
+            "accepted_correct": 3,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.8,
+            "correct": 4,
+            "rejected": 2,
+            "usable": 5
+          },
+          "shape": {
+            "accepted": 2,
+            "accepted_correct": 2,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.8,
+            "correct": 4,
+            "rejected": 3,
+            "usable": 5
+          }
+        },
+        "Almandine": {
+          "angle": {
+            "accepted": 4,
+            "accepted_correct": 4,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 6,
+            "rejected": 2,
+            "usable": 6
+          },
+          "ridge": {
+            "accepted": 5,
+            "accepted_correct": 5,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 6,
+            "rejected": 1,
+            "usable": 6
+          },
+          "shape": {
+            "accepted": 5,
+            "accepted_correct": 5,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.833333,
+            "correct": 5,
+            "rejected": 1,
+            "usable": 6
+          }
+        },
+        "Alunite": {
+          "angle": {
+            "accepted": 5,
+            "accepted_correct": 0,
+            "accepted_wrong": 5,
+            "balanced_accuracy": 0.0,
+            "correct": 0,
+            "rejected": 1,
+            "usable": 6
+          },
+          "ridge": {
+            "accepted": 4,
+            "accepted_correct": 4,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.833333,
+            "correct": 5,
+            "rejected": 2,
+            "usable": 6
+          },
+          "shape": {
+            "accepted": 4,
+            "accepted_correct": 4,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.833333,
+            "correct": 5,
+            "rejected": 2,
+            "usable": 6
+          }
+        },
+        "Andradite": {
+          "angle": {
+            "accepted": 1,
+            "rejected": 3,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          }
+        },
+        "Antigorite": {
+          "angle": {
+            "accepted": 1,
+            "rejected": 1,
+            "usable": 2
+          },
+          "ridge": {
+            "accepted": 1,
+            "rejected": 1,
+            "usable": 2
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 2,
+            "usable": 2
+          }
+        },
+        "Goethite": {
+          "angle": {
+            "accepted": 0,
+            "rejected": 3,
+            "usable": 3
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 3,
+            "usable": 3
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 3,
+            "usable": 3
+          }
+        },
+        "Grossular": {
+          "angle": {
+            "accepted": 3,
+            "rejected": 1,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 1,
+            "rejected": 3,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 1,
+            "rejected": 3,
+            "usable": 4
+          }
+        },
+        "Gypsum": {
+          "angle": {
+            "accepted": 2,
+            "rejected": 0,
+            "usable": 2
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 2,
+            "usable": 2
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 2,
+            "usable": 2
+          }
+        },
+        "Halloysite": {
+          "angle": {
+            "accepted": 4,
+            "rejected": 0,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 2,
+            "rejected": 2,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 2,
+            "rejected": 2,
+            "usable": 4
+          }
+        },
+        "Hematite": {
+          "angle": {
+            "accepted": 2,
+            "accepted_correct": 2,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.8,
+            "correct": 4,
+            "rejected": 3,
+            "usable": 5
+          },
+          "ridge": {
+            "accepted": 4,
+            "accepted_correct": 4,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.8,
+            "correct": 4,
+            "rejected": 1,
+            "usable": 5
+          },
+          "shape": {
+            "accepted": 4,
+            "accepted_correct": 4,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.8,
+            "correct": 4,
+            "rejected": 1,
+            "usable": 5
+          }
+        },
+        "Illite": {
+          "angle": {
+            "accepted": 2,
+            "rejected": 2,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 1,
+            "rejected": 3,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 1,
+            "rejected": 3,
+            "usable": 4
+          }
+        },
+        "Jarosite": {
+          "angle": {
+            "accepted": 7,
+            "accepted_correct": 7,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 8,
+            "rejected": 1,
+            "usable": 8
+          },
+          "ridge": {
+            "accepted": 8,
+            "accepted_correct": 8,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 8,
+            "rejected": 0,
+            "usable": 8
+          },
+          "shape": {
+            "accepted": 8,
+            "accepted_correct": 8,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 8,
+            "rejected": 0,
+            "usable": 8
+          }
+        },
+        "Kaolinite": {
+          "angle": {
+            "accepted": 8,
+            "accepted_correct": 6,
+            "accepted_wrong": 2,
+            "balanced_accuracy": 0.75,
+            "correct": 6,
+            "rejected": 0,
+            "usable": 8
+          },
+          "ridge": {
+            "accepted": 5,
+            "accepted_correct": 4,
+            "accepted_wrong": 1,
+            "balanced_accuracy": 0.625,
+            "correct": 5,
+            "rejected": 3,
+            "usable": 8
+          },
+          "shape": {
+            "accepted": 5,
+            "accepted_correct": 4,
+            "accepted_wrong": 1,
+            "balanced_accuracy": 0.625,
+            "correct": 5,
+            "rejected": 3,
+            "usable": 8
+          }
+        },
+        "Lepidolite": {
+          "angle": {
+            "accepted": 1,
+            "rejected": 3,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          }
+        },
+        "Montmorillonite": {
+          "angle": {
+            "accepted": 6,
+            "accepted_correct": 0,
+            "accepted_wrong": 6,
+            "balanced_accuracy": 0.0,
+            "correct": 0,
+            "rejected": 1,
+            "usable": 7
+          },
+          "ridge": {
+            "accepted": 2,
+            "accepted_correct": 0,
+            "accepted_wrong": 2,
+            "balanced_accuracy": 0.142857,
+            "correct": 1,
+            "rejected": 5,
+            "usable": 7
+          },
+          "shape": {
+            "accepted": 2,
+            "accepted_correct": 1,
+            "accepted_wrong": 1,
+            "balanced_accuracy": 0.285714,
+            "correct": 2,
+            "rejected": 5,
+            "usable": 7
+          }
+        },
+        "Muscovite": {
+          "angle": {
+            "accepted": 11,
+            "accepted_correct": 8,
+            "accepted_wrong": 3,
+            "balanced_accuracy": 0.615385,
+            "correct": 8,
+            "rejected": 2,
+            "usable": 13
+          },
+          "ridge": {
+            "accepted": 10,
+            "accepted_correct": 10,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.846154,
+            "correct": 11,
+            "rejected": 3,
+            "usable": 13
+          },
+          "shape": {
+            "accepted": 9,
+            "accepted_correct": 9,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.769231,
+            "correct": 10,
+            "rejected": 4,
+            "usable": 13
+          }
+        },
+        "Olivine": {
+          "angle": {
+            "accepted": 8,
+            "accepted_correct": 8,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 11,
+            "rejected": 3,
+            "usable": 11
+          },
+          "ridge": {
+            "accepted": 11,
+            "accepted_correct": 11,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 11,
+            "rejected": 0,
+            "usable": 11
+          },
+          "shape": {
+            "accepted": 11,
+            "accepted_correct": 11,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 11,
+            "rejected": 0,
+            "usable": 11
+          }
+        },
+        "Phlogopite": {
+          "angle": {
+            "accepted": 3,
+            "rejected": 1,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 1,
+            "rejected": 3,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 1,
+            "rejected": 3,
+            "usable": 4
+          }
+        },
+        "Quartz": {
+          "angle": {
+            "accepted": 2,
+            "rejected": 1,
+            "usable": 3
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 3,
+            "usable": 3
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 3,
+            "usable": 3
+          }
+        },
+        "Spessartine": {
+          "angle": {
+            "accepted": 2,
+            "rejected": 1,
+            "usable": 3
+          },
+          "ridge": {
+            "accepted": 1,
+            "rejected": 2,
+            "usable": 3
+          },
+          "shape": {
+            "accepted": 1,
+            "rejected": 2,
+            "usable": 3
+          }
+        },
+        "Talc": {
+          "angle": {
+            "accepted": 4,
+            "rejected": 0,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          }
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "known": {
+            "angle": {
+              "accepted": 9,
+              "accepted_correct": 8,
+              "accepted_wrong": 1,
+              "balanced_accuracy": 0.777778,
+              "correct": 11,
+              "rejected": 4,
+              "usable": 13
+            },
+            "ridge": {
+              "accepted": 10,
+              "accepted_correct": 9,
+              "accepted_wrong": 1,
+              "balanced_accuracy": 0.833333,
+              "correct": 11,
+              "rejected": 3,
+              "usable": 13
+            },
+            "shape": {
+              "accepted": 10,
+              "accepted_correct": 9,
+              "accepted_wrong": 1,
+              "balanced_accuracy": 0.666667,
+              "correct": 9,
+              "rejected": 3,
+              "usable": 13
+            }
+          },
+          "references": 56,
+          "thresholds": {
+            "angle": 0.034313257,
+            "ridge": 0.406598839,
+            "shape": 0.369282746
+          }
+        },
+        {
+          "fold": 2,
+          "known": {
+            "angle": {
+              "accepted": 14,
+              "accepted_correct": 9,
+              "accepted_wrong": 5,
+              "balanced_accuracy": 0.555556,
+              "correct": 9,
+              "rejected": 1,
+              "usable": 15
+            },
+            "ridge": {
+              "accepted": 13,
+              "accepted_correct": 12,
+              "accepted_wrong": 1,
+              "balanced_accuracy": 0.777778,
+              "correct": 12,
+              "rejected": 2,
+              "usable": 15
+            },
+            "shape": {
+              "accepted": 10,
+              "accepted_correct": 10,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 0.777778,
+              "correct": 12,
+              "rejected": 5,
+              "usable": 15
+            }
+          },
+          "references": 54,
+          "thresholds": {
+            "angle": 0.040093382,
+            "ridge": 0.433606663,
+            "shape": 0.349000978
+          }
+        },
+        {
+          "fold": 3,
+          "known": {
+            "angle": {
+              "accepted": 10,
+              "accepted_correct": 5,
+              "accepted_wrong": 5,
+              "balanced_accuracy": 0.703704,
+              "correct": 9,
+              "rejected": 5,
+              "usable": 15
+            },
+            "ridge": {
+              "accepted": 9,
+              "accepted_correct": 9,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 0.833333,
+              "correct": 12,
+              "rejected": 6,
+              "usable": 15
+            },
+            "shape": {
+              "accepted": 11,
+              "accepted_correct": 11,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 0.851852,
+              "correct": 12,
+              "rejected": 4,
+              "usable": 15
+            }
+          },
+          "references": 54,
+          "thresholds": {
+            "angle": 0.024262757,
+            "ridge": 0.372336066,
+            "shape": 0.343855564
+          }
+        },
+        {
+          "fold": 4,
+          "known": {
+            "angle": {
+              "accepted": 11,
+              "accepted_correct": 8,
+              "accepted_wrong": 3,
+              "balanced_accuracy": 0.555556,
+              "correct": 9,
+              "rejected": 2,
+              "usable": 13
+            },
+            "ridge": {
+              "accepted": 11,
+              "accepted_correct": 10,
+              "accepted_wrong": 1,
+              "balanced_accuracy": 0.666667,
+              "correct": 10,
+              "rejected": 2,
+              "usable": 13
+            },
+            "shape": {
+              "accepted": 9,
+              "accepted_correct": 8,
+              "accepted_wrong": 1,
+              "balanced_accuracy": 0.666667,
+              "correct": 10,
+              "rejected": 4,
+              "usable": 13
+            }
+          },
+          "references": 56,
+          "thresholds": {
+            "angle": 0.029131634,
+            "ridge": 0.456475216,
+            "shape": 0.332490549
+          }
+        },
+        {
+          "fold": 5,
+          "known": {
+            "angle": {
+              "accepted": 9,
+              "accepted_correct": 7,
+              "accepted_wrong": 2,
+              "balanced_accuracy": 0.592593,
+              "correct": 8,
+              "rejected": 4,
+              "usable": 13
+            },
+            "ridge": {
+              "accepted": 9,
+              "accepted_correct": 9,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 0.814815,
+              "correct": 10,
+              "rejected": 4,
+              "usable": 13
+            },
+            "shape": {
+              "accepted": 10,
+              "accepted_correct": 10,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 0.925926,
+              "correct": 11,
+              "rejected": 3,
+              "usable": 13
+            }
+          },
+          "references": 56,
+          "thresholds": {
+            "angle": 0.030639387,
+            "ridge": 0.3885172,
+            "shape": 0.358294479
+          }
+        }
+      ],
+      "paired_known": {
+        "angle": {
+          "baseline_only": 2,
+          "ridge_only": 11,
+          "same_correctness": 56
+        },
+        "shape": {
+          "baseline_only": 5,
+          "ridge_only": 6,
+          "same_correctness": 58
+        }
+      },
+      "segments_nm": [
+        [
+          420,
+          780
+        ],
+        [
+          880,
+          1000
+        ]
+      ],
+      "step_nm": 5,
+      "totals": {
+        "asd_known": {
+          "angle": {
+            "accepted": 16,
+            "accepted_correct": 5,
+            "accepted_wrong": 11,
+            "balanced_accuracy": 0.388889,
+            "correct": 8,
+            "rejected": 4,
+            "usable": 20
+          },
+          "ridge": {
+            "accepted": 15,
+            "accepted_correct": 14,
+            "accepted_wrong": 1,
+            "balanced_accuracy": 0.87037,
+            "correct": 17,
+            "rejected": 5,
+            "usable": 20
+          },
+          "shape": {
+            "accepted": 17,
+            "accepted_correct": 11,
+            "accepted_wrong": 6,
+            "balanced_accuracy": 0.666667,
+            "correct": 14,
+            "rejected": 3,
+            "usable": 20
+          }
+        },
+        "asd_unknown": {
+          "angle": {
+            "accepted": 7,
+            "rejected": 4,
+            "usable": 11
+          },
+          "ridge": {
+            "accepted": 4,
+            "rejected": 7,
+            "usable": 11
+          },
+          "shape": {
+            "accepted": 4,
+            "rejected": 7,
+            "usable": 11
+          }
+        },
+        "known": {
+          "angle": {
+            "accepted": 53,
+            "accepted_correct": 37,
+            "accepted_wrong": 16,
+            "balanced_accuracy": 0.640598,
+            "correct": 46,
+            "rejected": 16,
+            "usable": 69
+          },
+          "ridge": {
+            "accepted": 52,
+            "accepted_correct": 49,
+            "accepted_wrong": 3,
+            "balanced_accuracy": 0.783038,
+            "correct": 55,
+            "rejected": 17,
+            "usable": 69
+          },
+          "shape": {
+            "accepted": 50,
+            "accepted_correct": 48,
+            "accepted_wrong": 2,
+            "balanced_accuracy": 0.771846,
+            "correct": 54,
+            "rejected": 19,
+            "usable": 69
+          }
+        },
+        "mixture": {
+          "angle": {
+            "accepted": 208,
+            "rejected": 208,
+            "usable": 416
+          },
+          "ridge": {
+            "accepted": 193,
+            "rejected": 223,
+            "usable": 416
+          },
+          "shape": {
+            "accepted": 183,
+            "rejected": 233,
+            "usable": 416
+          }
+        },
+        "unknown": {
+          "angle": {
+            "accepted": 25,
+            "rejected": 16,
+            "usable": 41
+          },
+          "ridge": {
+            "accepted": 7,
+            "rejected": 34,
+            "usable": 41
+          },
+          "shape": {
+            "accepted": 6,
+            "rejected": 35,
+            "usable": 41
+          }
+        }
+      },
+      "unavailable": {
+        "asd_known": 0,
+        "asd_unknown": 0,
+        "known": 0,
+        "unknown": 0
+      }
+    },
+    "visible": {
+      "bands": 73,
+      "classes": {
+        "Actinolite": {
+          "angle": {
+            "accepted": 5,
+            "accepted_correct": 4,
+            "accepted_wrong": 1,
+            "balanced_accuracy": 0.8,
+            "correct": 4,
+            "rejected": 0,
+            "usable": 5
+          },
+          "ridge": {
+            "accepted": 4,
+            "accepted_correct": 4,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 5,
+            "rejected": 1,
+            "usable": 5
+          },
+          "shape": {
+            "accepted": 3,
+            "accepted_correct": 3,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.8,
+            "correct": 4,
+            "rejected": 2,
+            "usable": 5
+          }
+        },
+        "Almandine": {
+          "angle": {
+            "accepted": 4,
+            "accepted_correct": 4,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.666667,
+            "correct": 4,
+            "rejected": 2,
+            "usable": 6
+          },
+          "ridge": {
+            "accepted": 5,
+            "accepted_correct": 5,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 6,
+            "rejected": 1,
+            "usable": 6
+          },
+          "shape": {
+            "accepted": 5,
+            "accepted_correct": 5,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.833333,
+            "correct": 5,
+            "rejected": 1,
+            "usable": 6
+          }
+        },
+        "Alunite": {
+          "angle": {
+            "accepted": 6,
+            "accepted_correct": 0,
+            "accepted_wrong": 6,
+            "balanced_accuracy": 0.0,
+            "correct": 0,
+            "rejected": 0,
+            "usable": 6
+          },
+          "ridge": {
+            "accepted": 1,
+            "accepted_correct": 0,
+            "accepted_wrong": 1,
+            "balanced_accuracy": 0.333333,
+            "correct": 2,
+            "rejected": 5,
+            "usable": 6
+          },
+          "shape": {
+            "accepted": 5,
+            "accepted_correct": 2,
+            "accepted_wrong": 3,
+            "balanced_accuracy": 0.333333,
+            "correct": 2,
+            "rejected": 1,
+            "usable": 6
+          }
+        },
+        "Andradite": {
+          "angle": {
+            "accepted": 1,
+            "rejected": 3,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          }
+        },
+        "Antigorite": {
+          "angle": {
+            "accepted": 1,
+            "rejected": 1,
+            "usable": 2
+          },
+          "ridge": {
+            "accepted": 2,
+            "rejected": 0,
+            "usable": 2
+          },
+          "shape": {
+            "accepted": 1,
+            "rejected": 1,
+            "usable": 2
+          }
+        },
+        "Goethite": {
+          "angle": {
+            "accepted": 0,
+            "rejected": 3,
+            "usable": 3
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 3,
+            "usable": 3
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 3,
+            "usable": 3
+          }
+        },
+        "Grossular": {
+          "angle": {
+            "accepted": 3,
+            "rejected": 1,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 2,
+            "rejected": 2,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 2,
+            "rejected": 2,
+            "usable": 4
+          }
+        },
+        "Gypsum": {
+          "angle": {
+            "accepted": 2,
+            "rejected": 0,
+            "usable": 2
+          },
+          "ridge": {
+            "accepted": 1,
+            "rejected": 1,
+            "usable": 2
+          },
+          "shape": {
+            "accepted": 1,
+            "rejected": 1,
+            "usable": 2
+          }
+        },
+        "Halloysite": {
+          "angle": {
+            "accepted": 4,
+            "rejected": 0,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 4,
+            "rejected": 0,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 2,
+            "rejected": 2,
+            "usable": 4
+          }
+        },
+        "Hematite": {
+          "angle": {
+            "accepted": 3,
+            "accepted_correct": 3,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.8,
+            "correct": 4,
+            "rejected": 2,
+            "usable": 5
+          },
+          "ridge": {
+            "accepted": 4,
+            "accepted_correct": 4,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.8,
+            "correct": 4,
+            "rejected": 1,
+            "usable": 5
+          },
+          "shape": {
+            "accepted": 4,
+            "accepted_correct": 4,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.8,
+            "correct": 4,
+            "rejected": 1,
+            "usable": 5
+          }
+        },
+        "Illite": {
+          "angle": {
+            "accepted": 3,
+            "rejected": 1,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 2,
+            "rejected": 2,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 2,
+            "rejected": 2,
+            "usable": 4
+          }
+        },
+        "Jarosite": {
+          "angle": {
+            "accepted": 7,
+            "accepted_correct": 7,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 8,
+            "rejected": 1,
+            "usable": 8
+          },
+          "ridge": {
+            "accepted": 8,
+            "accepted_correct": 8,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 8,
+            "rejected": 0,
+            "usable": 8
+          },
+          "shape": {
+            "accepted": 8,
+            "accepted_correct": 8,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 8,
+            "rejected": 0,
+            "usable": 8
+          }
+        },
+        "Kaolinite": {
+          "angle": {
+            "accepted": 7,
+            "accepted_correct": 4,
+            "accepted_wrong": 3,
+            "balanced_accuracy": 0.5,
+            "correct": 4,
+            "rejected": 1,
+            "usable": 8
+          },
+          "ridge": {
+            "accepted": 5,
+            "accepted_correct": 0,
+            "accepted_wrong": 5,
+            "balanced_accuracy": 0.0,
+            "correct": 0,
+            "rejected": 3,
+            "usable": 8
+          },
+          "shape": {
+            "accepted": 7,
+            "accepted_correct": 4,
+            "accepted_wrong": 3,
+            "balanced_accuracy": 0.5,
+            "correct": 4,
+            "rejected": 1,
+            "usable": 8
+          }
+        },
+        "Lepidolite": {
+          "angle": {
+            "accepted": 1,
+            "rejected": 3,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          }
+        },
+        "Montmorillonite": {
+          "angle": {
+            "accepted": 6,
+            "accepted_correct": 2,
+            "accepted_wrong": 4,
+            "balanced_accuracy": 0.285714,
+            "correct": 2,
+            "rejected": 1,
+            "usable": 7
+          },
+          "ridge": {
+            "accepted": 4,
+            "accepted_correct": 0,
+            "accepted_wrong": 4,
+            "balanced_accuracy": 0.0,
+            "correct": 0,
+            "rejected": 3,
+            "usable": 7
+          },
+          "shape": {
+            "accepted": 5,
+            "accepted_correct": 1,
+            "accepted_wrong": 4,
+            "balanced_accuracy": 0.142857,
+            "correct": 1,
+            "rejected": 2,
+            "usable": 7
+          }
+        },
+        "Muscovite": {
+          "angle": {
+            "accepted": 11,
+            "accepted_correct": 7,
+            "accepted_wrong": 4,
+            "balanced_accuracy": 0.538462,
+            "correct": 7,
+            "rejected": 2,
+            "usable": 13
+          },
+          "ridge": {
+            "accepted": 11,
+            "accepted_correct": 11,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.846154,
+            "correct": 11,
+            "rejected": 2,
+            "usable": 13
+          },
+          "shape": {
+            "accepted": 10,
+            "accepted_correct": 10,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.846154,
+            "correct": 11,
+            "rejected": 3,
+            "usable": 13
+          }
+        },
+        "Olivine": {
+          "angle": {
+            "accepted": 8,
+            "accepted_correct": 8,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 0.909091,
+            "correct": 10,
+            "rejected": 3,
+            "usable": 11
+          },
+          "ridge": {
+            "accepted": 11,
+            "accepted_correct": 11,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 11,
+            "rejected": 0,
+            "usable": 11
+          },
+          "shape": {
+            "accepted": 11,
+            "accepted_correct": 11,
+            "accepted_wrong": 0,
+            "balanced_accuracy": 1.0,
+            "correct": 11,
+            "rejected": 0,
+            "usable": 11
+          }
+        },
+        "Phlogopite": {
+          "angle": {
+            "accepted": 2,
+            "rejected": 2,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 1,
+            "rejected": 3,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          }
+        },
+        "Quartz": {
+          "angle": {
+            "accepted": 2,
+            "rejected": 1,
+            "usable": 3
+          },
+          "ridge": {
+            "accepted": 1,
+            "rejected": 2,
+            "usable": 3
+          },
+          "shape": {
+            "accepted": 1,
+            "rejected": 2,
+            "usable": 3
+          }
+        },
+        "Spessartine": {
+          "angle": {
+            "accepted": 2,
+            "rejected": 1,
+            "usable": 3
+          },
+          "ridge": {
+            "accepted": 1,
+            "rejected": 2,
+            "usable": 3
+          },
+          "shape": {
+            "accepted": 1,
+            "rejected": 2,
+            "usable": 3
+          }
+        },
+        "Talc": {
+          "angle": {
+            "accepted": 4,
+            "rejected": 0,
+            "usable": 4
+          },
+          "ridge": {
+            "accepted": 0,
+            "rejected": 4,
+            "usable": 4
+          },
+          "shape": {
+            "accepted": 1,
+            "rejected": 3,
+            "usable": 4
+          }
+        }
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "known": {
+            "angle": {
+              "accepted": 8,
+              "accepted_correct": 6,
+              "accepted_wrong": 2,
+              "balanced_accuracy": 0.555556,
+              "correct": 8,
+              "rejected": 5,
+              "usable": 13
+            },
+            "ridge": {
+              "accepted": 10,
+              "accepted_correct": 8,
+              "accepted_wrong": 2,
+              "balanced_accuracy": 0.666667,
+              "correct": 9,
+              "rejected": 3,
+              "usable": 13
+            },
+            "shape": {
+              "accepted": 12,
+              "accepted_correct": 9,
+              "accepted_wrong": 3,
+              "balanced_accuracy": 0.666667,
+              "correct": 9,
+              "rejected": 1,
+              "usable": 13
+            }
+          },
+          "references": 56,
+          "thresholds": {
+            "angle": 0.021996024,
+            "ridge": 0.436879641,
+            "shape": 0.319111673
+          }
+        },
+        {
+          "fold": 2,
+          "known": {
+            "angle": {
+              "accepted": 15,
+              "accepted_correct": 10,
+              "accepted_wrong": 5,
+              "balanced_accuracy": 0.666667,
+              "correct": 10,
+              "rejected": 0,
+              "usable": 15
+            },
+            "ridge": {
+              "accepted": 11,
+              "accepted_correct": 10,
+              "accepted_wrong": 1,
+              "balanced_accuracy": 0.777778,
+              "correct": 11,
+              "rejected": 4,
+              "usable": 15
+            },
+            "shape": {
+              "accepted": 14,
+              "accepted_correct": 11,
+              "accepted_wrong": 3,
+              "balanced_accuracy": 0.777778,
+              "correct": 12,
+              "rejected": 1,
+              "usable": 15
+            }
+          },
+          "references": 54,
+          "thresholds": {
+            "angle": 0.04165245,
+            "ridge": 0.410916579,
+            "shape": 0.340049446
+          }
+        },
+        {
+          "fold": 3,
+          "known": {
+            "angle": {
+              "accepted": 12,
+              "accepted_correct": 6,
+              "accepted_wrong": 6,
+              "balanced_accuracy": 0.555556,
+              "correct": 7,
+              "rejected": 3,
+              "usable": 15
+            },
+            "ridge": {
+              "accepted": 11,
+              "accepted_correct": 9,
+              "accepted_wrong": 2,
+              "balanced_accuracy": 0.666667,
+              "correct": 9,
+              "rejected": 4,
+              "usable": 15
+            },
+            "shape": {
+              "accepted": 12,
+              "accepted_correct": 12,
+              "accepted_wrong": 0,
+              "balanced_accuracy": 0.833333,
+              "correct": 12,
+              "rejected": 3,
+              "usable": 15
+            }
+          },
+          "references": 54,
+          "thresholds": {
+            "angle": 0.023314545,
+            "ridge": 0.417409208,
+            "shape": 0.322798141
+          }
+        },
+        {
+          "fold": 4,
+          "known": {
+            "angle": {
+              "accepted": 12,
+              "accepted_correct": 9,
+              "accepted_wrong": 3,
+              "balanced_accuracy": 0.555556,
+              "correct": 9,
+              "rejected": 1,
+              "usable": 13
+            },
+            "ridge": {
+              "accepted": 11,
+              "accepted_correct": 9,
+              "accepted_wrong": 2,
+              "balanced_accuracy": 0.666667,
+              "correct": 10,
+              "rejected": 2,
+              "usable": 13
+            },
+            "shape": {
+              "accepted": 10,
+              "accepted_correct": 8,
+              "accepted_wrong": 2,
+              "balanced_accuracy": 0.555556,
+              "correct": 9,
+              "rejected": 3,
+              "usable": 13
+            }
+          },
+          "references": 56,
+          "thresholds": {
+            "angle": 0.033032925,
+            "ridge": 0.423646331,
+            "shape": 0.280282686
+          }
+        },
+        {
+          "fold": 5,
+          "known": {
+            "angle": {
+              "accepted": 10,
+              "accepted_correct": 8,
+              "accepted_wrong": 2,
+              "balanced_accuracy": 0.703704,
+              "correct": 9,
+              "rejected": 3,
+              "usable": 13
+            },
+            "ridge": {
+              "accepted": 10,
+              "accepted_correct": 7,
+              "accepted_wrong": 3,
+              "balanced_accuracy": 0.592593,
+              "correct": 8,
+              "rejected": 3,
+              "usable": 13
+            },
+            "shape": {
+              "accepted": 10,
+              "accepted_correct": 8,
+              "accepted_wrong": 2,
+              "balanced_accuracy": 0.592593,
+              "correct": 8,
+              "rejected": 3,
+              "usable": 13
+            }
+          },
+          "references": 56,
+          "thresholds": {
+            "angle": 0.028286967,
+            "ridge": 0.389388433,
+            "shape": 0.2940905
+          }
+        }
+      ],
+      "paired_known": {
+        "angle": {
+          "baseline_only": 6,
+          "ridge_only": 10,
+          "same_correctness": 53
+        },
+        "shape": {
+          "baseline_only": 7,
+          "ridge_only": 4,
+          "same_correctness": 58
+        }
+      },
+      "segments_nm": [
+        [
+          420,
+          780
+        ]
+      ],
+      "step_nm": 5,
+      "totals": {
+        "asd_known": {
+          "angle": {
+            "accepted": 17,
+            "accepted_correct": 8,
+            "accepted_wrong": 9,
+            "balanced_accuracy": 0.444444,
+            "correct": 9,
+            "rejected": 3,
+            "usable": 20
+          },
+          "ridge": {
+            "accepted": 15,
+            "accepted_correct": 11,
+            "accepted_wrong": 4,
+            "balanced_accuracy": 0.777778,
+            "correct": 15,
+            "rejected": 5,
+            "usable": 20
+          },
+          "shape": {
+            "accepted": 16,
+            "accepted_correct": 9,
+            "accepted_wrong": 7,
+            "balanced_accuracy": 0.574074,
+            "correct": 12,
+            "rejected": 4,
+            "usable": 20
+          }
+        },
+        "asd_unknown": {
+          "angle": {
+            "accepted": 7,
+            "rejected": 4,
+            "usable": 11
+          },
+          "ridge": {
+            "accepted": 7,
+            "rejected": 4,
+            "usable": 11
+          },
+          "shape": {
+            "accepted": 6,
+            "rejected": 5,
+            "usable": 11
+          }
+        },
+        "known": {
+          "angle": {
+            "accepted": 57,
+            "accepted_correct": 39,
+            "accepted_wrong": 18,
+            "balanced_accuracy": 0.611104,
+            "correct": 43,
+            "rejected": 12,
+            "usable": 69
+          },
+          "ridge": {
+            "accepted": 53,
+            "accepted_correct": 43,
+            "accepted_wrong": 10,
+            "balanced_accuracy": 0.664387,
+            "correct": 47,
+            "rejected": 16,
+            "usable": 69
+          },
+          "shape": {
+            "accepted": 58,
+            "accepted_correct": 48,
+            "accepted_wrong": 10,
+            "balanced_accuracy": 0.695075,
+            "correct": 50,
+            "rejected": 11,
+            "usable": 69
+          }
+        },
+        "mixture": {
+          "angle": {
+            "accepted": 302,
+            "rejected": 114,
+            "usable": 416
+          },
+          "ridge": {
+            "accepted": 203,
+            "rejected": 213,
+            "usable": 416
+          },
+          "shape": {
+            "accepted": 193,
+            "rejected": 223,
+            "usable": 416
+          }
+        },
+        "unknown": {
+          "angle": {
+            "accepted": 25,
+            "rejected": 16,
+            "usable": 41
+          },
+          "ridge": {
+            "accepted": 14,
+            "rejected": 27,
+            "usable": 41
+          },
+          "shape": {
+            "accepted": 11,
+            "rejected": 30,
+            "usable": 41
+          }
+        }
+      },
+      "unavailable": {
+        "asd_known": 0,
+        "asd_unknown": 0,
+        "known": 0,
+        "unknown": 0
+      }
+    }
+  }
+}

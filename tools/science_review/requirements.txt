@@ -1,0 +1,3 @@
+# Optional study reproduction and tests. The app builder uses only the standard library.
+-r soil_study/requirements.txt
+openpyxl==3.1.5

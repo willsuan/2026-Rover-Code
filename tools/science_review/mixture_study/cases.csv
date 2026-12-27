@@ -1,0 +1,49 @@
+id,record,sensor,labels,linked_samples,description,status
+GDS310,12031,ASDFR,Calcite Epidote,GDS298 GDS304 GDS297 GDS301,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/constructed_mixtures_calc_epid.html,physical
+GDS311,12025,ASDFR,Calcite Epidote,GDS298 GDS304 GDS297 GDS301,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/constructed_mixtures_calc_epid.html,physical
+GDS312,12139,ASDFR,Calcite Chlorite Epidote,GDS298 GDS304 GDS297 GDS301 GDS157 GDS307,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/constructed_mixtures_chl_epid_calc.html,physical
+GDS313,12145,ASDFR,Calcite Chlorite Epidote,GDS298 GDS304 GDS297 GDS301 GDS157 GDS307,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/constructed_mixtures_chl_epid_calc.html,physical
+GDS314,12133,ASDFR,Calcite Chlorite Epidote,GDS298 GDS304 GDS297 GDS301 GDS157 GDS307,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/constructed_mixtures_chl_epid_calc.html,physical
+GDS315,12155,ASDFR,Calcite Chlorite,GDS298 GDS304 GDS157 GDS307,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/constructed_mixtures_chlor_calc.html,physical
+GDS316,12192,ASDFR,Calcite Chlorite,GDS298 GDS304 GDS157 GDS307,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/constructed_mixtures_chlor_calc.html,physical
+GDS317,12202,ASDFR,Chlorite Epidote,GDS297 GDS301 GDS157 GDS307,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/constructed_mixtures_chlor_epid.html,physical
+GDS318,12182,ASDFR,Chlorite Epidote,GDS297 GDS301 GDS157 GDS307,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/constructed_mixtures_chlor_epid.html,physical
+GDS319,12118,ASDFR,Calcite Chlorite Epidote,GDS298 GDS304 GDS297 GDS301 GDS157 GDS307,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/constructed_mixtures_chl_epid_calc.html,physical
+GDS76,12536,BECK,Hematite Quartz,GDS27,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/hema_qtz_gds76.html,physical
+GDS212,12056,BECK,Calcite Montmorillonite,WS272 SWy-1,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/calcite_mixture_gds212.html,physical
+GDS213,12073,BECK,Calcite Kaolinite,WS272 CM9,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/calcite_mixture_gds213.html,physical
+GDS222,11661,BECK,Alunite Pyrophyllite,WS366 PYS1A,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/alun_pyro_pys1a.html,physical
+GDS240,12463,BECK,Goethite Quartz,WS222,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/goethite_gds240.html,physical
+AMX1,11656,BECK,Alunite Muscovite Pyrophyllite,RES9 GDS113 PYS1A,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/alun_musc_pyro_amx1.html,areal
+AMX2,11643,BECK,Alunite Kaolinite Muscovite,HS295 KGa-1 CU91-250A,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/alun_kaol_musc_amx2.html,areal
+AMX3,11741,BECK,Alunite Kaolinite,HS295 KGa-1,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/alun_kaol_amx3.html,areal
+AMX4,11705,BECK,Alunite Muscovite,HS295 CU91-250A,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/alun_musc_amx4.html,areal
+AMX5,11959,BECK,Calcite Muscovite,WS272 GDS113,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/calc_musc_amx5.html,areal
+AMX6,11964,BECK,Calcite Montmorillonite,WS272 SAz-1,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/calc_mont_amx6.html,areal
+AMX7,11937,BECK,Calcite Dolomite Montmorillonite,WS272 HS102 SAz-1,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/calc_dolo_mont_amx7.html,areal
+AMX8,11984,BECK,Calcite Dolomite,WS272 HS102,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/calc_dolo_amx8.html,areal
+AMX9,12040,BECK,Calcite Kaolinite,WS272 KGa-1,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/calc_kaol_amx9.html,areal
+AMX10,12389,BECK,Dolomite Montmorillonite,HS102 SAz-1,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/dolo_mont_amx10.html,areal
+AMX11,12458,BECK,Goethite Quartz Jarosite,GDS240 WS222 GDS99,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/goet_qtz_jaro_amx11.html,areal
+AMX12,12628,BECK,Kaolinite Muscovite,CM9 GDS113,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/kaolinite_muscovite_amx12.html,id_conflict
+AMX13,12604,BECK,Kaolinite Muscovite,KGa-1 CU91-250A,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/kaol_musc_amx13.html,areal
+AMX14,12759,BECK,Kaolinite Alunite,CM9 HS295,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/kaol_alun_amx14.html,areal
+AMX15,12051,BECK,Calcite Montmorillonite,SAz-1 WS272,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/mont_calc_amx15.html,areal
+AMX16,13132,BECK,Pyrophyllite Montmorillonite,PYS1A SAz-1,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/pyroph_mont_amx16.html,areal
+AMX17,13108,BECK,Pyrophyllite Kaolinite,PYS1A CM9,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/pyro_mont_amx17.html,areal
+AMX18,11948,BECK,Calcite Dolomite Montmorillonite,WS272 HS102 SWy-1 SAz-1,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/calc_dolo_mont_amx18.html,areal
+AMX19,12004,BECK,Calcite Montmorillonite,WS272 SAz-1,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/calc_mont_amx19.html,areal
+AMX20,12358,BECK,Dickite Muscovite Gypsum Jarosite,NMNH106242 GDS113 HS333 GDS99,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/dick_musc_gyp_jar_amx20.html,areal
+AMX21,12400,BECK,Dolomite Montmorillonite,HS102 SWy-1,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/dolo_mont_amx21.html,areal
+AMX22,12488,BECK,Gypsum Jarosite Muscovite Dickite,HS333 GDS99 GDS113 NMNH106242,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/gyp_jar_mus_dic_amx22.html,composition_conflict
+AMX23,12494,BECK,Gypsum Jarosite Muscovite Dickite,HS333 GDS99 GDS113 NMNH106242,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/gyp_jar_mus_dic_amx23.html,areal
+AMX24,12500,BECK,Gypsum Jarosite Muscovite,HS333 GDS99 GDS113,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/gyp_jar_mus_amx24.html,areal
+BR93-22C,11628,BECK,Actinolite Tremolite,BR93-22C,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/actinolite-tremolite_br93-22c.html,natural
+BR93-36A,11886,BECK,Biotite Chlorite,BR93-36A,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/biotite-chlorite_mx_br93-36a.html,natural
+BR93-60B,11636,BECK,Actinolite Dolomite,BR93-60B,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/actinolite_dolomite_skarn_br93-60b.html,natural
+CM29,12516,BECK,Halloysite Kaolinite,CM29,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/halloysite_kaolinite_cm29.html,natural
+CM37,12875,BECK,Montmorillonite Illite,CM37,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/montmorillonite_cm37.html,natural
+CM42,12884,BECK,Montmorillonite Illite,CM42,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/montmorillonite_cm42.html,natural
+CU93-4B,12127,BECK,Chlorite Goethite,CU93-4B,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/chlorite_mixture_cu93-4b.html,natural
+CU93-5C,12587,BECK,Kaolinite Muscovite,CU93-5C,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/kaolinite_mixture_cu93-5c.html,natural
+SD1093A,11678,BECK,Alunite Pyrophyllite,SD1093A,https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/S/alunite_mixture_sd1093a.html,natural

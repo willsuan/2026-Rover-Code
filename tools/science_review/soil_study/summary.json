@@ -1,0 +1,736 @@
+{
+  "schema": "soil-transfer-v1",
+  "source": "https://doi.org/10.5281/zenodo.10691695",
+  "attribution": "Simon Oberholzer (2024), v1.0, with Laura Summerauer",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "changes": "Grouped regression on mean laboratory reflectance. Aggregate test scores.",
+  "target": "Corg",
+  "units": "g/kg",
+  "bias": "prediction minus reference",
+  "n": 386,
+  "points": 188,
+  "fields": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+  ],
+  "windows_nm": {
+    "visible": [
+      420,
+      780
+    ],
+    "full": [
+      350,
+      2500
+    ]
+  },
+  "results": [
+    {
+      "split": "location",
+      "window": "none",
+      "model": "mean",
+      "overall": {
+        "n": 386,
+        "points": 188,
+        "rmse": 6.083867,
+        "bias": -0.000223,
+        "mae": 5.242668,
+        "r2": -0.007062
+      },
+      "fields": {
+        "A": {
+          "n": 70,
+          "points": 35,
+          "rmse": 3.713067,
+          "bias": 0.04131,
+          "mae": 3.072423,
+          "r2": -0.019081
+        },
+        "B": {
+          "n": 70,
+          "points": 31,
+          "rmse": 5.66843,
+          "bias": 3.701049,
+          "mae": 4.922059,
+          "r2": -0.800166
+        },
+        "C": {
+          "n": 70,
+          "points": 32,
+          "rmse": 7.072006,
+          "bias": -6.320116,
+          "mae": 6.320116,
+          "r2": -4.018197
+        },
+        "D": {
+          "n": 70,
+          "points": 33,
+          "rmse": 5.198174,
+          "bias": 1.76814,
+          "mae": 4.395417,
+          "r2": -0.150541
+        },
+        "E": {
+          "n": 53,
+          "points": 27,
+          "rmse": 7.822517,
+          "bias": 7.269397,
+          "mae": 7.269397,
+          "r2": -6.287841
+        },
+        "F": {
+          "n": 53,
+          "points": 30,
+          "rmse": 6.781449,
+          "bias": -6.201716,
+          "mae": 6.201716,
+          "r2": -5.199749
+        }
+      }
+    },
+    {
+      "split": "location",
+      "window": "visible",
+      "model": "ridge",
+      "overall": {
+        "n": 386,
+        "points": 188,
+        "rmse": 2.41615,
+        "bias": 0.042398,
+        "mae": 1.906832,
+        "r2": 0.841166
+      },
+      "fields": {
+        "A": {
+          "n": 70,
+          "points": 35,
+          "rmse": 2.90429,
+          "bias": 0.100103,
+          "mae": 2.240563,
+          "r2": 0.376519
+        },
+        "B": {
+          "n": 70,
+          "points": 31,
+          "rmse": 2.037506,
+          "bias": 0.938353,
+          "mae": 1.63113,
+          "r2": 0.767413
+        },
+        "C": {
+          "n": 70,
+          "points": 32,
+          "rmse": 2.572272,
+          "bias": -0.565844,
+          "mae": 2.035163,
+          "r2": 0.33611
+        },
+        "D": {
+          "n": 70,
+          "points": 33,
+          "rmse": 2.095105,
+          "bias": -0.110882,
+          "mae": 1.712966,
+          "r2": 0.813099
+        },
+        "E": {
+          "n": 53,
+          "points": 27,
+          "rmse": 2.150303,
+          "bias": 0.010506,
+          "mae": 1.703393,
+          "r2": 0.449312
+        },
+        "F": {
+          "n": 53,
+          "points": 30,
+          "rmse": 2.594828,
+          "bias": -0.179479,
+          "mae": 2.120188,
+          "r2": 0.092292
+        }
+      }
+    },
+    {
+      "split": "location",
+      "window": "full",
+      "model": "ridge",
+      "overall": {
+        "n": 386,
+        "points": 188,
+        "rmse": 1.946439,
+        "bias": 0.04099,
+        "mae": 1.507533,
+        "r2": 0.896919
+      },
+      "fields": {
+        "A": {
+          "n": 70,
+          "points": 35,
+          "rmse": 2.523161,
+          "bias": 0.054416,
+          "mae": 1.916192,
+          "r2": 0.52942
+        },
+        "B": {
+          "n": 70,
+          "points": 31,
+          "rmse": 1.49647,
+          "bias": 0.362589,
+          "mae": 1.178114,
+          "r2": 0.874535
+        },
+        "C": {
+          "n": 70,
+          "points": 32,
+          "rmse": 1.997379,
+          "bias": 0.026306,
+          "mae": 1.632083,
+          "r2": 0.599702
+        },
+        "D": {
+          "n": 70,
+          "points": 33,
+          "rmse": 1.514779,
+          "bias": -0.039864,
+          "mae": 1.177263,
+          "r2": 0.902299
+        },
+        "E": {
+          "n": 53,
+          "points": 27,
+          "rmse": 1.780838,
+          "bias": -0.189947,
+          "mae": 1.435583,
+          "r2": 0.622293
+        },
+        "F": {
+          "n": 53,
+          "points": 30,
+          "rmse": 2.180691,
+          "bias": -0.044374,
+          "mae": 1.746531,
+          "r2": 0.358912
+        }
+      }
+    },
+    {
+      "split": "field",
+      "window": "none",
+      "model": "mean",
+      "overall": {
+        "n": 386,
+        "points": 188,
+        "rmse": 6.791686,
+        "bias": -0.00916,
+        "mae": 5.902396,
+        "r2": -0.255023
+      },
+      "fields": {
+        "A": {
+          "n": 70,
+          "points": 35,
+          "rmse": 3.678479,
+          "bias": 0.049815,
+          "mae": 3.047184,
+          "r2": -0.000183
+        },
+        "B": {
+          "n": 70,
+          "points": 31,
+          "rmse": 6.189143,
+          "bias": 4.522889,
+          "mae": 5.457256,
+          "r2": -1.14609
+        },
+        "C": {
+          "n": 70,
+          "points": 32,
+          "rmse": 8.341797,
+          "bias": -7.721347,
+          "mae": 7.721347,
+          "r2": -5.98203
+        },
+        "D": {
+          "n": 70,
+          "points": 33,
+          "rmse": 5.305421,
+          "bias": 2.159171,
+          "mae": 4.503701,
+          "r2": -0.198506
+        },
+        "E": {
+          "n": 53,
+          "points": 27,
+          "rmse": 8.908826,
+          "bias": 8.424415,
+          "mae": 8.424415,
+          "r2": -8.452504
+        },
+        "F": {
+          "n": 53,
+          "points": 30,
+          "rmse": 7.683204,
+          "bias": -7.184281,
+          "mae": 7.184281,
+          "r2": -6.958179
+        }
+      }
+    },
+    {
+      "split": "field",
+      "window": "visible",
+      "model": "ridge",
+      "overall": {
+        "n": 386,
+        "points": 188,
+        "rmse": 3.370472,
+        "bias": 0.035561,
+        "mae": 2.696154,
+        "r2": 0.690915
+      },
+      "fields": {
+        "A": {
+          "n": 70,
+          "points": 35,
+          "rmse": 3.314239,
+          "bias": -0.108976,
+          "mae": 2.54117,
+          "r2": 0.188085
+        },
+        "B": {
+          "n": 70,
+          "points": 31,
+          "rmse": 3.064384,
+          "bias": 2.492929,
+          "mae": 2.58285,
+          "r2": 0.473894
+        },
+        "C": {
+          "n": 70,
+          "points": 32,
+          "rmse": 3.931554,
+          "bias": -2.972578,
+          "mae": 3.258704,
+          "r2": -0.550926
+        },
+        "D": {
+          "n": 70,
+          "points": 33,
+          "rmse": 3.539879,
+          "bias": 1.896692,
+          "mae": 2.805079,
+          "r2": 0.466447
+        },
+        "E": {
+          "n": 53,
+          "points": 27,
+          "rmse": 3.277999,
+          "bias": -0.291717,
+          "mae": 2.558449,
+          "r2": -0.279745
+        },
+        "F": {
+          "n": 53,
+          "points": 30,
+          "rmse": 2.848759,
+          "bias": -1.176929,
+          "mae": 2.301351,
+          "r2": -0.094058
+        }
+      }
+    },
+    {
+      "split": "field",
+      "window": "full",
+      "model": "ridge",
+      "overall": {
+        "n": 386,
+        "points": 188,
+        "rmse": 2.876081,
+        "bias": -0.159849,
+        "mae": 2.313287,
+        "r2": 0.77494
+      },
+      "fields": {
+        "A": {
+          "n": 70,
+          "points": 35,
+          "rmse": 3.184493,
+          "bias": -0.805163,
+          "mae": 2.401907,
+          "r2": 0.25041
+        },
+        "B": {
+          "n": 70,
+          "points": 31,
+          "rmse": 2.35579,
+          "bias": 1.798058,
+          "mae": 1.978788,
+          "r2": 0.689072
+        },
+        "C": {
+          "n": 70,
+          "points": 32,
+          "rmse": 3.399787,
+          "bias": -2.12936,
+          "mae": 2.80038,
+          "r2": -0.159754
+        },
+        "D": {
+          "n": 70,
+          "points": 33,
+          "rmse": 2.4108,
+          "bias": 1.306808,
+          "mae": 2.008006,
+          "r2": 0.75253
+        },
+        "E": {
+          "n": 53,
+          "points": 27,
+          "rmse": 2.863515,
+          "bias": -1.314856,
+          "mae": 2.353073,
+          "r2": 0.023427
+        },
+        "F": {
+          "n": 53,
+          "points": 30,
+          "rmse": 2.894559,
+          "bias": -0.074309,
+          "mae": 2.358118,
+          "r2": -0.12952
+        }
+      }
+    }
+  ],
+  "folds": [
+    {
+      "split": "location",
+      "window": "visible",
+      "fold": 1,
+      "fields": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "test_n": 65,
+      "train_n": 321,
+      "penalty": 1e-08
+    },
+    {
+      "split": "location",
+      "window": "visible",
+      "fold": 2,
+      "fields": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "test_n": 65,
+      "train_n": 321,
+      "penalty": 1e-08
+    },
+    {
+      "split": "location",
+      "window": "visible",
+      "fold": 3,
+      "fields": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "test_n": 64,
+      "train_n": 322,
+      "penalty": 1e-08
+    },
+    {
+      "split": "location",
+      "window": "visible",
+      "fold": 4,
+      "fields": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "test_n": 64,
+      "train_n": 322,
+      "penalty": 1e-08
+    },
+    {
+      "split": "location",
+      "window": "visible",
+      "fold": 5,
+      "fields": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "test_n": 64,
+      "train_n": 322,
+      "penalty": 1e-08
+    },
+    {
+      "split": "location",
+      "window": "visible",
+      "fold": 6,
+      "fields": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "test_n": 64,
+      "train_n": 322,
+      "penalty": 1e-08
+    },
+    {
+      "split": "location",
+      "window": "full",
+      "fold": 1,
+      "fields": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "test_n": 65,
+      "train_n": 321,
+      "penalty": 1e-08
+    },
+    {
+      "split": "location",
+      "window": "full",
+      "fold": 2,
+      "fields": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "test_n": 65,
+      "train_n": 321,
+      "penalty": 1e-08
+    },
+    {
+      "split": "location",
+      "window": "full",
+      "fold": 3,
+      "fields": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "test_n": 64,
+      "train_n": 322,
+      "penalty": 1e-08
+    },
+    {
+      "split": "location",
+      "window": "full",
+      "fold": 4,
+      "fields": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "test_n": 64,
+      "train_n": 322,
+      "penalty": 1e-07
+    },
+    {
+      "split": "location",
+      "window": "full",
+      "fold": 5,
+      "fields": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "test_n": 64,
+      "train_n": 322,
+      "penalty": 1e-08
+    },
+    {
+      "split": "location",
+      "window": "full",
+      "fold": 6,
+      "fields": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "test_n": 64,
+      "train_n": 322,
+      "penalty": 1e-08
+    },
+    {
+      "split": "field",
+      "window": "visible",
+      "fold": 1,
+      "fields": [
+        "A"
+      ],
+      "test_n": 70,
+      "train_n": 316,
+      "penalty": 1e-08
+    },
+    {
+      "split": "field",
+      "window": "visible",
+      "fold": 2,
+      "fields": [
+        "B"
+      ],
+      "test_n": 70,
+      "train_n": 316,
+      "penalty": 1e-08
+    },
+    {
+      "split": "field",
+      "window": "visible",
+      "fold": 3,
+      "fields": [
+        "C"
+      ],
+      "test_n": 70,
+      "train_n": 316,
+      "penalty": 1e-08
+    },
+    {
+      "split": "field",
+      "window": "visible",
+      "fold": 4,
+      "fields": [
+        "D"
+      ],
+      "test_n": 70,
+      "train_n": 316,
+      "penalty": 1e-08
+    },
+    {
+      "split": "field",
+      "window": "visible",
+      "fold": 5,
+      "fields": [
+        "E"
+      ],
+      "test_n": 53,
+      "train_n": 333,
+      "penalty": 1e-08
+    },
+    {
+      "split": "field",
+      "window": "visible",
+      "fold": 6,
+      "fields": [
+        "F"
+      ],
+      "test_n": 53,
+      "train_n": 333,
+      "penalty": 1e-08
+    },
+    {
+      "split": "field",
+      "window": "full",
+      "fold": 1,
+      "fields": [
+        "A"
+      ],
+      "test_n": 70,
+      "train_n": 316,
+      "penalty": 1e-08
+    },
+    {
+      "split": "field",
+      "window": "full",
+      "fold": 2,
+      "fields": [
+        "B"
+      ],
+      "test_n": 70,
+      "train_n": 316,
+      "penalty": 1e-08
+    },
+    {
+      "split": "field",
+      "window": "full",
+      "fold": 3,
+      "fields": [
+        "C"
+      ],
+      "test_n": 70,
+      "train_n": 316,
+      "penalty": 1e-08
+    },
+    {
+      "split": "field",
+      "window": "full",
+      "fold": 4,
+      "fields": [
+        "D"
+      ],
+      "test_n": 70,
+      "train_n": 316,
+      "penalty": 1e-08
+    },
+    {
+      "split": "field",
+      "window": "full",
+      "fold": 5,
+      "fields": [
+        "E"
+      ],
+      "test_n": 53,
+      "train_n": 333,
+      "penalty": 1e-08
+    },
+    {
+      "split": "field",
+      "window": "full",
+      "fold": 6,
+      "fields": [
+        "F"
+      ],
+      "test_n": 53,
+      "train_n": 333,
+      "penalty": 1e-08
+    }
+  ]
+}

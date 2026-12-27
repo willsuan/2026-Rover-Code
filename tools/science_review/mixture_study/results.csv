@@ -1,0 +1,250 @@
+sensor,kind,mode,window,references,classes,id,record,channels,labels,absent,angle,pursuit,local_angle,local_pursuit
+ASDFR,physical,catalog,visible,228,72,GDS310,12031,361,Calcite Epidote,,Diaspore Allanite Knebelite,Diaspore Epidote Chrysocolla,Epidote Monticellite Strontianite,Epidote Monticellite Beryl
+ASDFR,physical,catalog,visible,228,72,GDS311,12025,361,Calcite Epidote,,Andradite Xenotime Staurolite,Epidote Andradite Chrysocolla,Epidote Strontianite Monticellite,Epidote Monticellite Magnetite
+ASDFR,physical,catalog,visible,228,72,GDS312,12139,361,Calcite Chlorite Epidote,,Chalcopyrite Chlorite Gibbsite,Chalcopyrite Epidote Chrysocolla,Epidote Monticellite Strontianite,Epidote Chrysotile Monticellite
+ASDFR,physical,catalog,visible,228,72,GDS313,12145,361,Calcite Chlorite Epidote,,Actinolite Chrysotile Uralite,Actinolite Olivine Chrysocolla,Chlorite Actinolite Uralite,Chlorite Epidote Beryl
+ASDFR,physical,catalog,visible,228,72,GDS314,12133,361,Calcite Chlorite Epidote,,Actinolite Uralite Smaragdite,Actinolite Pyromorphite Beryl,Epidote Chlorite Actinolite,Epidote Chlorite Beryl
+ASDFR,physical,catalog,visible,228,72,GDS315,12155,361,Calcite Chlorite,,Uralite Jadeite Actinolite,Uralite Chrysocolla Pyromorphite,Chlorite Actinolite Uralite,Chlorite Pyrolusite Fluorapatite
+ASDFR,physical,catalog,visible,228,72,GDS316,12192,361,Calcite Chlorite,,Chlorite Actinolite Chrysotile,Chlorite Siderite Zoisite,Chlorite Actinolite Uralite,Chlorite Pyrolusite Rhodochrosite
+ASDFR,physical,catalog,visible,228,72,GDS317,12202,361,Chlorite Epidote,,Actinolite Uralite Chrysotile,Actinolite Olivine Chrysocolla,Chlorite Actinolite Uralite,Chlorite Epidote Beryl
+ASDFR,physical,catalog,visible,228,72,GDS318,12182,361,Chlorite Epidote,,Actinolite Chalcopyrite Chrysotile,Epidote Malachite Actinolite,Epidote Chlorite Monticellite,Epidote Chlorite Beryl
+ASDFR,physical,catalog,visible,228,72,GDS319,12118,361,Calcite Chlorite Epidote,,Actinolite Uralite Chrysotile,Actinolite Pyromorphite Chrysocolla,Epidote Chlorite Actinolite,Epidote Chlorite Beryl
+ASDFR,physical,catalog,broad,228,72,GDS310,12031,1981,Calcite Epidote,,Phlogopite Chlorite Smaragdite,Phlogopite Vesuvianite Ulexite,Epidote Calcite Strontianite,Epidote Calcite Monticellite
+ASDFR,physical,catalog,broad,228,72,GDS311,12025,1981,Calcite Epidote,,Epidote Phlogopite Chlorite,Epidote Ulexite Chrysocolla,Epidote Chlorite Calcite,Epidote Calcite Monticellite
+ASDFR,physical,catalog,broad,228,72,GDS312,12139,1981,Calcite Chlorite Epidote,,Chlorite Hornblende Malachite,Chlorite Allanite Olivine,Epidote Chlorite Strontianite,Epidote Chlorite Calcite
+ASDFR,physical,catalog,broad,228,72,GDS313,12145,1981,Calcite Chlorite Epidote,,Chlorite Malachite Hornblende,Chlorite Alunite Chrysocolla,Chlorite Epidote Strontianite,Chlorite Calcite Hornblende
+ASDFR,physical,catalog,broad,228,72,GDS314,12133,1981,Calcite Chlorite Epidote,,Chlorite Hornblende Malachite,Chlorite Olivine Ulexite,Epidote Chlorite Strontianite,Epidote Calcite Malachite
+ASDFR,physical,catalog,broad,228,72,GDS315,12155,1981,Calcite Chlorite,,Malachite Chlorite Uralite,Malachite Hornblende Axinite,Chlorite Epidote Strontianite,Chlorite Calcite Bytownite
+ASDFR,physical,catalog,broad,228,72,GDS316,12192,1981,Calcite Chlorite,,Chlorite Malachite Hornblende,Chlorite Ulexite Chrysocolla,Chlorite Epidote Strontianite,Chlorite Calcite Bytownite
+ASDFR,physical,catalog,broad,228,72,GDS317,12202,1981,Chlorite Epidote,,Chlorite Hornblende Malachite,Chlorite Smaragdite Vesuvianite,Chlorite Epidote Strontianite,Chlorite Hornblende Calcite
+ASDFR,physical,catalog,broad,228,72,GDS318,12182,1981,Chlorite Epidote,,Chlorite Hornblende Malachite,Chlorite Hornblende Zoisite,Epidote Chlorite Strontianite,Epidote Chlorite Hornblende
+ASDFR,physical,catalog,broad,228,72,GDS319,12118,1981,Calcite Chlorite Epidote,,Chlorite Malachite Uralite,Chlorite Olivine Bronzite,Epidote Chlorite Strontianite,Epidote Chlorite Calcite
+ASDFR,physical,catalog,infrared,228,72,GDS310,12031,1401,Calcite Epidote,,Phlogopite Actinolite Smaragdite,Phlogopite Vesuvianite,Epidote Calcite Strontianite,Epidote Calcite Datolite
+ASDFR,physical,catalog,infrared,228,72,GDS311,12025,1401,Calcite Epidote,,Epidote Phlogopite Actinolite,Epidote Ulexite Axinite,Epidote Chlorite Strontianite,Epidote Calcite Hornblende
+ASDFR,physical,catalog,infrared,228,72,GDS312,12139,1401,Calcite Chlorite Epidote,,Chlorite Malachite Uralite,Chlorite Psilomelane Hornblende,Epidote Chlorite Strontianite,Epidote Chlorite Diaspore
+ASDFR,physical,catalog,infrared,228,72,GDS313,12145,1401,Calcite Chlorite Epidote,,Chlorite Malachite Hornblende,Chlorite Alunite Axinite,Chlorite Epidote Strontianite,Chlorite Calcite Hornblende
+ASDFR,physical,catalog,infrared,228,72,GDS314,12133,1401,Calcite Chlorite Epidote,,Chlorite Malachite Hornblende,Chlorite Olivine Staurolite,Epidote Chlorite Strontianite,Epidote Calcite Malachite
+ASDFR,physical,catalog,infrared,228,72,GDS315,12155,1401,Calcite Chlorite,,Malachite Hornblende Chlorite,Malachite Epidote Olivine,Chlorite Epidote Strontianite,Chlorite Calcite Bytownite
+ASDFR,physical,catalog,infrared,228,72,GDS316,12192,1401,Calcite Chlorite,,Chlorite Malachite Hornblende,Chlorite Axinite Alunite,Chlorite Epidote Strontianite,Chlorite Calcite Bytownite
+ASDFR,physical,catalog,infrared,228,72,GDS317,12202,1401,Chlorite Epidote,,Chlorite Malachite Hornblende,Chlorite Smaragdite Vesuvianite,Chlorite Epidote Strontianite,Chlorite Hornblende Prehnite
+ASDFR,physical,catalog,infrared,228,72,GDS318,12182,1401,Chlorite Epidote,,Chlorite Malachite Hornblende,Chlorite Olivine Zoisite,Epidote Chlorite Strontianite,Epidote Chlorite Hornblende
+ASDFR,physical,catalog,infrared,228,72,GDS319,12118,1401,Calcite Chlorite Epidote,,Chlorite Malachite Hornblende,Chlorite Olivine Staurolite,Epidote Chlorite Strontianite,Epidote Chlorite Calcite
+ASDFR,physical,excluded,visible,225,71,GDS310,12031,361,Calcite Epidote,Epidote,Diaspore Allanite Knebelite,Diaspore Pyromorphite Chrysocolla,Monticellite Strontianite Malachite,Monticellite Pyromorphite Magnetite
+ASDFR,physical,excluded,visible,225,71,GDS311,12025,361,Calcite Epidote,Epidote,Andradite Xenotime Staurolite,Andradite Siderite Chrysocolla,Strontianite Monticellite Malachite,Magnetite Malachite Strontianite
+ASDFR,physical,excluded,visible,225,71,GDS312,12139,361,Calcite Chlorite Epidote,Epidote,Chalcopyrite Chlorite Gibbsite,Chalcopyrite Pyromorphite Chrysocolla,Monticellite Strontianite Malachite,Strontianite Monticellite Ilmenite
+ASDFR,physical,excluded,visible,225,71,GDS313,12145,361,Calcite Chlorite Epidote,Epidote,Actinolite Chrysotile Uralite,Actinolite Olivine Chrysocolla,Actinolite Uralite Smaragdite,Actinolite Magnetite Pyrrhotite
+ASDFR,physical,excluded,visible,225,71,GDS314,12133,361,Calcite Chlorite Epidote,Epidote,Actinolite Uralite Smaragdite,Actinolite Pyromorphite Beryl,Actinolite Monticellite Malachite,Actinolite Magnetite Allanite
+ASDFR,physical,excluded,visible,225,71,GDS315,12155,361,Calcite Chlorite,,Uralite Jadeite Actinolite,Uralite Chrysocolla Pyromorphite,Actinolite Uralite Smaragdite,Actinolite Monticellite Pyrrhotite
+ASDFR,physical,excluded,visible,225,71,GDS316,12192,361,Calcite Chlorite,,Actinolite Chrysotile Jadeite,Actinolite Beryl Zoisite,Actinolite Uralite Smaragdite,Actinolite Pyrrhotite Beryl
+ASDFR,physical,excluded,visible,225,71,GDS317,12202,361,Chlorite Epidote,Epidote,Actinolite Uralite Chrysotile,Actinolite Olivine Chrysocolla,Actinolite Uralite Malachite,Actinolite Magnetite Allanite
+ASDFR,physical,excluded,visible,225,71,GDS318,12182,361,Chlorite Epidote,Epidote,Actinolite Chalcopyrite Chrysotile,Pyromorphite Actinolite Chrysocolla,Monticellite Actinolite Malachite,Monticellite Strontianite Pyromorphite
+ASDFR,physical,excluded,visible,225,71,GDS319,12118,361,Calcite Chlorite Epidote,Epidote,Actinolite Uralite Chrysotile,Actinolite Pyromorphite Chrysocolla,Actinolite Monticellite Malachite,Actinolite Magnetite Allanite
+ASDFR,physical,excluded,broad,225,71,GDS310,12031,1981,Calcite Epidote,Epidote,Phlogopite Chlorite Smaragdite,Phlogopite Vesuvianite Ulexite,Strontianite Siderite Calcite,Strontianite Chlorite Dolomite
+ASDFR,physical,excluded,broad,225,71,GDS311,12025,1981,Calcite Epidote,Epidote,Phlogopite Chlorite Andradite,Phlogopite Actinolite Zoisite,Strontianite Siderite Calcite,Strontianite Chlorite Dolomite
+ASDFR,physical,excluded,broad,225,71,GDS312,12139,1981,Calcite Chlorite Epidote,Epidote,Chlorite Hornblende Malachite,Chlorite Allanite Olivine,Strontianite Siderite Calcite,Strontianite Chlorite Dolomite
+ASDFR,physical,excluded,broad,225,71,GDS313,12145,1981,Calcite Chlorite Epidote,Epidote,Malachite Chlorite Hornblende,Malachite Hornblende Axinite,Strontianite Siderite Allanite,Strontianite Chlorite Gibbsite
+ASDFR,physical,excluded,broad,225,71,GDS314,12133,1981,Calcite Chlorite Epidote,Epidote,Chlorite Hornblende Malachite,Chlorite Olivine Ulexite,Strontianite Siderite Calcite,Strontianite Chlorite Dolomite
+ASDFR,physical,excluded,broad,225,71,GDS315,12155,1981,Calcite Chlorite,,Malachite Chlorite Uralite,Malachite Hornblende Axinite,Strontianite Siderite Calcite,Strontianite Chlorite Gibbsite
+ASDFR,physical,excluded,broad,225,71,GDS316,12192,1981,Calcite Chlorite,,Malachite Hornblende Chlorite,Malachite Hornblende Axinite,Strontianite Allanite Siderite,Strontianite Chlorite Gibbsite
+ASDFR,physical,excluded,broad,225,71,GDS317,12202,1981,Chlorite Epidote,Epidote,Hornblende Malachite Chlorite,Hornblende Malachite Axinite,Strontianite Siderite Allanite,Strontianite Chlorite Gibbsite
+ASDFR,physical,excluded,broad,225,71,GDS318,12182,1981,Chlorite Epidote,Epidote,Chlorite Hornblende Malachite,Chlorite Hornblende Zoisite,Strontianite Siderite Calcite,Strontianite Chlorite Dolomite
+ASDFR,physical,excluded,broad,225,71,GDS319,12118,1981,Calcite Chlorite Epidote,Epidote,Chlorite Malachite Uralite,Chlorite Olivine Bronzite,Strontianite Siderite Calcite,Strontianite Chlorite Gibbsite
+ASDFR,physical,excluded,infrared,225,71,GDS310,12031,1401,Calcite Epidote,Epidote,Phlogopite Actinolite Smaragdite,Phlogopite Vesuvianite,Strontianite Siderite Calcite,Strontianite Chlorite Dolomite
+ASDFR,physical,excluded,infrared,225,71,GDS311,12025,1401,Calcite Epidote,Epidote,Phlogopite Actinolite Chlorite,Phlogopite Actinolite Bastnaesite,Strontianite Siderite Calcite,Strontianite Chlorite Dolomite
+ASDFR,physical,excluded,infrared,225,71,GDS312,12139,1401,Calcite Chlorite Epidote,Epidote,Chlorite Malachite Uralite,Chlorite Psilomelane Hornblende,Strontianite Siderite Bytownite,Strontianite Chlorite Dolomite
+ASDFR,physical,excluded,infrared,225,71,GDS313,12145,1401,Calcite Chlorite Epidote,Epidote,Malachite Hornblende Siderite,Malachite Hornblende Axinite,Strontianite Allanite Bytownite,Strontianite Chlorite Gibbsite
+ASDFR,physical,excluded,infrared,225,71,GDS314,12133,1401,Calcite Chlorite Epidote,Epidote,Chlorite Malachite Hornblende,Chlorite Olivine Staurolite,Strontianite Siderite Calcite,Strontianite Chlorite Gibbsite
+ASDFR,physical,excluded,infrared,225,71,GDS315,12155,1401,Calcite Chlorite,,Malachite Hornblende Chlorite,Malachite Hornblende,Strontianite Allanite Siderite,Strontianite Chlorite Gibbsite
+ASDFR,physical,excluded,infrared,225,71,GDS316,12192,1401,Calcite Chlorite,,Malachite Hornblende Siderite,Malachite Hornblende Axinite,Strontianite Allanite Bytownite,Strontianite Chlorite Gibbsite
+ASDFR,physical,excluded,infrared,225,71,GDS317,12202,1401,Chlorite Epidote,Epidote,Malachite Hornblende Siderite,Malachite Hornblende Axinite,Strontianite Allanite Bytownite,Strontianite Chlorite Gibbsite
+ASDFR,physical,excluded,infrared,225,71,GDS318,12182,1401,Chlorite Epidote,Epidote,Chlorite Malachite Hornblende,Chlorite Olivine Zoisite,Strontianite Bytownite Siderite,Strontianite Chlorite Gibbsite
+ASDFR,physical,excluded,infrared,225,71,GDS319,12118,1401,Calcite Chlorite Epidote,Epidote,Chlorite Malachite Hornblende,Chlorite Olivine Staurolite,Strontianite Allanite Siderite,Strontianite Chlorite Gibbsite
+BECK,physical,catalog,visible,260,129,GDS76,12536,168,Hematite Quartz,,Rhodonite Almandine Sauconite,Rhodonite Maghemite Olivine,Hematite Polyhalite Nanohematite,Hematite Carnallite Lepidolite
+BECK,physical,catalog,visible,260,129,GDS212,12056,99,Calcite Montmorillonite,,,,,
+BECK,physical,catalog,visible,260,129,GDS213,12073,127,Calcite Kaolinite,,,,,
+BECK,physical,catalog,visible,260,129,GDS222,11661,168,Alunite Pyrophyllite,,Pyrophyllite Muscovite Vermiculite,Pyrophyllite Olivine Zoisite,Chalcedony Buddingtonite Montmorillonite,Chalcedony Andradite Goethite
+BECK,physical,catalog,visible,260,129,GDS240,12463,168,Goethite Quartz,,Goethite Montmorillonite Phlogopite,Goethite Sulfur Maghemite,Goethite Limonite Kaolinite,Goethite Diopside Azurite
+BECK,physical,catalog,broad,260,129,GDS76,12536,402,Hematite Quartz,,Andradite Barite Zircon,Andradite Hematite Azurite,Hematite Rhodonite Barite,Hematite Rhodonite Barite
+BECK,physical,catalog,broad,260,129,GDS212,12056,333,Calcite Montmorillonite,,,,,
+BECK,physical,catalog,broad,260,129,GDS213,12073,361,Calcite Kaolinite,,,,,
+BECK,physical,catalog,broad,260,129,GDS222,11661,402,Alunite Pyrophyllite,,Alunite Kaolinite Hydrogrossular,Alunite Sphalerite Hornblende,Alunite Pyrophyllite Actinolite,Alunite Pyrophyllite Actinolite
+BECK,physical,catalog,broad,260,129,GDS240,12463,402,Goethite Quartz,,Barite Zircon Andradite,Barite Olivine Copiapite,Goethite Lepidocrocite Butlerite,Goethite Butlerite Buddingtonite
+BECK,physical,catalog,infrared,260,129,GDS76,12536,203,Hematite Quartz,,Barite Sanidine Brookite,Barite Goethite Sodium,Hematite Hypersthene Lepidocrocite,Hematite Hypersthene Chalcedony
+BECK,physical,catalog,infrared,260,129,GDS212,12056,203,Calcite Montmorillonite,,Marialite Montmorillonite Calcite,Marialite Lepidolite Hornblende,Montmorillonite Ammonio-Smectite Illite,Montmorillonite Calcite Eugsterite
+BECK,physical,catalog,infrared,260,129,GDS213,12073,203,Calcite Kaolinite,,Dickite Kaolinite Muscovite,Dickite Acmite Sodium,Kaolinite Nanohematite Halloysite,Kaolinite Calcite Sauconite
+BECK,physical,catalog,infrared,260,129,GDS222,11661,203,Alunite Pyrophyllite,,Alunite Kaolinite Hydrogrossular,Alunite Lepidolite Ulexite,Alunite Pyrophyllite Actinolite,Alunite Pyrophyllite Actinolite
+BECK,physical,catalog,infrared,260,129,GDS240,12463,203,Goethite Quartz,,Barite Brookite Sanidine,Barite Goethite Hornblende,Lepidocrocite Goethite Hematite,Lepidocrocite Hypersthene Andradite
+BECK,physical,excluded,visible,254,129,GDS76,12536,168,Hematite Quartz,,Rhodonite Almandine Sauconite,Rhodonite Maghemite Olivine,Polyhalite Hematite Nanohematite,Polyhalite Hematite Lepidolite
+BECK,physical,excluded,visible,254,129,GDS212,12056,99,Calcite Montmorillonite,,,,,
+BECK,physical,excluded,visible,254,129,GDS213,12073,127,Calcite Kaolinite,,,,,
+BECK,physical,excluded,visible,254,129,GDS222,11661,168,Alunite Pyrophyllite,,Muscovite Vermiculite Alunite,Muscovite Lepidocrocite Azurite,Chalcedony Buddingtonite Montmorillonite,Chalcedony Andradite Goethite
+BECK,physical,excluded,visible,254,129,GDS240,12463,168,Goethite Quartz,,Goethite Montmorillonite Phlogopite,Goethite Sulfur Maghemite,Goethite Limonite Kaolinite,Goethite Diopside Azurite
+BECK,physical,excluded,broad,254,129,GDS76,12536,402,Hematite Quartz,,Andradite Barite Zircon,Andradite Lepidocrocite,Rhodonite Hematite Barite,Rhodonite Hematite Lepidocrocite
+BECK,physical,excluded,broad,254,129,GDS212,12056,333,Calcite Montmorillonite,,,,,
+BECK,physical,excluded,broad,254,129,GDS213,12073,361,Calcite Kaolinite,,,,,
+BECK,physical,excluded,broad,254,129,GDS222,11661,402,Alunite Pyrophyllite,,Alunite Kaolinite Hydrogrossular,Alunite Sphalerite Hornblende,Alunite Pyrophyllite Actinolite,Alunite Pyrophyllite Talc
+BECK,physical,excluded,broad,254,129,GDS240,12463,402,Goethite Quartz,,Barite Zircon Andradite,Barite Olivine Copiapite,Lepidocrocite Butlerite Barite,Lepidocrocite Butlerite Olivine
+BECK,physical,excluded,infrared,254,129,GDS76,12536,203,Hematite Quartz,,Barite Sanidine Brookite,Barite Limonite Sodium,Hematite Hypersthene Lepidocrocite,Hematite Chalcedony Richterite
+BECK,physical,excluded,infrared,254,129,GDS212,12056,203,Calcite Montmorillonite,,Marialite Calcite Muscovite,Marialite Lepidolite Hornblende,Montmorillonite Ammonio-Smectite Illite,Montmorillonite Riebeckite Rhodochrosite
+BECK,physical,excluded,infrared,254,129,GDS213,12073,203,Calcite Kaolinite,,Dickite Kaolinite Muscovite,Dickite Acmite Sodium,Kaolinite Nanohematite Halloysite,Kaolinite Calcite Sauconite
+BECK,physical,excluded,infrared,254,129,GDS222,11661,203,Alunite Pyrophyllite,,Alunite Kaolinite Hydrogrossular,Alunite Lepidolite Ulexite,Alunite Pyrophyllite Actinolite,Alunite Pyrophyllite Talc
+BECK,physical,excluded,infrared,254,129,GDS240,12463,203,Goethite Quartz,,Barite Brookite Sanidine,Barite Limonite Gaylussite,Lepidocrocite Andradite Hematite,Lepidocrocite Hypersthene Andradite
+BECK,areal,catalog,visible,260,129,AMX1,11656,168,Alunite Muscovite Pyrophyllite,,Muscovite Dickite Sepiolite,Muscovite Zoisite Azurite,Muscovite Chlorite Kaolinite,Muscovite Kaolinite Pyrophyllite
+BECK,areal,catalog,visible,260,129,AMX2,11643,168,Alunite Kaolinite Muscovite,,Buddingtonite Hectorite Mordenite,Buddingtonite Zoisite Azurite,Kaolinite Mordenite Opal,Kaolinite Sauconite Epidote
+BECK,areal,catalog,visible,260,129,AMX3,11741,168,Alunite Kaolinite,,Hectorite Buddingtonite Mordenite,Hectorite Lazurite Azurite,Kaolinite Mordenite Opal,Kaolinite Sauconite Schwertmannite
+BECK,areal,catalog,visible,260,129,AMX4,11705,168,Alunite Muscovite,,Montmorillonite Alunite Sepiolite,Montmorillonite Epidote Malachite,Mordenite Opal Sepiolite,Mordenite Schwertmannite Jarosite
+BECK,areal,catalog,visible,260,129,AMX5,11959,168,Calcite Muscovite,,Calcite Topaz Pyrophyllite,Calcite Maghemite Lazurite,Calcite Muscovite Chlorite,Calcite Muscovite Mascagnite
+BECK,areal,catalog,visible,260,129,AMX6,11964,168,Calcite Montmorillonite,,Halloysite Vermiculite Anorthite,Halloysite Hematite Azurite,Calcite Montmorillonite Paragonite,Calcite Montmorillonite Hematite
+BECK,areal,catalog,visible,260,129,AMX7,11937,168,Calcite Dolomite Montmorillonite,,Vermiculite Halloysite Anorthite,Vermiculite Zoisite Hematite,Montmorillonite Dolomite Dickite,Montmorillonite Calcite Dolomite
+BECK,areal,catalog,visible,260,129,AMX8,11984,168,Calcite Dolomite,,Calcite Sodium Topaz,Calcite Azurite Hematite,Calcite Kaolinite Chlorite,Calcite Dolomite Hematite
+BECK,areal,catalog,visible,260,129,AMX9,12040,168,Calcite Kaolinite,,Trona Topaz Calcite,Trona Malachite Lazurite,Calcite Kaolinite Chlorite,Calcite Clinoptilolite Azurite
+BECK,areal,catalog,visible,260,129,AMX10,12389,168,Dolomite Montmorillonite,,Sepiolite Rivadavite Vermiculite,Sepiolite Malachite Sphalerite,Montmorillonite Dolomite Dickite,Montmorillonite Dolomite Analcime
+BECK,areal,catalog,visible,260,129,AMX11,12458,168,Goethite Quartz Jarosite,,Andradite Ammonio-Jarosite Jarosite,Andradite Zoisite Malachite,Jarosite Ammonio-Jarosite Alunite,Jarosite Limonite Azurite
+BECK,areal,catalog,visible,260,129,AMX13,12604,168,Kaolinite Muscovite,,Alunite Kaolinite Vermiculite,Alunite Malachite Lazurite,Kaolinite Montmorillonite Bassanite,Kaolinite Olivine Nontronite
+BECK,areal,catalog,visible,260,129,AMX14,12759,168,Kaolinite Alunite,,Dickite Kaolinite Halloysite,Dickite Azurite Lepidocrocite,Dolomite Mordenite Opal,Dolomite Alunite Mascagnite
+BECK,areal,catalog,visible,260,129,AMX15,12051,167,Calcite Montmorillonite,,Dolomite Opal Brookite,Dolomite Lazurite Ferrihydrite,Dolomite Mordenite Bassanite,Dolomite Topaz Rhodochrosite
+BECK,areal,catalog,visible,260,129,AMX16,13132,168,Pyrophyllite Montmorillonite,,Vermiculite Montmorillonite Alunite,Vermiculite Hematite Azurite,Buddingtonite Illite Augite,Buddingtonite Talc Prochlorite
+BECK,areal,catalog,visible,260,129,AMX17,13108,168,Pyrophyllite Kaolinite,,Colemanite Pectolite Orthoclase,Colemanite Sulfur Maghemite,Kaolinite Montmorillonite Eugsterite,Kaolinite Natrolite Mascagnite
+BECK,areal,catalog,visible,260,129,AMX18,11948,168,Calcite Dolomite Montmorillonite,,Colemanite Pectolite Orthoclase,Colemanite Sulfur Maghemite,Montmorillonite Kaolinite Ammonio-Smectite,Montmorillonite Calcite Dolomite
+BECK,areal,catalog,visible,260,129,AMX19,12004,168,Calcite Montmorillonite,,Dolomite Opal Brookite,Dolomite Lazurite Ferrihydrite,Montmorillonite Dolomite Dickite,Montmorillonite Calcite Sodium
+BECK,areal,catalog,visible,260,129,AMX20,12358,168,Dickite Muscovite Gypsum Jarosite,,Dickite Grossular Kaolinite,Dickite Hematite Azurite,Muscovite Sulfur Vesuvianite,Muscovite Jarosite Hydrogrossular
+BECK,areal,catalog,visible,260,129,AMX21,12400,168,Dolomite Montmorillonite,,Witherite Colemanite Pectolite,Witherite Malachite Azurite,Montmorillonite Ammonio-Smectite Alunite,Montmorillonite Dolomite Acmite
+BECK,areal,catalog,visible,260,129,AMX23,12494,168,Gypsum Jarosite Muscovite Dickite,,Dickite Grossular Kaolinite,Dickite Hematite Azurite,Jarosite Ammonio-Jarosite Alunite,Jarosite Muscovite Azurite
+BECK,areal,catalog,visible,260,129,AMX24,12500,168,Gypsum Jarosite Muscovite,,Vermiculite Montmorillonite Kaolinite,Vermiculite Zoisite Azurite,Jarosite Ammonio-Jarosite Diopside,Jarosite Muscovite Natrolite
+BECK,areal,catalog,broad,260,129,AMX1,11656,396,Alunite Muscovite Pyrophyllite,,Muscovite Elbaite Dolomite,Muscovite Acmite Mascagnite,Kaolinite Paragonite Lepidolite,Paragonite Pyrophyllite Kaolinite
+BECK,areal,catalog,broad,260,129,AMX2,11643,402,Alunite Kaolinite Muscovite,,Hydrogrossular Alunite Kaolinite,Hydrogrossular Alunite Riebeckite,Nanohematite Muscovite Alunite,Alunite Nanohematite Kaolinite
+BECK,areal,catalog,broad,260,129,AMX3,11741,402,Alunite Kaolinite,,Alunite Hydrogrossular Halloysite,Alunite Malachite Mascagnite,Alunite Kaolinite Nanohematite,Alunite Kaolinite Rhodochrosite
+BECK,areal,catalog,broad,260,129,AMX4,11705,402,Alunite Muscovite,,Alunite Endellite Ammonio-Illite-Smect,Alunite Sphalerite Ulexite,Alunite Goethite Muscovite,Alunite Muscovite Palygorskite
+BECK,areal,catalog,broad,260,129,AMX5,11959,402,Calcite Muscovite,,Calcite Muscovite Witherite,Calcite Lepidolite,Calcite Riebeckite Muscovite,Calcite Muscovite Ilmenite
+BECK,areal,catalog,broad,260,129,AMX6,11964,402,Calcite Montmorillonite,,Opal Palygorskite Montmorillonite,Opal Azurite Riebeckite,Montmorillonite Sauconite Ammonio-Smectite,Montmorillonite Calcite Tincalconite
+BECK,areal,catalog,broad,260,129,AMX7,11937,402,Calcite Dolomite Montmorillonite,,Opal Palygorskite Montmorillonite,Opal Azurite Hornblende,Montmorillonite Sauconite Marialite,Montmorillonite Calcite Dolomite
+BECK,areal,catalog,broad,260,129,AMX8,11984,402,Calcite Dolomite,,Calcite Dolomite Marialite,Calcite Olivine Mascagnite,Calcite Dolomite Riebeckite,Calcite Dolomite Galena
+BECK,areal,catalog,broad,260,129,AMX9,12040,402,Calcite Kaolinite,,Calcite Dolomite Talc,Calcite Sphalerite Ulexite,Calcite Riebeckite Kaolinite,Calcite Kaolinite Goethite
+BECK,areal,catalog,broad,260,129,AMX10,12389,402,Dolomite Montmorillonite,,Opal Montmorillonite Palygorskite,Opal Olivine Azurite,Montmorillonite Marialite Palygorskite,Montmorillonite Dolomite Brookite
+BECK,areal,catalog,broad,260,129,AMX11,12458,402,Goethite Quartz Jarosite,,Jarosite Andradite Zircon,Jarosite Ulexite Acmite,Jarosite Ammonio-Jarosite Butlerite,Jarosite Lepidocrocite Butlerite
+BECK,areal,catalog,broad,260,129,AMX13,12604,402,Kaolinite Muscovite,,Kaolinite Dickite Pyrophyllite,Kaolinite Azurite Almandine,Nanohematite Kaolinite Lepidolite,Kaolinite Nanohematite Muscovite
+BECK,areal,catalog,broad,260,129,AMX14,12759,400,Kaolinite Alunite,,Halloysite Kaolinite Hydrogrossular,Halloysite Sphalerite Mascagnite,Kaolinite Nanohematite Halloysite,Kaolinite Alunite Actinolite
+BECK,areal,catalog,broad,260,129,AMX15,12051,401,Calcite Montmorillonite,,Palygorskite Mordenite Montmorillonite,Palygorskite Ulexite Acmite,Montmorillonite Ammonio-Smectite Palygorskite,Montmorillonite Calcite Halloysite
+BECK,areal,catalog,broad,260,129,AMX16,13132,402,Pyrophyllite Montmorillonite,,Hectorite Montmorillonite Clinoptilolite,Hectorite Sphalerite Ulexite,Montmorillonite Marialite Opal,Montmorillonite Pyrophyllite Mizzonite
+BECK,areal,catalog,broad,260,129,AMX17,13108,400,Pyrophyllite Kaolinite,,Kaolinite Hydrogrossular Pyrophyllite,Kaolinite Mascagnite Azurite,Kaolinite Pyrophyllite Endellite,Kaolinite Pyrophyllite Sauconite
+BECK,areal,catalog,broad,260,129,AMX18,11948,402,Calcite Dolomite Montmorillonite,,Marialite Calcite Montmorillonite,Marialite Sphalerite Malachite,Montmorillonite Ammonio-Smectite Sauconite,Montmorillonite Calcite Dolomite
+BECK,areal,catalog,broad,260,129,AMX19,12004,402,Calcite Montmorillonite,,Opal Montmorillonite Palygorskite,Opal Heulandite Azurite,Montmorillonite Sauconite Ammonio-Smectite,Montmorillonite Calcite Galena
+BECK,areal,catalog,broad,260,129,AMX20,12358,402,Dickite Muscovite Gypsum Jarosite,,Kaolinite Hydrogrossular Dickite,Kaolinite Ammonio-Jarosite Riebeckite,Dickite Nanohematite Kaolinite,Dickite Muscovite Gypsum
+BECK,areal,catalog,broad,260,129,AMX21,12400,402,Dolomite Montmorillonite,,Marialite Calcite Montmorillonite,Marialite Datolite Chlorite,Montmorillonite Marialite Ammonio-Smectite,Montmorillonite Dolomite Grossular
+BECK,areal,catalog,broad,260,129,AMX23,12494,402,Gypsum Jarosite Muscovite Dickite,,Halloysite Hydrogrossular Kaolinite,Halloysite Copiapite Ferrihydrite,Dickite Muscovite Goethite,Gypsum Dickite Muscovite
+BECK,areal,catalog,broad,260,129,AMX24,12500,401,Gypsum Jarosite Muscovite,,Bassanite Montmorillonite Alunite,Bassanite Jarosite Mascagnite,Gypsum Eugsterite Jarosite,Gypsum Muscovite Jarosite
+BECK,areal,catalog,infrared,260,129,AMX1,11656,201,Alunite Muscovite Pyrophyllite,,Muscovite Elbaite Paragonite,Muscovite Datolite Acmite,Kaolinite Paragonite Lepidolite,Paragonite Pyrophyllite Kaolinite
+BECK,areal,catalog,infrared,260,129,AMX2,11643,203,Alunite Kaolinite Muscovite,,Hydrogrossular Kaolinite Halloysite,Hydrogrossular Alunite,Nanohematite Muscovite Goethite,Alunite Nanohematite Kaolinite
+BECK,areal,catalog,infrared,260,129,AMX3,11741,203,Alunite Kaolinite,,Alunite Halloysite Hydrogrossular,Alunite Lepidolite Ulexite,Alunite Kaolinite Nanohematite,Alunite Kaolinite Ulexite
+BECK,areal,catalog,infrared,260,129,AMX4,11705,203,Alunite Muscovite,,Alunite Ammonio-Illite-Smect Halloysite,Alunite Lepidolite Ulexite,Alunite Goethite Muscovite,Alunite Muscovite Palygorskite
+BECK,areal,catalog,infrared,260,129,AMX5,11959,203,Calcite Muscovite,,Calcite Dolomite Muscovite,Calcite Lepidolite Acmite,Calcite Riebeckite Muscovite,Calcite Muscovite Olivine
+BECK,areal,catalog,infrared,260,129,AMX6,11964,203,Calcite Montmorillonite,,Chalcedony Opal Montmorillonite,Chalcedony Saponite Hornblende,Sauconite Montmorillonite Ammonio-Smectite,Sauconite Calcite Vesuvianite
+BECK,areal,catalog,infrared,260,129,AMX7,11937,203,Calcite Dolomite Montmorillonite,,Chalcedony Opal Palygorskite,Chalcedony Saponite Hornblende,Montmorillonite Sauconite Marialite,Montmorillonite Calcite Dolomite
+BECK,areal,catalog,infrared,260,129,AMX8,11984,203,Calcite Dolomite,,Calcite Dolomite Rhodochrosite,Calcite Olivine Datolite,Calcite Dolomite Epidote,Calcite Dolomite Galena
+BECK,areal,catalog,infrared,260,129,AMX9,12040,203,Calcite Kaolinite,,Calcite Dolomite Muscovite,Calcite Lepidolite Ulexite,Calcite Riebeckite Epidote,Calcite Kaolinite Goethite
+BECK,areal,catalog,infrared,260,129,AMX10,12389,203,Dolomite Montmorillonite,,Chalcedony Opal Palygorskite,Chalcedony Saponite,Montmorillonite Marialite Palygorskite,Montmorillonite Dolomite Galena
+BECK,areal,catalog,infrared,260,129,AMX11,12458,203,Goethite Quartz Jarosite,,Jarosite Andradite Dolomite,Jarosite Ulexite Acmite,Jarosite Ammonio-Jarosite Malachite,Jarosite Lepidocrocite Hypersthene
+BECK,areal,catalog,infrared,260,129,AMX13,12604,203,Kaolinite Muscovite,,Kaolinite Dickite Nanohematite,Kaolinite Azurite Olivine,Nanohematite Kaolinite Lepidolite,Nanohematite Kaolinite Muscovite
+BECK,areal,catalog,infrared,260,129,AMX14,12759,203,Kaolinite Alunite,,Endellite Halloysite Kaolinite,Endellite Jarosite Mascagnite,Kaolinite Nanohematite Halloysite,Kaolinite Alunite Actinolite
+BECK,areal,catalog,infrared,260,129,AMX15,12051,203,Calcite Montmorillonite,,Palygorskite Mordenite Clinoptilolite,Palygorskite Ulexite Acmite,Montmorillonite Ammonio-Smectite Palygorskite,Montmorillonite Calcite Halloysite
+BECK,areal,catalog,infrared,260,129,AMX16,13132,203,Pyrophyllite Montmorillonite,,Montmorillonite Sepiolite Hectorite,Montmorillonite Pyrophyllite Mascagnite,Montmorillonite Marialite Clinoptilolite,Montmorillonite Pyrophyllite Mizzonite
+BECK,areal,catalog,infrared,260,129,AMX17,13108,203,Pyrophyllite Kaolinite,,Kaolinite Pyrophyllite Nanohematite,Kaolinite Sphalerite Actinolite,Kaolinite Pyrophyllite Endellite,Kaolinite Pyrophyllite Sauconite
+BECK,areal,catalog,infrared,260,129,AMX18,11948,203,Calcite Dolomite Montmorillonite,,Marialite Calcite Dolomite,Marialite Lepidolite Mascagnite,Montmorillonite Sauconite Ammonio-Smectite,Montmorillonite Calcite Dolomite
+BECK,areal,catalog,infrared,260,129,AMX19,12004,203,Calcite Montmorillonite,,Opal Hectorite Montmorillonite,Opal Heulandite Azurite,Montmorillonite Sauconite Ammonio-Smectite,Montmorillonite Calcite Galena
+BECK,areal,catalog,infrared,260,129,AMX20,12358,203,Dickite Muscovite Gypsum Jarosite,,Kaolinite Hydrogrossular Halloysite,Kaolinite Carnallite Olivine,Dickite Nanohematite Kaolinite,Dickite Muscovite Gypsum
+BECK,areal,catalog,infrared,260,129,AMX21,12400,203,Dolomite Montmorillonite,,Marialite Calcite Montmorillonite,Marialite Lepidolite Epidote,Montmorillonite Marialite Ammonio-Smectite,Montmorillonite Dolomite Hematite
+BECK,areal,catalog,infrared,260,129,AMX23,12494,203,Gypsum Jarosite Muscovite Dickite,,Hydrogrossular Halloysite Kaolinite,Hydrogrossular Carnallite Acmite,Dickite Goethite Muscovite,Gypsum Dickite Muscovite
+BECK,areal,catalog,infrared,260,129,AMX24,12500,203,Gypsum Jarosite Muscovite,,Alunite Bassanite Gypsum,Alunite Carnallite Olivine,Gypsum Jarosite Eugsterite,Gypsum Muscovite Jarosite
+BECK,areal,excluded,visible,248,129,AMX1,11656,168,Alunite Muscovite Pyrophyllite,,Muscovite Dickite Sepiolite,Muscovite Zoisite Azurite,Chlorite Muscovite Kaolinite,Chlorite Schwertmannite Lepidolite
+BECK,areal,excluded,visible,248,129,AMX2,11643,168,Alunite Kaolinite Muscovite,,Buddingtonite Hectorite Mordenite,Buddingtonite Zoisite Azurite,Mordenite Kaolinite Opal,Mordenite Hematite Lepidolite
+BECK,areal,excluded,visible,248,129,AMX3,11741,168,Alunite Kaolinite,,Hectorite Buddingtonite Mordenite,Hectorite Lazurite Azurite,Mordenite Opal Kaolinite,Mordenite Nanohematite Jarosite
+BECK,areal,excluded,visible,248,129,AMX4,11705,168,Alunite Muscovite,,Montmorillonite Alunite Sepiolite,Montmorillonite Epidote Malachite,Mordenite Opal Sepiolite,Mordenite Schwertmannite Jarosite
+BECK,areal,excluded,visible,248,129,AMX5,11959,168,Calcite Muscovite,,Calcite Topaz Pyrophyllite,Calcite Maghemite Lazurite,Chlorite Kaolinite Calcite,Chlorite Elbaite Lepidolite
+BECK,areal,excluded,visible,248,129,AMX6,11964,168,Calcite Montmorillonite,,Halloysite Vermiculite Anorthite,Halloysite Hematite Azurite,Paragonite Calcite Kaolinite,Paragonite Chlorite Sauconite
+BECK,areal,excluded,visible,248,129,AMX7,11937,168,Calcite Dolomite Montmorillonite,,Vermiculite Halloysite Anorthite,Vermiculite Zoisite Hematite,Dolomite Opal Mordenite,Dolomite Celestite Rhodochrosite
+BECK,areal,excluded,visible,248,129,AMX8,11984,168,Calcite Dolomite,,Sodium Topaz Niter,Sodium Sulfur Lepidocrocite,Kaolinite Chlorite Calcite,Kaolinite Topaz Azurite
+BECK,areal,excluded,visible,248,129,AMX9,12040,168,Calcite Kaolinite,,Trona Topaz Calcite,Trona Malachite Lazurite,Kaolinite Chlorite Montmorillonite,Kaolinite Topaz Azurite
+BECK,areal,excluded,visible,248,129,AMX10,12389,168,Dolomite Montmorillonite,,Sepiolite Rivadavite Vermiculite,Sepiolite Malachite Sphalerite,Dolomite Opal Buddingtonite,Dolomite Natrolite Rhodochrosite
+BECK,areal,excluded,visible,248,129,AMX11,12458,168,Goethite Quartz Jarosite,,Andradite Ammonio-Jarosite Barite,Andradite Zoisite Malachite,Jarosite Ammonio-Jarosite Alunite,Jarosite Limonite Azurite
+BECK,areal,excluded,visible,248,129,AMX13,12604,168,Kaolinite Muscovite,,Alunite Kaolinite Vermiculite,Alunite Malachite Lazurite,Kaolinite Montmorillonite Bassanite,Kaolinite Lizardite Olivine
+BECK,areal,excluded,visible,248,129,AMX14,12759,168,Kaolinite Alunite,,Kaolinite Halloysite Sepiolite,Kaolinite Copiapite Maghemite,Dolomite Mordenite Opal,Dolomite Mascagnite Almandine
+BECK,areal,excluded,visible,248,129,AMX15,12051,167,Calcite Montmorillonite,,Dolomite Opal Brookite,Dolomite Lazurite Ferrihydrite,Dolomite Mordenite Bassanite,Dolomite Topaz Rhodochrosite
+BECK,areal,excluded,visible,248,129,AMX16,13132,168,Pyrophyllite Montmorillonite,,Vermiculite Alunite Kaolinite,Vermiculite Hematite Azurite,Buddingtonite Illite Augite,Buddingtonite Talc Prochlorite
+BECK,areal,excluded,visible,248,129,AMX17,13108,168,Pyrophyllite Kaolinite,,Colemanite Pectolite Orthoclase,Colemanite Sulfur Maghemite,Kaolinite Eugsterite Palygorskite,Kaolinite Natrolite Mascagnite
+BECK,areal,excluded,visible,248,129,AMX18,11948,168,Calcite Dolomite Montmorillonite,,Colemanite Pectolite Orthoclase,Colemanite Sulfur Maghemite,Kaolinite Ammonio-Smectite Montmorillonite,Kaolinite Malachite Azurite
+BECK,areal,excluded,visible,248,129,AMX19,12004,168,Calcite Montmorillonite,,Dolomite Opal Brookite,Dolomite Lazurite Ferrihydrite,Dolomite Paragonite Mordenite,Dolomite Rhodochrosite Celestite
+BECK,areal,excluded,visible,248,129,AMX20,12358,168,Dickite Muscovite Gypsum Jarosite,,Grossular Kaolinite Muscovite,Grossular Lazurite Malachite,Muscovite Sulfur Vesuvianite,Muscovite Jarosite Hydrogrossular
+BECK,areal,excluded,visible,248,129,AMX21,12400,168,Dolomite Montmorillonite,,Witherite Colemanite Pectolite,Witherite Malachite Azurite,Ammonio-Smectite Alunite Palygorskite,Ammonio-Smectite Sodium Azurite
+BECK,areal,excluded,visible,248,129,AMX23,12494,168,Gypsum Jarosite Muscovite Dickite,,Grossular Kaolinite Ammonio-Illite-Smect,Grossular Copiapite Malachite,Jarosite Ammonio-Jarosite Alunite,Jarosite Marialite Beryl
+BECK,areal,excluded,visible,248,129,AMX24,12500,168,Gypsum Jarosite Muscovite,,Vermiculite Kaolinite Grossular,Vermiculite Zoisite Azurite,Jarosite Ammonio-Jarosite Diopside,Jarosite Azurite Lepidolite
+BECK,areal,excluded,broad,248,129,AMX1,11656,396,Alunite Muscovite Pyrophyllite,,Muscovite Elbaite Dolomite,Muscovite Actinolite Almandine,Kaolinite Paragonite Lepidolite,Paragonite Pyrophyllite Kaolinite
+BECK,areal,excluded,broad,248,129,AMX2,11643,402,Alunite Kaolinite Muscovite,,Hydrogrossular Alunite Kaolinite,Hydrogrossular Copiapite Sphalerite,Nanohematite Muscovite Alunite,Nanohematite Alunite Malachite
+BECK,areal,excluded,broad,248,129,AMX3,11741,402,Alunite Kaolinite,,Alunite Hydrogrossular Halloysite,Alunite Malachite Mascagnite,Alunite Kaolinite Nanohematite,Alunite Kaolinite Rhodochrosite
+BECK,areal,excluded,broad,248,129,AMX4,11705,402,Alunite Muscovite,,Alunite Endellite Ammonio-Illite-Smect,Alunite Sphalerite Ulexite,Alunite Goethite Muscovite,Alunite Muscovite Nontronite
+BECK,areal,excluded,broad,248,129,AMX5,11959,402,Calcite Muscovite,,Calcite Muscovite Witherite,Calcite Lepidolite,Calcite Riebeckite Muscovite,Calcite Muscovite Jarosite
+BECK,areal,excluded,broad,248,129,AMX6,11964,402,Calcite Montmorillonite,,Opal Palygorskite Montmorillonite,Opal Azurite Riebeckite,Montmorillonite Sauconite Ammonio-Smectite,Montmorillonite Calcite Analcime
+BECK,areal,excluded,broad,248,129,AMX7,11937,402,Calcite Dolomite Montmorillonite,,Opal Palygorskite Montmorillonite,Opal Azurite Hornblende,Montmorillonite Sauconite Marialite,Montmorillonite Dolomite Calcite
+BECK,areal,excluded,broad,248,129,AMX8,11984,402,Calcite Dolomite,,Calcite Marialite Dolomite,Calcite Olivine Mascagnite,Calcite Dolomite Riebeckite,Calcite Dolomite Datolite
+BECK,areal,excluded,broad,248,129,AMX9,12040,402,Calcite Kaolinite,,Calcite Talc Dickite,Calcite Sphalerite Ulexite,Calcite Riebeckite Kaolinite,Calcite Kaolinite Niter
+BECK,areal,excluded,broad,248,129,AMX10,12389,402,Dolomite Montmorillonite,,Opal Montmorillonite Palygorskite,Opal Olivine Azurite,Montmorillonite Marialite Palygorskite,Montmorillonite Dolomite Saponite
+BECK,areal,excluded,broad,248,129,AMX11,12458,402,Goethite Quartz Jarosite,,Jarosite Andradite Zircon,Jarosite Ulexite Acmite,Jarosite Ammonio-Jarosite Butlerite,Jarosite Goethite Richterite
+BECK,areal,excluded,broad,248,129,AMX13,12604,402,Kaolinite Muscovite,,Kaolinite Dickite Pyrophyllite,Kaolinite Azurite Almandine,Nanohematite Kaolinite Lepidolite,Nanohematite Kaolinite Muscovite
+BECK,areal,excluded,broad,248,129,AMX14,12759,400,Kaolinite Alunite,,Halloysite Kaolinite Hydrogrossular,Halloysite Sphalerite Mascagnite,Kaolinite Nanohematite Halloysite,Kaolinite Alunite Actinolite
+BECK,areal,excluded,broad,248,129,AMX15,12051,401,Calcite Montmorillonite,,Palygorskite Mordenite Montmorillonite,Palygorskite Ulexite Acmite,Montmorillonite Ammonio-Smectite Palygorskite,Montmorillonite Calcite Halloysite
+BECK,areal,excluded,broad,248,129,AMX16,13132,402,Pyrophyllite Montmorillonite,,Hectorite Montmorillonite Clinoptilolite,Hectorite Sphalerite Ulexite,Montmorillonite Marialite Opal,Montmorillonite Pyrophyllite Mizzonite
+BECK,areal,excluded,broad,248,129,AMX17,13108,400,Pyrophyllite Kaolinite,,Kaolinite Hydrogrossular Pyrophyllite,Kaolinite Mascagnite Azurite,Kaolinite Pyrophyllite Endellite,Kaolinite Pyrophyllite Beryl
+BECK,areal,excluded,broad,248,129,AMX18,11948,402,Calcite Dolomite Montmorillonite,,Marialite Calcite Witherite,Marialite Sphalerite Malachite,Montmorillonite Ammonio-Smectite Sauconite,Montmorillonite Calcite Dolomite
+BECK,areal,excluded,broad,248,129,AMX19,12004,402,Calcite Montmorillonite,,Opal Montmorillonite Palygorskite,Opal Heulandite Azurite,Montmorillonite Sauconite Ammonio-Smectite,Montmorillonite Calcite Analcime
+BECK,areal,excluded,broad,248,129,AMX20,12358,402,Dickite Muscovite Gypsum Jarosite,,Kaolinite Hydrogrossular Dickite,Kaolinite Ammonio-Jarosite Riebeckite,Dickite Nanohematite Kaolinite,Dickite Muscovite Gypsum
+BECK,areal,excluded,broad,248,129,AMX21,12400,402,Dolomite Montmorillonite,,Marialite Calcite Niter,Marialite Datolite Chlorite,Montmorillonite Marialite Ammonio-Smectite,Montmorillonite Dolomite Mizzonite
+BECK,areal,excluded,broad,248,129,AMX23,12494,402,Gypsum Jarosite Muscovite Dickite,,Halloysite Hydrogrossular Kaolinite,Halloysite Copiapite Ferrihydrite,Dickite Muscovite Goethite,Gypsum Dickite Muscovite
+BECK,areal,excluded,broad,248,129,AMX24,12500,401,Gypsum Jarosite Muscovite,,Bassanite Montmorillonite Alunite,Bassanite Jarosite Mascagnite,Gypsum Eugsterite Jarosite,Gypsum Muscovite Jarosite
+BECK,areal,excluded,infrared,248,129,AMX1,11656,201,Alunite Muscovite Pyrophyllite,,Muscovite Elbaite Paragonite,Muscovite Azurite Olivine,Paragonite Kaolinite Lepidolite,Paragonite Pyrophyllite Vesuvianite
+BECK,areal,excluded,infrared,248,129,AMX2,11643,203,Alunite Kaolinite Muscovite,,Hydrogrossular Kaolinite Halloysite,Hydrogrossular Alunite,Nanohematite Muscovite Goethite,Nanohematite Alunite Muscovite
+BECK,areal,excluded,infrared,248,129,AMX3,11741,203,Alunite Kaolinite,,Alunite Halloysite Hydrogrossular,Alunite Lepidolite Ulexite,Alunite Kaolinite Nanohematite,Alunite Kaolinite Ulexite
+BECK,areal,excluded,infrared,248,129,AMX4,11705,203,Alunite Muscovite,,Alunite Ammonio-Illite-Smect Halloysite,Alunite Lepidolite Ulexite,Alunite Goethite Muscovite,Alunite Muscovite Nontronite
+BECK,areal,excluded,infrared,248,129,AMX5,11959,203,Calcite Muscovite,,Calcite Muscovite Rhodochrosite,Calcite Lepidolite Acmite,Calcite Riebeckite Muscovite,Calcite Muscovite Jarosite
+BECK,areal,excluded,infrared,248,129,AMX6,11964,203,Calcite Montmorillonite,,Chalcedony Opal Palygorskite,Chalcedony Saponite Hornblende,Sauconite Montmorillonite Ammonio-Smectite,Sauconite Calcite Vesuvianite
+BECK,areal,excluded,infrared,248,129,AMX7,11937,203,Calcite Dolomite Montmorillonite,,Chalcedony Opal Palygorskite,Chalcedony Saponite Hornblende,Montmorillonite Sauconite Marialite,Montmorillonite Dolomite Calcite
+BECK,areal,excluded,infrared,248,129,AMX8,11984,203,Calcite Dolomite,,Calcite Dolomite Rhodochrosite,Calcite Chlorite Datolite,Calcite Dolomite Epidote,Calcite Dolomite Jarosite
+BECK,areal,excluded,infrared,248,129,AMX9,12040,203,Calcite Kaolinite,,Calcite Muscovite Talc,Calcite Lepidolite Sphalerite,Calcite Riebeckite Epidote,Calcite Kaolinite Niter
+BECK,areal,excluded,infrared,248,129,AMX10,12389,203,Dolomite Montmorillonite,,Chalcedony Opal Palygorskite,Chalcedony Saponite,Montmorillonite Marialite Palygorskite,Montmorillonite Dolomite Saponite
+BECK,areal,excluded,infrared,248,129,AMX11,12458,203,Goethite Quartz Jarosite,,Jarosite Andradite Dolomite,Jarosite Ulexite Acmite,Jarosite Ammonio-Jarosite Malachite,Jarosite Actinolite Goethite
+BECK,areal,excluded,infrared,248,129,AMX13,12604,203,Kaolinite Muscovite,,Kaolinite Dickite Nanohematite,Kaolinite Azurite Olivine,Nanohematite Kaolinite Lepidolite,Nanohematite Kaolinite Muscovite
+BECK,areal,excluded,infrared,248,129,AMX14,12759,203,Kaolinite Alunite,,Endellite Halloysite Kaolinite,Endellite Jarosite Mascagnite,Kaolinite Nanohematite Halloysite,Kaolinite Alunite Chlorite
+BECK,areal,excluded,infrared,248,129,AMX15,12051,203,Calcite Montmorillonite,,Palygorskite Mordenite Clinoptilolite,Palygorskite Ulexite Acmite,Montmorillonite Ammonio-Smectite Palygorskite,Montmorillonite Calcite Halloysite
+BECK,areal,excluded,infrared,248,129,AMX16,13132,203,Pyrophyllite Montmorillonite,,Montmorillonite Sepiolite Hectorite,Montmorillonite Datolite Mascagnite,Montmorillonite Marialite Clinoptilolite,Montmorillonite Pyrophyllite Mizzonite
+BECK,areal,excluded,infrared,248,129,AMX17,13108,203,Pyrophyllite Kaolinite,,Kaolinite Pyrophyllite Nanohematite,Kaolinite Sphalerite Actinolite,Kaolinite Pyrophyllite Endellite,Kaolinite Pyrophyllite Beryl
+BECK,areal,excluded,infrared,248,129,AMX18,11948,203,Calcite Dolomite Montmorillonite,,Marialite Calcite Muscovite,Marialite Lepidolite Mascagnite,Montmorillonite Sauconite Ammonio-Smectite,Montmorillonite Calcite Dolomite
+BECK,areal,excluded,infrared,248,129,AMX19,12004,203,Calcite Montmorillonite,,Opal Hectorite Montmorillonite,Opal Heulandite Azurite,Montmorillonite Sauconite Ammonio-Smectite,Montmorillonite Calcite Tincalconite
+BECK,areal,excluded,infrared,248,129,AMX20,12358,203,Dickite Muscovite Gypsum Jarosite,,Kaolinite Hydrogrossular Halloysite,Kaolinite Carnallite Olivine,Dickite Nanohematite Kaolinite,Dickite Muscovite Gypsum
+BECK,areal,excluded,infrared,248,129,AMX21,12400,203,Dolomite Montmorillonite,,Marialite Calcite Muscovite,Marialite Lepidolite Epidote,Montmorillonite Marialite Ammonio-Smectite,Montmorillonite Dolomite Witherite
+BECK,areal,excluded,infrared,248,129,AMX23,12494,203,Gypsum Jarosite Muscovite Dickite,,Hydrogrossular Halloysite Kaolinite,Hydrogrossular Carnallite Acmite,Dickite Goethite Muscovite,Gypsum Dickite Muscovite
+BECK,areal,excluded,infrared,248,129,AMX24,12500,203,Gypsum Jarosite Muscovite,,Alunite Bassanite Gypsum,Alunite Carnallite Olivine,Gypsum Jarosite Eugsterite,Gypsum Muscovite Jarosite
+BECK,natural,catalog,visible,260,129,BR93-22C,11628,168,Actinolite Tremolite,,Antigorite Acmite Actinolite,Antigorite Azurite Hematite,Actinolite Amphibole Antigorite,Actinolite Hematite Fluorapatite
+BECK,natural,catalog,visible,260,129,BR93-36A,11886,168,Biotite Chlorite,Biotite,Palygorskite Saponite Kaolinite,Palygorskite Jarosite Malachite,Alunite Illite Kaolinite,Alunite Cronstedtite Ulexite
+BECK,natural,catalog,visible,260,129,BR93-60B,11636,168,Actinolite Dolomite,,Palygorskite Saponite Kaolinite,Palygorskite Beryl Jarosite,Montmorillonite Bassanite Mordenite,Montmorillonite Beryl Lepidocrocite
+BECK,natural,catalog,visible,260,129,CM29,12516,167,Halloysite Kaolinite,,Halloysite Kaolinite Sepiolite,Halloysite Malachite Azurite,Dolomite Ammonio-Smectite Buddingtonite,Dolomite Muscovite Olivine
+BECK,natural,catalog,visible,260,129,CM37,12875,168,Montmorillonite Illite,,Goethite Montmorillonite Andradite,Goethite Sulfur Maghemite,Alunite Endellite Kaolinite,Alunite Goethite Epidote
+BECK,natural,catalog,visible,260,129,CM42,12884,168,Montmorillonite Illite,,Goethite Montmorillonite Andradite,Goethite Sulfur Schwertmannite,Alunite Endellite Kaolinite,Alunite Goethite Cronstedtite
+BECK,natural,catalog,visible,260,129,CU93-4B,12127,168,Chlorite Goethite,,Diopside Olivine Talc,Diopside Lazurite Lepidocrocite,Kaolinite Alunite Illite,Kaolinite Epidote Hematite
+BECK,natural,catalog,visible,260,129,CU93-5C,12587,168,Kaolinite Muscovite,,Montmorillonite Andradite Goethite,Montmorillonite Lepidocrocite Malachite,Alunite Endellite Kaolinite,Alunite Nontronite Heulandite
+BECK,natural,catalog,visible,260,129,SD1093A,11678,168,Alunite Pyrophyllite,,Goethite Limonite Jarosite,Goethite Jarosite Hematite,Goethite Limonite Lepidocrocite,Goethite Jarosite Azurite
+BECK,natural,catalog,broad,260,129,BR93-22C,11628,402,Actinolite Tremolite,,Chlorite Prochlorite Actinolite,Chlorite Hornblende Lepidolite,Actinolite Amphibole Hornblende,Actinolite Mizzonite Lizardite
+BECK,natural,catalog,broad,260,129,BR93-36A,11886,402,Biotite Chlorite,Biotite,Richterite Tremolite Thuringite,Richterite Olivine Ulexite,Corrensite Marialite Palygorskite,Corrensite Actinolite Illite
+BECK,natural,catalog,broad,260,129,BR93-60B,11636,402,Actinolite Dolomite,,Talc Lizardite Chlorite,Talc Ferrihydrite Sodium,Actinolite Talc Amphibole,Actinolite Lizardite Nontronite
+BECK,natural,catalog,broad,260,129,CM29,12516,398,Halloysite Kaolinite,,Halloysite Kaolinite Hydrogrossular,Halloysite Sphalerite Sodium,Halloysite Kaolinite Endellite,Halloysite Kaolinite Nontronite
+BECK,natural,catalog,broad,260,129,CM37,12875,402,Montmorillonite Illite,,Andradite Muscovite Paragonite,Andradite Sphalerite Ulexite,Illite Goethite Montmorillonite,Illite Muscovite Saponite
+BECK,natural,catalog,broad,260,129,CM42,12884,402,Montmorillonite Illite,,Montmorillonite Ammonio-Smectite Chalcedony,Montmorillonite Jarosite,Montmorillonite Ammonio-Smectite Palygorskite,Montmorillonite Paragonite Olivine
+BECK,natural,catalog,broad,260,129,CU93-4B,12127,402,Chlorite Goethite,,Talc Chlorite Dolomite,Talc Olivine Mascagnite,Illite Sauconite Corrensite,Illite Chlorite Goethite
+BECK,natural,catalog,broad,260,129,CU93-5C,12587,402,Kaolinite Muscovite,,Chalcedony Ammonio-Smectite Vesuvianite,Chalcedony Sauconite Ferrihydrite,Goethite Montmorillonite Illite,Goethite Endellite Hedenbergite
+BECK,natural,catalog,broad,260,129,SD1093A,11678,402,Alunite Pyrophyllite,,Jarosite Goethite Andradite,Jarosite Sphalerite Riebeckite,Pyrophyllite Alunite Actinolite,Pyrophyllite Alunite Lepidocrocite
+BECK,natural,catalog,infrared,260,129,BR93-22C,11628,203,Actinolite Tremolite,,Chlorite Prochlorite Actinolite,Chlorite Hornblende,Actinolite Amphibole Hornblende,Actinolite Corrensite Datolite
+BECK,natural,catalog,infrared,260,129,BR93-36A,11886,203,Biotite Chlorite,Biotite,Corrensite Thuringite Prochlorite,Corrensite Datolite Ulexite,Marialite Corrensite Palygorskite,Marialite Limonite Actinolite
+BECK,natural,catalog,infrared,260,129,BR93-60B,11636,203,Actinolite Dolomite,,Lizardite Talc Goethite,Lizardite Goethite Olivine,Actinolite Talc Amphibole,Actinolite Lizardite Nontronite
+BECK,natural,catalog,infrared,260,129,CM29,12516,203,Halloysite Kaolinite,,Endellite Halloysite Kaolinite,Endellite Goethite Mascagnite,Halloysite Kaolinite Endellite,Halloysite Kaolinite Nontronite
+BECK,natural,catalog,infrared,260,129,CM37,12875,203,Montmorillonite Illite,,Muscovite Marialite Montmorillonite,Muscovite Ferrihydrite Acmite,Montmorillonite Illite Goethite,Montmorillonite Lepidolite Muscovite
+BECK,natural,catalog,infrared,260,129,CM42,12884,203,Montmorillonite Illite,,Montmorillonite Palygorskite Ammonio-Smectite,Montmorillonite Azurite Olivine,Montmorillonite Ammonio-Smectite Illite,Montmorillonite Lepidolite Alunite
+BECK,natural,catalog,infrared,260,129,CU93-4B,12127,203,Chlorite Goethite,,Muscovite Rhodochrosite Talc,Muscovite Azurite Mascagnite,Illite Sauconite Goethite,Illite Chlorite Jarosite
+BECK,natural,catalog,infrared,260,129,CU93-5C,12587,203,Kaolinite Muscovite,,Montmorillonite Chalcedony Muscovite,Montmorillonite Sphalerite,Goethite Nanohematite Illite,Goethite Kaolinite Mizzonite
+BECK,natural,catalog,infrared,260,129,SD1093A,11678,203,Alunite Pyrophyllite,,Jarosite Goethite Ammonio-Jarosite,Jarosite Lepidolite Sphalerite,Pyrophyllite Alunite Actinolite,Pyrophyllite Alunite Buddingtonite
