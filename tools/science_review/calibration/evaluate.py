@@ -13,9 +13,9 @@ import subprocess
 import numpy as np
 
 if __package__:
-    from .pls import response_path
+    from .pls import checked_dot, response_path
 else:
-    from pls import response_path
+    from pls import checked_dot, response_path
 
 
 BRIDGE = Path(__file__).with_name("packets.cjs")
@@ -127,16 +127,18 @@ def estimate(train, y, test, band):
         x = (train[:, band] - center) / scale[band]
         single += (test[:, band] - center) / scale[band] * (x * target).mean()
     if np.any(keep):
-        center = train[:, keep].mean(axis=0)
-        x = (train[:, keep] - center) / scale[keep]
-        z = (test[:, keep] - center) / scale[keep]
+        raw = train if keep.all() else train[:, keep]
+        query = test if keep.all() else test[:, keep]
+        center = raw.mean(axis=0)
+        x = raw - center
+        z = query - center
+        x /= scale[keep]
+        z /= scale[keep]
         # Linear kernel per retained channel, with fixed unit ridge penalty.
-        gram = np.einsum("ij,kj->ik", x, x) / x.shape[1]
+        gram = checked_dot(x, x.T) / x.shape[1]
         weights = np.linalg.solve(gram + np.eye(len(train)), target)
-        kernel = np.einsum("ij,kj->ik", z, x) / x.shape[1]
-        ridge += np.einsum("ij,j->i", kernel, weights)
-    if np.any(keep):
-        path, components = response_path(train[:, keep], y, test[:, keep], 2)
+        ridge += checked_dot(checked_dot(z, x.T) / x.shape[1], weights)
+        path, components = response_path(raw, y, query, 2)
         pls = path[:, -1]
     else:
         pls, components = baseline.copy(), 0
@@ -185,11 +187,15 @@ def evaluate(paths, data, band_nm):
             estimates, fit = estimate(x[train], y[train], x[held], band)
             group = {k: sorted({rows[i][k] for i in held}) for k in GROUPS}
             outside = (y[held] < y[train].min()) | (y[held] > y[train].max())
+            low, high = float(x[train, band].min()), float(x[train, band].max())
+            extrapolated = (x[held, band] < low) | (x[held, band] > high)
             result = {
                 "held_out": group,
                 "train": int(train.sum()),
                 "test": len(held),
                 "references_outside_training_range": int(outside.sum()),
+                "single_band_training_range_od": [low, high],
+                "single_band_outside_training_range": int(extrapolated.sum()),
                 "fit": fit,
                 "errors": {},
             }
@@ -218,7 +224,15 @@ def evaluate(paths, data, band_nm):
         "specimens": len(rows),
         "independent_blocks": len(folds),
         "single_band_nm": band_nm,
+        "single_band_outside_training_range": sum(
+            g["single_band_outside_training_range"] for g in scores
+        ),
+        "references_outside_training_range": sum(
+            g["references_outside_training_range"] for g in scores
+        ),
+        "optical_position": packet["position"],
         "grid_nm": [axis[0], axis[-1]],
+        "grid_sha256": hashlib.sha256(np.asarray(axis, dtype="<f8").tobytes()).hexdigest(),
         "channels": len(axis),
         "ridge_penalty": 1.0,
         "pls_max_components": 2,

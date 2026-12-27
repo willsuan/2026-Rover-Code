@@ -3,6 +3,18 @@
 import numpy as np
 
 
+def checked_dot(a, b):
+    """Use BLAS with an explicit check of the computed product.
+
+    On macOS with NumPy 2.0.2, matmul can raise a divide-by-zero exception
+    for finite matrix products, including ordinary 451-channel inputs.
+    """
+    product = np.dot(a, b)
+    if not np.isfinite(product).all():
+        raise FloatingPointError("Non-finite optical matrix product")
+    return product
+
+
 def response_path(train, y, query, components):
     """PLS1 in component order. Project queries using training loadings only."""
     x0 = train.mean(axis=0)
@@ -15,14 +27,14 @@ def response_path(train, y, query, components):
     tol = np.finfo(float).eps * max(x.shape) * np.linalg.norm(x) * np.linalg.norm(target)
     done = 0
     for k in range(limit):
-        w = x.T @ target
+        w = checked_dot(x.T, target)
         length = np.linalg.norm(w)
         if length <= tol:
             break
         w /= length
-        t, tq = x @ w, z @ w
-        energy = t @ t
-        loading, beta = (x.T @ t) / energy, (target @ t) / energy
+        t, tq = checked_dot(x, w), checked_dot(z, w)
+        energy = checked_dot(t, t)
+        loading, beta = checked_dot(x.T, t) / energy, checked_dot(target, t) / energy
         estimates += tq * beta
         path[:, k] = estimates
         done = k + 1

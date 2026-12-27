@@ -1,9 +1,11 @@
 """Synthetic contract fixtures only. No field measurements or reference results."""
 
 import csv
+import hashlib
 import io
 import json
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
@@ -30,6 +32,7 @@ async function make() {
     const p = P.newProject("run" + j, changed && mode === "simulated");
     for (let i = 0; i < 3; i++) {
       const s = P.sample({id: "sample" + i, site: "site" + j});
+      if (changed && i === 1 && mode === "sample_case") s.id = "SAMPLE0";
       const n = changed && mode.startsWith("duplicate") ? i : j * 3 + i;
       const info = P.metadata({
         id: "a", instrument: changed && mode === "instrument" ? "other" : "synthetic",
@@ -37,13 +40,29 @@ async function make() {
         capturedAt: "2026-01-01T00:" + String(10+j*3+i) + ":00Z",
         dark: changed && mode === "dark" ? "" : "d", reference: "r"
       });
+      if (changed && mode === "same_ref") info.reference = " D ";
+      if (changed && mode === "placeholder") info.settings = "TBD";
+      if (mode.startsWith("pos_") && !(changed && mode === "pos_missing")) {
+        info.positionSource = mode === "pos_commanded" || (changed && mode === "pos_source")
+          ? "commanded" : "measured";
+        info.positionMm = changed && mode === "pos_value" ? 1.5 : 1;
+      }
       const header = changed && mode === "intensity" ? "intensity_counts" : "absorbance_od";
       const nm = changed && mode === "grid" ? 281 : 280;
       const pad = changed && mode === "duplicate_numeric" ? ".00" : "";
-      const text = "wavelength_nm,"+header+"\n240,-0.02\n254,"+n+pad+"\n"+nm+","+(n%5)+"\n";
+      const middle = changed && mode === "interior" ? 254.01 : 254;
+      const text = "wavelength_nm,"+header+"\n240,-0.02\n"+middle+","+n+pad+"\n"+nm+","+(n%5)+"\n";
       s.scans.push(await P.reading("trace.csv", text, info));
       if (i === 0 && mode === "repeat") {
         s.scans.push(await P.reading("other.csv",text.replace("-0.02","-0.01"),{...info,id:"b"}));
+      }
+      if (changed && i === 0 && mode.startsWith("extra_")) {
+        const other = mode === "extra_self" ? "9.00" : "0.00";
+        const x = mode === "extra_grid" ? 255 : 254;
+        const copy = "wavelength_nm,absorbance_od\n240,-0.02\n"+x+","+other+"\n280,"+
+          (mode === "extra_self" ? 4 : 0)+"\n";
+        const id = mode === "extra_case" ? "A" : "b";
+        s.scans.push(await P.reading("repeat.csv",copy,{...info,id}));
       }
       p.samples.push(s);
     }
@@ -126,6 +145,8 @@ class Calibration(unittest.TestCase):
         report = json.loads(out.read_bytes())
         self.assertEqual(report["specimens"], 12)
         self.assertEqual(report["independent_blocks"], 4)
+        expected_grid = hashlib.sha256(struct.pack("<3d", 240, 254, 280)).hexdigest()
+        self.assertEqual(report["grid_sha256"], expected_grid)
         self.assertLess(report["pooled"]["single_band"]["mae"], 1e-12)
         self.assertEqual(report["format"], "water-doc-evaluation-2")
         self.assertEqual(report["pls_max_components"], 2)
@@ -142,7 +163,12 @@ class Calibration(unittest.TestCase):
             ("simulated", "Simulation"),
             ("intensity", "OD"),
             ("grid", "grid"),
+            ("interior", "grid mismatch"),
             ("dark", "context"),
+            ("same_ref", "dark and reference"),
+            ("placeholder", "settings"),
+            ("sample_case", "ambiguous sample"),
+            ("extra_case", "ambiguous reading"),
             ("instrument", "instrument"),
             ("settings", "settings"),
             ("duplicate_numeric", "numerical"),
@@ -151,6 +177,37 @@ class Calibration(unittest.TestCase):
             with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, problem):
                 self.make(mode)
                 self.evaluate()
+
+    def test_position_source_and_value_are_both_required_for_comparison(self):
+        self.assertEqual(self.evaluate()["optical_position"]["source"], "unknown")
+        self.assertIn("warning", self.evaluate()["optical_position"])
+        for mode, value in [
+            ("pos_missing", "unknown"),
+            ("pos_value", "measured 1.5 mm"),
+            ("pos_source", "commanded 1 mm"),
+        ]:
+            self.make(mode)
+            self.assertEqual(len(study.packets(self.paths)["scans"]), 12)
+            with self.assertRaisesRegex(ValueError, f"run3/sample0/a.*{value}.*run0/sample0/a"):
+                self.evaluate()
+        self.make("pos_commanded")
+        position = self.evaluate()["optical_position"]
+        self.assertEqual(position["source"], "commanded")
+        self.assertIn("warning", position)
+        self.make("pos_measured")
+        self.assertEqual(self.evaluate()["optical_position"], {"source": "measured", "mm": 1})
+
+    def test_selected_trace_copied_to_another_specimens_unselected_repeat(self):
+        self.make("extra_duplicate")
+        for _ in range(2):
+            with self.assertRaisesRegex(ValueError, "Duplicate numerical trace") as error:
+                self.evaluate()
+            self.assertIn("run0/sample0/a", str(error.exception))
+            self.assertIn("run3/sample0/b", str(error.exception))
+            self.paths.reverse()
+        for mode in ("extra_grid", "extra_self"):
+            self.make(mode)
+            self.assertEqual(self.evaluate()["specimens"], 12)
 
     def test_project_and_scan_checksums_and_duplicate_packet(self):
         with self.assertRaisesRegex(ValueError, "one packet per run"):
@@ -222,6 +279,73 @@ class Calibration(unittest.TestCase):
     def test_missing_band(self):
         with self.assertRaisesRegex(ValueError, "wavelength"):
             study.evaluate(self.paths, csv_bytes(self.rows), 255.0)
+
+    def test_254_line_reports_extrapolation_worst_error_and_impossible_estimates(self):
+        # Link two entire runs through one shared session. The uneven holdouts
+        # distinguish specimen-weighted errors from equal-group averaging.
+        self.rows[3]["session_id"] = "SESSION2"
+        x = np.arange(12, dtype=float)
+        y = np.maximum(0.5, 2 * x - 5)
+        for row, label in zip(self.rows, y):
+            row["doc_mg_l"] = str(label)
+        report = self.evaluate()
+        self.assertEqual(report["independent_blocks"], 3)
+        self.assertEqual(report["single_band_nm"], 254)
+        self.assertEqual(report["single_band_outside_training_range"], 6)
+        self.assertEqual(report["references_outside_training_range"], 6)
+        residuals, group_mae = [], []
+        for group in report["groups"]:
+            runs = group["held_out"]["run"]
+            held = np.array([row["run"] in runs for row in self.rows])
+            low, high = x[~held].min(), x[~held].max()
+            self.assertEqual(group["single_band_training_range_od"], [low, high])
+            # Independent fit with an intercept on the exact 254 nm channel.
+            design = np.column_stack([x, np.ones(len(x))])
+            beta = np.linalg.lstsq(design[~held], y[~held], rcond=None)[0]
+            pred = design[held] @ beta
+            err = pred - y[held]
+            residuals.extend(err)
+            group_mae.append(np.abs(err).mean())
+            actual = group["errors"]["single_band"]
+            self.assertEqual(actual["negative_estimates"], (pred < 0).sum())
+            self.assertAlmostEqual(actual["worst_absolute_error"], np.abs(err).max())
+            self.assertAlmostEqual(actual["bias"], err.mean())
+        pooled = report["pooled"]["single_band"]
+        self.assertEqual(pooled["negative_estimates"], 3)
+        self.assertAlmostEqual(pooled["worst_absolute_error"], 5.5)
+        self.assertAlmostEqual(pooled["mae"], np.abs(residuals).mean())
+        self.assertAlmostEqual(pooled["equal_group_mae"], np.mean(group_mae))
+        self.assertAlmostEqual(pooled["rmse"], np.sqrt(np.mean(np.square(residuals))))
+
+    def test_ridge_matches_primal_fit_and_preserves_training_data(self):
+        rng = np.random.default_rng(494)
+        train, query, y = rng.normal(size=(14, 8)), rng.normal(size=(5, 8)), rng.random(14)
+        for constant in (False, True):
+            if constant:
+                train[:, -1] = 0.1
+            use = np.ptp(train, axis=0) > 0
+            center, scale = train[:, use].mean(axis=0), train[:, use].std(axis=0)
+            x = (train[:, use] - center) / scale
+            z = (query[:, use] - center) / scale
+            coef = np.linalg.solve(x.T @ x + use.sum() * np.eye(use.sum()), x.T @ (y - y.mean()))
+            before = [a.copy() for a in (train, query, y)]
+            output, _ = study.estimate(train, y, query, 2)
+            np.testing.assert_allclose(output["ridge"], y.mean() + z @ coef, atol=1e-12)
+            for a, b in zip((train, query, y), before):
+                np.testing.assert_array_equal(a, b)
+
+    def test_full_spectral_grid_under_strict_numerical_checks(self):
+        rng = np.random.default_rng(188)
+        x = rng.normal(size=(72, 451))
+        y = rng.uniform(0, 5, len(x))
+        z = rng.normal(size=(24, 451))
+        with np.errstate(over="raise", divide="raise", invalid="raise"):
+            outputs, fit = study.estimate(x, y, z, 4)
+        self.assertEqual(fit["ridge_channels"], 451)
+        self.assertEqual(fit["pls_components"], 2)
+        self.assertTrue(all(np.isfinite(v).all() for v in outputs.values()))
+        with np.errstate(over="raise", invalid="raise"), self.assertRaises(FloatingPointError):
+            study.checked_dot(np.array([1e300]), np.array([1e300]))
 
     def test_transitive_blocks_and_too_few_groups(self):
         self.rows[0]["session_id"] = "SESSION1"
