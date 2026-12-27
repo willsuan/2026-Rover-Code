@@ -1,5 +1,6 @@
 // Display helpers for finite [wavelengthNm, value] pairs in strictly increasing
-// wavelength order. Searches and bounds use the source data, never the envelope.
+// wavelength order. Inspect the source for nearest readings. An envelope
+// retains exact y bounds only for the same viewport that produced it.
 (function () {
   "use strict";
 

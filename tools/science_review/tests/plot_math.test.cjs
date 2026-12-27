@@ -114,6 +114,26 @@ test("zoom includes exactly one clipping neighbor each side while bounds exclude
   assert.deepEqual(envelope(data, 20, 50, 5), data.slice(3));
 });
 
+test("a chart's envelope has the exact source bounds for its own window", () => {
+  const data = Array.from({ length: 530 }, (_, i) => [300 + (i * i) / 256, ((i * 23) % 127) - 60]);
+  data[42][1] = -1e4;
+  data[281][1] = 1e4;
+  const start = data[42][0],
+    end = data[281][0];
+  for (const [lo, hi] of [
+    [200, 299], // disjoint
+    [300.001, 300.002], // between two readings
+    [start, start],
+    [start, end],
+    [start + 0.01, end - 0.01], // both extrema are clipping neighbors
+    [200, 1500],
+  ]) {
+    for (const width of [1, 2, 17, 4000]) {
+      assert.deepEqual(bounds(envelope(data, lo, hi, width), lo, hi), bounds(data, lo, hi));
+    }
+  }
+});
+
 test("display pairs can be modified without changing source data", () => {
   const data = Object.freeze([
     Object.freeze([1, -2]),

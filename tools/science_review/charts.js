@@ -2,10 +2,20 @@
   "use strict";
   const M = globalThis.RoverPlotMath;
   const NS = "http://www.w3.org/2000/svg";
-  const format = (x) =>
-    Number.isFinite(x)
-      ? Number(x.toPrecision(5)).toLocaleString("en-US", { maximumSignificantDigits: 5 })
-      : "—";
+  const formatter = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 5 });
+  const format = (x) => (Number.isFinite(x) ? formatter.format(Number(x.toPrecision(5))) : "—");
+
+  // Same two decimals as toFixed(2) on the SVG path. Multiplication can
+  // round up to an exact half (e.g. 2.675 * 100), so defer ties to toFixed.
+  const decimals = Array.from({ length: 100 }, (_, i) => "." + String(i).padStart(2, "0"));
+  function coordinate(value) {
+    if (value >= 0 && value < 1e6) {
+      const scaled = value * 100;
+      const rounded = Math.round(scaled);
+      if (rounded - scaled !== 0.5) return Math.floor(rounded / 100) + decimals[rounded % 100];
+    }
+    return value.toFixed(2);
+  }
   const svg = (type, attrs, text) => {
     const el = document.createElementNS(NS, type);
     for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
@@ -72,6 +82,7 @@
     let lo = minX,
       hi = maxX,
       clean = null,
+      overview = null,
       active = series[0].points[0][0];
     let geometry,
       marker,
@@ -124,13 +135,30 @@
       const onPaper = el.closest(".previews") && matchMedia("print").matches;
       const width = onPaper ? 320 : Math.max(240, Math.floor(stage.getBoundingClientRect().width));
       const height = onPaper ? 160 : stage.clientHeight || 290;
-      if (clean === width + "@" + height + ":" + lo + ":" + hi) return;
-      clean = width + "@" + height + ":" + lo + ":" + hi;
+      const key = width + "@" + height + ":" + lo + ":" + hi;
+      if (clean === key) return;
+      clean = key;
+      canvas.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      canvas.setAttribute("width", width);
+      canvas.setAttribute("height", height);
+      // One unzoomed SVG per plot. Its series are fixed for the plot's
+      // lifetime. Rebuild on resize and always inspect the original readings.
+      if (overview?.key === key) {
+        ({ geometry, marker, rectangle } = overview);
+        canvas.replaceChildren(...overview.children);
+        rectangle.setAttribute("width", 0);
+        reset.hidden = true;
+        inspect(clamp(active, lo, hi));
+        return;
+      }
       const left = width > 370 ? 63 : 54,
         right = width - 25,
         top = 30,
         bottom = height - 32;
-      const ranges = series.map((s) => M.bounds(s.points, lo, hi)).filter(Boolean);
+      // Every occupied column retains both extrema. Filter the two possible
+      // clipping neighbors when computing the exact visible range.
+      const spans = series.map((s) => M.envelope(s.points, lo, hi, right - left));
+      const ranges = spans.map((pts) => M.bounds(pts, lo, hi)).filter(Boolean);
       if (!ranges.length) return;
       let low = Math.min(...ranges.map((r) => r[0])),
         high = Math.max(...ranges.map((r) => r[1]));
@@ -151,9 +179,6 @@
       const x = (v) => left + ((v - lo) / (hi - lo)) * (right - left);
       const y = (v) => bottom - ((v - low) / (high - low)) * (bottom - top);
       geometry = { x, y, left, right, top, bottom };
-      canvas.setAttribute("viewBox", `0 0 ${width} ${height}`);
-      canvas.setAttribute("width", width);
-      canvas.setAttribute("height", height);
       canvas.replaceChildren();
       const defs = svg("defs", {});
       const clip = svg("clipPath", { id: uid });
@@ -201,12 +226,13 @@
       grid.append(svg("text", { x: right, y: 14, "text-anchor": "end" }, "Wavelength (nm)"));
       canvas.append(grid);
       const layer = svg("g", { "clip-path": "url(#" + uid + ")" });
-      for (const [i, s] of series.entries()) {
-        const pts = M.envelope(s.points, lo, hi, right - left);
+      for (const [i, pts] of spans.entries()) {
         if (!pts.length) continue;
-        const line = pts
-          .map(([a, b], k) => (k ? "L" : "M") + x(a).toFixed(2) + " " + y(b).toFixed(2))
-          .join("");
+        let line = "";
+        for (let j = 0; j < pts.length; j++) {
+          const point = pts[j];
+          line += (j ? "L" : "M") + coordinate(x(point[0])) + " " + coordinate(y(point[1]));
+        }
         if (i === 0 && pts.length > 1) {
           layer.append(
             svg("path", {
@@ -254,6 +280,8 @@
       });
       canvas.append(rectangle);
       reset.hidden = lo === minX && hi === maxX;
+      if (reset.hidden)
+        overview = { key, geometry, marker, rectangle, children: [...canvas.children] };
       inspect(clamp(active, lo, hi));
     }
     function eventX(e) {
