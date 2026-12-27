@@ -79,6 +79,17 @@ test("Sample IDs are independent of slots, files, depth, and the return record",
   p.samples[1].id = p.samples[0].id;
   await assert.rejects(P.validateProject(p), /Duplicate sample/);
 });
+test("Missing handoff slots stay visible and never prevent saving", async () => {
+  const p = await create();
+  const s = p.samples[0];
+  s.scans.push(await P.reading("counts.csv", second, { ...s.scans[0].info, id: "second" }));
+  for (const slot of ["", "   ", "0", "03", "arm-left"]) {
+    s.slot = slot;
+    const [loaded] = (await P.deserialize(await P.serialize(p))).samples;
+    assert.equal(loaded.slot, slot);
+    assert.deepEqual(P.issues(loaded), slot.trim() ? [] : ["Handoff slot unknown"]);
+  }
+});
 test("Unknown, commanded and measured are independent of the numeric value", async () => {
   const p = await create(),
     s = p.samples[0];
@@ -252,4 +263,67 @@ test("The rehearsal never manufactures a missing file", async () => {
   assert.ok(P.issues(r.samples[1]).includes("Missing intensity"));
   assert.ok(P.issues(r.samples[1]).includes("Position unconfirmed"));
   assert.equal(r.cache.massG, null);
+});
+
+test("Reusing a verified source still checks every mutable field and checksum", async () => {
+  const original = await create();
+  const json = await P.serialize(original);
+  for (const p of [original, await P.deserialize(json)]) {
+    const scan = p.samples[0].scans[0];
+    for (const changes of [
+      { sha256: "f".repeat(64) },
+      { sha256: "" },
+      { text: scan.text.replace("405", "402") },
+      { text: scan.text.replace("405", "NaN") },
+      { rows: scan.rows + 1 },
+      { bytes: scan.bytes + 1 },
+      { kind: "intensity" },
+      { unit: "counts" },
+      { name: "../trace.csv" },
+      { info: { ...scan.info, capturedAt: "invalid" } },
+    ]) {
+      const saved = { ...scan };
+      Object.assign(scan, changes);
+      await assert.rejects(P.checkSave(p));
+      await assert.rejects(P.serialize(p));
+      Object.assign(scan, saved);
+      await P.checkSave(p);
+    }
+    assert.equal(await P.serialize(p), json);
+    // Even with identical source bytes, a new sample cannot reuse the reading.
+    p.samples.push(P.sample({ id: "other", site: "beta", scans: [scan] }));
+    await assert.rejects(P.checkSave(p), /already linked/);
+  }
+});
+
+test("Editing metadata after reopening updates the packet hash while preserving source bytes", async () => {
+  const before = JSON.parse(await P.serialize(await create()));
+  const p = await P.deserialize(JSON.stringify(before));
+  const scan = p.samples[0].scans[0];
+  scan.info.positionMm = 2.5;
+  p.samples[0].notes = "Changed at μm scale";
+  await P.checkSave(p);
+  const next = await P.serialize(p);
+  assert.notEqual(JSON.parse(next).sha256, before.sha256);
+  const reopened = await P.deserialize(next);
+  assert.deepEqual(reopened, p);
+  assert.equal(reopened.samples[0].scans[0].sha256, before.project.samples[0].scans[0].sha256);
+  assert.deepEqual(Buffer.from(reopened.samples[0].scans[0].text), Buffer.from(text));
+  // Changed bytes with a fresh matching hash must be inspected again.
+  scan.text = second;
+  scan.sha256 = await P.digest(second);
+  await assert.rejects(P.checkSave(p), /metadata/);
+  Object.assign(scan, { bytes: Buffer.byteLength(second), kind: "intensity", unit: "counts" });
+  await P.checkSave(p);
+  assert.deepEqual(await P.deserialize(await P.serialize(p)), p);
+});
+
+test("Packet size is counted in UTF-8 bytes, including non-ASCII labels", async () => {
+  const p = await create();
+  p.samples[0].notes = "Å";
+  const json = await P.serialize(p);
+  const exact = " ".repeat(P.maxBytes - Buffer.byteLength(json)) + json;
+  assert.deepEqual(await P.deserialize(exact), p);
+  assert.ok(exact.length + 1 <= P.maxBytes);
+  await assert.rejects(P.deserialize(exact + " "), /24 MiB/);
 });

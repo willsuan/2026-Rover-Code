@@ -160,3 +160,75 @@ test("4 MiB is a UTF-8 byte limit including a leading BOM", () => {
   assert.throws(() => parse(exact + " "), /4 MiB/);
   assert.throws(() => parse("é".repeat(max / 2 + 1)), /4 MiB/);
 });
+
+test("Validation without display points honors the same formats, bounds and line numbers", () => {
+  const { inspect } = require("../traces.js");
+  const examples = [
+    csv,
+    "\uFEFFwavelength_nm\tintensity_counts\r\n410.25\t-0\r411\t4E-6\n450\t+2.",
+    'Wavelength (nm),Absorbance (OD)\n"401","-0.01"\r\n 402, 0.2\r',
+    "Wavelength nm Absorbance (OD)\n401   .20\n500  5e-1\n",
+  ];
+  for (const text of examples) {
+    const { kind, unit, points } = parse(text);
+    assert.deepEqual(inspect(text), {
+      kind,
+      unit,
+      rows: points.length,
+      bytes: Buffer.byteLength(text),
+    });
+  }
+  for (const bad of [
+    "",
+    "420,+",
+    "420,-.",
+    "420,1..5",
+    "420,1,2",
+    "420,1e-999",
+    "420,1e309",
+    "409,0",
+    "410,0",
+    "410.00,4",
+    "420,\t1",
+  ]) {
+    const body = header + "\n410,0\r\n" + bad + "\r500,4";
+    assert.throws(() => parse(body), /Line 3/);
+    assert.throws(() => inspect(body), /Line 3/);
+  }
+  assert.throws(() => inspect("\n".repeat(100000)), /50000/);
+});
+
+test("Short decimal parsing and its fallback agree exactly with Number, including signed zero", () => {
+  const values = [
+    "-0",
+    "-0.",
+    "-.0",
+    "+.3",
+    "3.",
+    "999999999999999",
+    "0.7498219211111",
+    "-.0000000000001",
+    "1000000000000001",
+    "-1.23456789012345678",
+    "4.94e-324",
+    "1e308",
+  ];
+  for (let k = 1; k <= 15; k++) {
+    const digits = "847520135620914".slice(0, k);
+    for (let i = 0; i <= k; i++) {
+      const number = digits.slice(0, i) + "." + digits.slice(i);
+      for (const sign of ["", "-", "+"]) values.push(sign + number);
+    }
+  }
+  for (const delimiter of [",", "\t"]) {
+    const source =
+      header.replace(",", delimiter) +
+      "\n" +
+      values.map((v, i) => i + 1 + delimiter + v).join("\n");
+    const parsed = parse(source);
+    assert.deepEqual(
+      parsed.points.map((p) => p[1]),
+      values.map(Number),
+    );
+  }
+});

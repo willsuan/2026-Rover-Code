@@ -156,18 +156,24 @@
       );
     }
   }
-  function checkedScanSource(name, text, info) {
+  // Cache only immutable, previously verified file contents on a live scan.
+  // Every reopened packet, replaced string and cloned record is checked anew.
+  // Metadata stays editable and is validated on every pass.
+  const verified = new WeakMap();
+  function validateScanInfo(name, info) {
     validateMetadata(info);
     check(
       label(name, 255) && name.trim() && !/[\/\\\r\n\t]/.test(name),
       "Use an ordinary filename without path separators.",
     );
-    const t = T.parse(text);
-    return { kind: t.kind, unit: t.unit, rows: t.points.length, bytes: utf8.encode(text).length };
   }
   async function reading(name, text, info) {
-    const attrs = checkedScanSource(name, text, info);
-    return { name, text, info, ...attrs, sha256: await digest(text) };
+    validateScanInfo(name, info);
+    const attrs = T.inspect(text);
+    const sha256 = await digest(text);
+    const scan = { name, text, info, ...attrs, sha256 };
+    verified.set(scan, { text, attrs, sha256 });
+    return scan;
   }
   async function validateProject(p) {
     fields(p, "schema run origin samples cache", "project");
@@ -192,7 +198,11 @@
       const scanIds = new Set();
       for (let scan of s.scans) {
         fields(scan, "name text info kind unit rows bytes sha256", "reading file");
-        const attrs = checkedScanSource(scan.name, scan.text, scan.info);
+        validateScanInfo(scan.name, scan.info);
+        const text = scan.text;
+        const stored = verified.get(scan);
+        const cached = stored && stored.text === text;
+        const attrs = cached ? stored.attrs : T.inspect(text);
         for (let key in attrs)
           check(attrs[key] === scan[key], "Trace metadata disagrees with the file.");
         bytes += attrs.bytes;
@@ -203,10 +213,12 @@
         );
         check(!scanIds.has(scan.info.id), "Duplicate reading ID for this sample.");
         scanIds.add(scan.info.id);
+        const sha256 = cached ? stored.sha256 : await digest(text);
         check(
-          isDigest(scan.sha256) && (await digest(scan.text)) === scan.sha256,
+          scan.text === text && sha256 === scan.sha256,
           "Reading bytes do not match the recorded checksum.",
         );
+        if (!cached) verified.set(scan, { text, attrs, sha256 });
         check(
           !seen.has(scan.sha256),
           "This exact trace file is already linked. Keep one record for identical bytes.",
@@ -235,35 +247,45 @@
   }
 
   // Stable with respect to object key order. Arrays preserve capture order.
-  function canonical(a) {
-    if (Array.isArray(a)) return "[" + a.map(canonical).join(",") + "]";
-    if (a && typeof a === "object")
-      return (
-        "{" +
-        Object.keys(a)
-          .sort()
-          .map((k) => JSON.stringify(k) + ":" + canonical(a[k]))
-          .join(",") +
-        "}"
-      );
-    return JSON.stringify(a);
+  // Sort metadata objects only. One stringify traversal avoids building and
+  // joining a second copy of every spectrum at each nested array/object.
+  function canonical(project) {
+    return JSON.stringify(project, (_, value) => {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+      const sorted = {};
+      for (const key of Object.keys(value).sort()) sorted[key] = value[key];
+      return sorted;
+    });
+  }
+
+  function fitsPacket(text) {
+    if (text.length > maxBytes) return false;
+    // TextEncoder needs at most three bytes per UTF-16 code unit. In the
+    // uncertain range, only non-ASCII content can require an exact count.
+    return (
+      text.length * 3 <= maxBytes ||
+      !/[^\x00-\x7f]/.test(text) ||
+      utf8.encode(text).length <= maxBytes
+    );
+  }
+  function packetText(project, sha256) {
+    const text =
+      JSON.stringify({ format: "rover-science-packet-1", sha256, project }, null, 2) + "\n";
+    check(fitsPacket(text), "Project exceeds 24 MiB after JSON encoding.");
+    return text;
+  }
+  async function checkSave(p) {
+    await validateProject(p);
+    // Check the exact eventual packet size without hashing the whole project
+    // just to discard the result of a metadata edit.
+    packetText(p, "0".repeat(64));
   }
   async function serialize(p) {
     await validateProject(p);
-    const text =
-      JSON.stringify(
-        { format: "rover-science-packet-1", sha256: await digest(canonical(p)), project: p },
-        null,
-        2,
-      ) + "\n";
-    check(utf8.encode(text).length <= maxBytes, "Project exceeds 24 MiB after JSON encoding.");
-    return text;
+    return packetText(p, await digest(canonical(p)));
   }
   async function deserialize(text) {
-    check(
-      typeof text === "string" && utf8.encode(text).length <= maxBytes,
-      "Expected a project under 24 MiB.",
-    );
+    check(typeof text === "string" && fitsPacket(text), "Expected a project under 24 MiB.");
     const packet = JSON.parse(text);
     fields(packet, "format sha256 project", "review file");
     check(
@@ -283,6 +305,7 @@
     for (const kind of ["absorbance", "intensity"])
       if (!s.scans.some((t) => t.kind === kind)) missing.push("Missing " + kind);
     if (!s.container.trim()) missing.push("Cuvette unknown");
+    if (!s.slot.trim()) missing.push("Handoff slot unknown");
     if (!s.handoff.trim()) missing.push("No arm handoff");
     if (!s.reason.trim()) missing.push("Site rationale missing");
     if (s.depthCm === null || !s.depthEvidence.trim()) missing.push("Depth evidence incomplete");
@@ -314,6 +337,7 @@
     validateSample,
     validateReceipt,
     validateProject,
+    checkSave,
     serialize,
     deserialize,
     issues,

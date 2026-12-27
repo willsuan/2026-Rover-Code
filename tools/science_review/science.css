@@ -1705,7 +1705,7 @@ footer {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 580px) and screen {
+@media screen and (max-width: 580px) {
   .scanlist,
   .scanlist tbody {
     display: block;
@@ -1719,7 +1719,7 @@ footer {
   }
   .scanlist tr {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     gap: 2px 12px;
     border-top: 1px solid var(--line);
     padding: 9px 0;
@@ -1741,8 +1741,14 @@ footer {
     font-size: 12px;
     grid-column: 2;
   }
+  .scanlist td:nth-child(4):before {
+    content: "Captured · ";
+  }
   .scanlist td:nth-child(5):before {
-    content: "SHA-256 · ";
+    content: "SHA-256 prefix · ";
+  }
+  .scanlist td:nth-child(6):before {
+    content: "File · ";
   }
 }
 @media print {
@@ -1810,8 +1816,8 @@ footer {
     font-size: 19pt;
     margin: 3px 0;
   }
-  .runbar + .lead p,
-  .runbar + .lead .eyebrow {
+  .savecheck + .lead p,
+  .savecheck + .lead .eyebrow {
     display: none;
   }
   .trio {
@@ -1934,5 +1940,60 @@ footer {
     gap: 6px;
     font-size: 11px;
     padding: 7px 5px;
+  }
+}
+
+/* Keep the in-memory warning until the operator has a copy. */
+#saveState:empty {
+  display: none;
+}
+.savecheck {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: var(--amber);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.savecheck p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+#edit[aria-busy="true"] {
+  opacity: 0.7;
+  cursor: progress;
+}
+.debriefitem .scanContext {
+  margin-top: 9px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.scanContext strong {
+  color: var(--ink);
+}
+@media print {
+  .savecheck,
+  #saveState {
+    display: none !important;
+  }
+  .debriefitem .scanContext {
+    margin-top: 5px;
+    font-size: 8.5pt;
+    line-height: 1.3;
+    break-inside: avoid;
+  }
+  .debriefitem .scanlist {
+    width: 100%;
+    table-layout: fixed;
+  }
+  .scanlist th:first-child {
+    width: 10%;
+  }
+  .scanlist th:nth-child(4) {
+    width: 21%;
   }
 }

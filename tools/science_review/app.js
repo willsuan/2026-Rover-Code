@@ -69,7 +69,11 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
+  let formChanged = false,
+    submitting = false,
+    pendingNavigation = false;
   function modal(title, contents, submit = null, action = "Save") {
+    formChanged = false;
     $("#dialogBody").innerHTML =
       `<form id="edit" method="dialog"><div class="row between"><h2 id="dialogTitle">${esc(title)}</h2>${iconButton("close", "close", "Close")}</div>
      ${contents}
@@ -77,6 +81,9 @@
      <div class="row end">${btn(submit ? "Cancel" : "Close", "plain", 'id="cancel"')}${submit ? `<button type="submit" class="primary">${esc(action)}</button>` : ""}</div></form>`;
     dialog.setAttribute("aria-labelledby", "dialogTitle");
     $("#close").onclick = $("#cancel").onclick = () => dialog.close();
+    $("#edit").oninput = $("#edit").onchange = () => {
+      formChanged = true;
+    };
     $("#edit").onsubmit = async (e) => {
       e.preventDefault();
       if (!submit) {
@@ -87,15 +94,24 @@
         b = form.querySelector('[type="submit"]'),
         err = $("#formError");
       if (b.disabled) return;
+      // A file import may await reads and several checksums. Keep the target
+      // sample and inputs fixed until this transaction completes.
+      const data = new FormData(form);
+      submitting = true;
+      form.inert = true;
+      form.setAttribute("aria-busy", "true");
       b.disabled = true;
       try {
-        await submit(new FormData(form));
+        await submit(data);
         dialog.close();
       } catch (ex) {
         err.textContent = ex.message;
         err.hidden = false;
         err.scrollIntoView({ block: "nearest" });
       } finally {
+        submitting = false;
+        form.inert = false;
+        form.removeAttribute("aria-busy");
         b.disabled = false;
       }
     };
@@ -146,7 +162,10 @@
       : assets.absorbance
         ? "lab"
         : "desk";
-    if (dialog.open) dialog.close();
+    if (dialog.open) {
+      pendingNavigation = true;
+      return;
+    }
     document.querySelectorAll("nav a").forEach((a) => {
       if (a.hash === "#" + view) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
@@ -168,8 +187,19 @@
     }
     navigate();
     window.addEventListener("hashchange", navigate);
+    dialog.addEventListener("cancel", (event) => {
+      if (submitting) event.preventDefault();
+    });
+    dialog.addEventListener("close", () => {
+      if (dialog.open) return;
+      formChanged = false;
+      if (pendingNavigation) {
+        pendingNavigation = false;
+        navigate();
+      }
+    });
     window.addEventListener("beforeunload", (e) => {
-      if (S.dirty) {
+      if (S.dirty || (dialog.open && (formChanged || submitting))) {
         e.preventDefault();
         e.returnValue = true;
       }

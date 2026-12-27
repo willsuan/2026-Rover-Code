@@ -39,7 +39,17 @@
   const decimal = (n, name, value, min = "") =>
     `<label class="control">${esc(name)}<input type="number" step="any" name="${n}" value="${esc(value)}" placeholder="Unknown" ${min}></label>`;
   const area = (k, name, value = "", max = 600) =>
-    `<label class="control">${esc(name)}<textarea name="${k}" rows="3" maxlength="${max}">${esc(value)}</textarea></label>`;
+    `<label class="control">${esc(name)}<textarea name="${k}" rows="3" maxlength="${max}">
+${esc(value)}</textarea></label>`;
+  // Browsers normalize newlines in form controls. Changing an unrelated field
+  // must leave the original notes, settings and identifiers intact.
+  function editedText(fd, key, previous = "") {
+    const value = fd.get(key);
+    const multiline = ["notes", "reason", "settings", "note"].includes(key);
+    const shown = multiline ? previous.replace(/\r\n?/g, "\n") : previous.replace(/[\r\n]/g, "");
+    if (value === shown) return previous;
+    return multiline && value.trim() ? value : value.trim();
+  }
   const num = (v) => (v === "" ? null : Number(v));
   const position = (t) =>
     t.info.positionMm === null
@@ -56,16 +66,39 @@
   function active() {
     return S.project.samples[index];
   }
+  // Saved reviews are immutable snapshots. Only an edit, a successful open
+  // or an explicit confirmation can change which snapshot needs protection.
+  let requested = null,
+    writing = null,
+    openVersion = 0;
   function context() {
     return `<div class="strip runbar"><div class="row wrap"><strong>${esc(S.project.run)}</strong>
      ${badge(sim() ? "Simulation" : "User files", sim() ? "amber" : "blue")}
-     ${S.dirty ? badge("Changes in memory") : ""}</div>${btns()}</div>`;
+     <span id="saveState" role="status"></span></div>${btns()}</div>
+     <div class="savecheck" id="saveCheck" hidden>
+     <p>Check that the file is in Downloads. Use Open review to verify the exact copy, or confirm you have saved it.</p>
+     ${btn("I saved a copy", "ghost small", 'id="confirmSave"')}</div>`;
+  }
+  function saveStatus() {
+    if (!$("#saveState")) return;
+    const pending = requested === S.project;
+    const busy = writing === S.project;
+    $("#saveState").innerHTML = busy
+      ? badge("Preparing file")
+      : pending
+        ? badge("Download requested", "amber")
+        : S.dirty
+          ? badge("Changes in memory")
+          : "";
+    $("#saveCheck").hidden = !pending;
+    $("#save").disabled = busy;
   }
   function reset(p) {
     S.project = p;
     index = 0;
     selected = {};
     S.dirty = false;
+    requested = null;
     S.desk(summary);
   }
   function checkReplace(fn) {
@@ -77,55 +110,106 @@
       "Replace review",
     );
   }
-  async function commit(p) {
-    await P.serialize(p);
+  // Create a replacement for just the edited path. Unchanged scan objects
+  // retain the verified source bytes used by checkSave.
+  function withSample(sample, at = index) {
+    const samples = S.project.samples.slice();
+    samples[at] = sample;
+    return { ...S.project, samples };
+  }
+  async function commit(p, nextIndex = index, nextSelection = selected) {
+    await P.checkSave(p);
     S.project = p;
+    index = nextIndex;
+    selected = nextSelection;
     S.dirty = true;
+    requested = null;
     S.desk(summary);
   }
+  async function saveReview() {
+    const p = S.project;
+    if (writing === p) return;
+    writing = p;
+    saveStatus();
+    try {
+      const text = await P.serialize(p);
+      if (S.project !== p) {
+        toast(
+          "The review changed while preparing the download. Save the current review again.",
+          true,
+        );
+        return;
+      }
+      download((p.origin === "simulation" ? "simulation-" : "") + p.run + ".science.json", text);
+      // A browser download request provides no notice of completion or cancellation.
+      if (S.dirty) requested = p;
+      toast("Review download requested. Keep the original instrument files too.");
+    } catch (e) {
+      toast(e.message, true);
+    } finally {
+      if (writing === p) writing = null;
+      saveStatus();
+    }
+  }
+  async function openReview(file) {
+    const current = S.project,
+      version = ++openVersion;
+    try {
+      if (file) limit(file, P.maxBytes);
+      const text = file ? P.decode(await file.arrayBuffer()) : null;
+      const matches = file && requested === current && text === (await P.serialize(current));
+      const next = matches ? current : file ? await P.deserialize(text) : await RoverDemo();
+      if (version !== openVersion) return;
+      if (current !== S.project || $("#dialog").open || !$("#saveState")) {
+        toast("Review not opened. Finish your current work and try again.", true);
+        return;
+      }
+      if (matches) {
+        S.dirty = false;
+        requested = null;
+        saveStatus();
+        toast("Verified. The file matches the current review byte for byte.");
+        return;
+      }
+      checkReplace(() => {
+        reset(next);
+        if (file) toast("Review bytes match the saved checksums. The source is operator-supplied.");
+      });
+    } catch (ex) {
+      if (version === openVersion) toast("Review not opened. " + ex.message, true);
+    }
+  }
   function controls() {
+    saveStatus();
+    click("#confirmSave", () => {
+      if (requested !== S.project) return;
+      requested = null;
+      S.dirty = false;
+      saveStatus();
+      toast("Copy confirmed by operator.");
+    });
     click("#fresh", () =>
       modal(
         "New sample run",
         `<p>Use the same run and site IDs as a visit receipt if you plan to link it. All work stays in memory until you save.</p>
-     ${S.dirty ? '<p class="warn">This will replace your unsaved review. Cancel to save a copy first.</p>' : ""}
-     ${input("run", "Run ID", "", "field-01", "required")}`,
+     ${input("run", "Run ID", "", "field-01", "required")}
+     ${S.dirty ? '<p class="warn">Unsaved entries in this review will be lost. Cancel to save a copy first.</p><label class="row"><input type="checkbox" required name="replace"> Replace this unsaved review</label>' : ""}`,
         (fd) => {
           reset(P.newProject(fd.get("run").trim()));
         },
         "Start run",
       ),
     );
-    click("#save", async () => {
-      try {
-        const p = S.project;
-        download((sim() ? "simulation-" : "") + p.run + ".science.json", await P.serialize(p));
-        S.dirty = false;
-        S.desk(summary);
-        toast("Review download requested. Keep the original instrument files too.");
-      } catch (e) {
-        toast(e.message, true);
-      }
-    });
+    click("#save", saveReview);
     click("#open", () => {
       $("#projectFile").value = "";
       $("#projectFile").click();
     });
-    $("#projectFile").onchange = async (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      try {
-        limit(f, P.maxBytes);
-        const p = await P.deserialize(P.decode(await f.arrayBuffer()));
-        checkReplace(() => {
-          reset(p);
-          toast("Review bytes match the saved checksums. The source is operator-supplied.");
-        });
-      } catch (ex) {
-        toast("Review not opened. " + ex.message, true);
-      }
+    $("#projectFile").onchange = (e) => {
+      const file = e.target.files[0];
+      if (file) openReview(file);
     };
-    click("#example", () => checkReplace(async () => reset(await RoverDemo())));
+    click("#example", () => openReview(null));
     click("#print", () => window.print());
     click("#cache", editCache);
     click("#addSample", () => (sim() ? $("#fresh").click() : editSample(null)));
@@ -165,9 +249,8 @@
       prev ? "Review sample details" : "Add sample",
       form,
       async (fd) => {
-        const p = structuredClone(S.project);
-        const j = prev ? index : p.samples.length;
-        const x = P.sample(prev ? { ...p.samples[j] } : {});
+        const j = prev ? index : S.project.samples.length;
+        const x = { ...s };
         for (const k of [
           "id",
           "site",
@@ -178,19 +261,9 @@
           "reason",
           "notes",
         ])
-          x[k] = fd.get(k).trim();
+          x[k] = editedText(fd, k, s[k]);
         x.depthCm = num(fd.get("depthCm"));
-        p.samples[j] = x;
-        await P.validateProject(p);
-        const old = index;
-        try {
-          index = j;
-          selected = {};
-          await commit(p);
-        } catch (e) {
-          index = old;
-          throw e;
-        }
+        await commit(withSample(x, j), j, prev ? selected : {});
       },
       prev ? "Save details" : "Add sample",
     );
@@ -212,17 +285,15 @@
       "Link a visit",
       content,
       async (fd) => {
-        const p = structuredClone(S.project),
-          f = fd.get("receipt");
+        const f = fd.get("receipt");
+        let receipt = null;
         if (fd.get("remove")) {
           if (f.size) throw Error("Choose a new receipt or unlink the existing one.");
-          p.samples[index].receipt = null;
         } else {
           limit(f, 65536);
-          const next = P.validateReceipt(JSON.parse(P.decode(await f.arrayBuffer())));
-          p.samples[index].receipt = next;
+          receipt = P.validateReceipt(JSON.parse(P.decode(await f.arrayBuffer())));
         }
-        await commit(p);
+        await commit(withSample({ ...s, receipt }));
       },
       "Update link",
     );
@@ -244,15 +315,14 @@
       </div>
       ${area("note", "Mass, depth, seal and handoff evidence", c.note, 900)}`;
     modal("Return record", form, async (fd) => {
-      const next = structuredClone(p);
-      next.cache = {
+      const cache = {
         id: fd.get("id").trim(),
         sampleId: fd.get("sampleId"),
         massG: num(fd.get("massG")),
         state: fd.get("state"),
-        note: fd.get("note").trim(),
+        note: editedText(fd, "note", c.note),
       };
-      await commit(next);
+      await commit({ ...p, cache });
     });
   }
   function metadataForm(meta, fixed) {
@@ -267,36 +337,36 @@
      ${input("capturedAt", "Original capture time (UTC)", meta.capturedAt, "2026-01-01T12:00:00Z")}
      ${area("settings", "Source, settings and file origin", meta.settings)}`;
   }
-  function metadataFrom(fd) {
+  function metadataFrom(fd, previous = {}) {
     const meta = P.metadata();
     for (const k of Object.keys(meta))
-      meta[k] = k === "positionMm" ? num(fd.get(k)) : fd.get(k).trim();
+      meta[k] = k === "positionMm" ? num(fd.get(k)) : editedText(fd, k, previous[k]);
     return meta;
   }
   function correctScan(i) {
-    const old = active().scans[i];
+    const s = active(),
+      old = s.scans[i];
     modal(
       "Correct observation details",
       `<p>${esc(old.info.id)} · ${esc(old.name)}. The reading ID and original trace stay fixed. Save a separate review to preserve earlier notes.</p>${metadataForm(old.info, true)}`,
       async (fd) => {
-        const p = structuredClone(S.project);
-        p.samples[index].scans[i].info = { ...metadataFrom(fd), id: old.info.id };
-        await commit(p);
+        const scans = s.scans.slice();
+        scans[i] = { ...old, info: { ...metadataFrom(fd, old.info), id: old.info.id } };
+        await commit(withSample({ ...s, scans }));
         toast("Details updated. The source file is unchanged.");
       },
       "Save details",
     );
   }
   function unlinkScan(i) {
-    const old = active().scans[i];
+    const s = active(),
+      old = s.scans[i];
     modal(
       "Unlink this observation?",
       `<p>Remove ${esc(old.info.id)} · ${esc(old.name)} from ${esc(active().id)} in this review. The source file and previous downloads remain on disk. Keep a copy of the reading before unlinking.</p>`,
       async () => {
-        const p = structuredClone(S.project);
-        p.samples[index].scans.splice(i, 1);
-        selected = {};
-        await commit(p);
+        const scans = s.scans.filter((_, j) => i !== j);
+        await commit(withSample({ ...s, scans }), index, {});
         toast("Observation unlinked from this review.");
       },
       "Unlink reading",
@@ -311,6 +381,9 @@
       );
       return;
     }
+    const used = new Set(s.scans.map((t) => t.info.id));
+    let n = s.scans.length + 1;
+    while (used.has("R-" + String(n).padStart(2, "0"))) n++;
     modal(
       "Add an observation",
       `
@@ -320,18 +393,15 @@
        <div class="fine">Increasing wavelengths · finite signed values · 50,000 rows or 4 MiB maximum. No native instrument files.</div>
      </div>
      <label class="control">Trace file<input type="file" accept=".txt,.csv,.tsv" name="trace" required></label>
-     ${metadataForm(P.metadata({ id: "R-" + String(s.scans.length + 1).padStart(2, "0") }), false)}
+     ${metadataForm(P.metadata({ id: "R-" + String(n).padStart(2, "0") }), false)}
      <p>No time, height, sample identity or measurement type is inferred from a filename.</p>`,
       async (fd) => {
         const f = fd.get("trace");
         limit(f, 4 * 1024 * 1024);
         const meta = metadataFrom(fd);
         const scan = await P.reading(f.name, P.decode(await f.arrayBuffer()), meta);
-        const p = structuredClone(S.project);
-        p.samples[index].scans.push(scan);
-        await P.validateProject(p);
-        selected[scan.kind] = meta.id;
-        await commit(p);
+        const scans = [...s.scans, scan];
+        await commit(withSample({ ...s, scans }), index, { ...selected, [scan.kind]: meta.id });
         toast("Reading added. Save the review to keep it.");
       },
       "Add observation",
@@ -419,6 +489,23 @@
       })
       .join("")}</div>`;
   }
+  function scanContexts(scans) {
+    // A sample can have several devices or settings, even at the same height.
+    const groups = new Map();
+    for (const { info: t } of scans) {
+      const key = JSON.stringify([t.instrument, t.settings, t.dark, t.reference]);
+      if (!groups.has(key)) groups.set(key, { setup: t, readings: [] });
+      groups.get(key).readings.push(t.id);
+    }
+    const value = (v) => esc(v) || "Unknown";
+    return Array.from(
+      groups.values(),
+      ({ setup, readings }) =>
+        `<div class="scanContext long"><strong>${groups.size === 1 ? "All readings" : esc(readings.join(", "))}</strong>
+      · Instrument ${value(setup.instrument)} · Dark ${value(setup.dark)} · Reference ${value(setup.reference)}
+      <div class="pre">Settings and source · ${value(setup.settings)}</div></div>`,
+    ).join("");
+  }
   function debriefRow(s, i) {
     const r = s.receipt;
     const issues = P.issues(s);
@@ -430,22 +517,22 @@
        ${info("Cuvette", s.container)}${info("Handoff slot", s.slot)}
        ${info("Depth", s.depthCm === null ? "" : s.depthCm + " cm")}${info("Depth source", s.depthEvidence)}
        ${info("Arm record", s.handoff)}
-       ${info("Visit", r ? `${r.run} / ${r.site} · r${r.revision} · epoch ${r.epoch}` : "No receipt")}
+       ${info("Visit", r ? `${r.run} / ${r.site} · ${r.subject} · r${r.revision} · epoch ${r.epoch}` : "No receipt")}
      </dl>
      ${r ? `<p class="mono tiny long">${esc(r.fingerprint)} · operator reference</p>` : ""}
      ${preview(s, i)}
      ${
        s.scans.length
          ? `<div class="scroll"><table class="scanlist">
-       <thead><tr><th>Reading</th><th>Quantity</th><th>Position</th><th>Captured</th><th>File SHA-256</th></tr></thead>
+       <thead><tr><th>Reading</th><th>Quantity</th><th>Position</th><th>Captured (UTC)</th><th>SHA-256 prefix</th><th>Source file</th></tr></thead>
        <tbody>${s.scans
          .map(
            (
              t,
            ) => `<tr><td>${esc(t.info.id)}</td><td>${names[t.kind]} · ${t.unit}</td><td>${esc(position(t))}</td><td>${esc(t.info.capturedAt) || "Unknown"}</td>
-       <td class="mono" title="${t.sha256}">${t.sha256.slice(0, 12)}…</td></tr>`,
+       <td class="mono" title="${t.sha256}">${t.sha256.slice(0, 12)}…</td><td>${esc(t.name)}</td></tr>`,
          )
-         .join("")}</tbody></table></div>`
+         .join("")}</tbody></table></div>${scanContexts(s.scans)}`
          : "<p>No observations recorded.</p>"
      }
      <div class="row wrap tags">${issues.map(chip).join("") || badge("No missing fields detected")}</div>
@@ -475,6 +562,7 @@
      </div>
      ${p.samples.map(debriefRow).join("") || '<article class="panel pad"><a href="#desk">Add a sample to begin</a></article>'}
      <article class="panel pad">
+       <div class="print-context">${esc(p.run)} &nbsp; / &nbsp; ${sim() ? "Simulation" : "User files"} &nbsp; / &nbsp; Return</div>
        <div class="row between wrap"><h2>Return record</h2>${btn(c ? "Edit record" : "Record a return", "ghost small", 'id="cache"')}</div>
        ${
          c
@@ -556,7 +644,7 @@
          <p class="pre">${esc(s.notes) || "No notes recorded. Use Edit details to add an interpretation or describe uncertainty."}</p>
          <details><summary>What can I import?</summary>
             <p>Start a new run, then add a sample and one normalized CSV or TSV per reading. Supply <code>wavelength_nm,absorbance_od</code> or <code>wavelength_nm,intensity_counts</code>. Positive wavelengths must increase. Negative readings are allowed. Each file may contain up to 50,000 rows and 4 MiB.</p>
-            <p>Save review creates one JSON file with the source text and checksums. It holds up to 48 samples, 100 readings per sample and 500,000 total rows or 16 MiB of trace data. Open review checks saved data before replacing the current run. Keep original exports separately.</p>
+            <p>When you download an edited review, open the same file to check that it matches or choose I saved a copy after checking Downloads. Save review creates one JSON file with the source text and checksums. It holds up to 48 samples, 100 readings per sample and 500,000 total rows or 16 MiB of trace data. Open review checks saved data before replacing the current run. Keep original exports separately.</p>
             <p>The viewer keeps imported traces separate from the reference experiments. It never labels them using models trained on an unrelated library.</p>
          </details>
       </div>`,
