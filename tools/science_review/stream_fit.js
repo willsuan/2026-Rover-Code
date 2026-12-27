@@ -18,14 +18,17 @@
     for (let i = 0; i < x.length; i++) add(dest, x[i], weights[i]);
     return dest;
   }
-  function fit(train, start) {
+  function fit(train, start, zeroIntercept) {
     const offset = start - 250,
       n = 701 - start;
     const mean = new Float64Array(n);
     let c = 0;
-    for (const r of train) {
-      c += r.lab / train.length;
-      for (let j = 0; j < n; j++) mean[j] += r.values[j + offset] / train.length;
+    // Without centering, both score directions and the response pass through zero.
+    if (!zeroIntercept) {
+      for (const r of train) {
+        c += r.lab / train.length;
+        for (let j = 0; j < n; j++) mean[j] += r.values[j + offset] / train.length;
+      }
     }
     const centered = (values) => {
       const x = new Float64Array(n);
@@ -61,7 +64,7 @@
       return result;
     };
   }
-  function replay(rows, mode, start) {
+  function compare(rows, mode, start, zeroIntercept) {
     if (!modes.includes(mode) || !starts.includes(start)) throw Error("Unknown public comparison");
     const later = (r) => r.date >= "2025-01-01";
     const across = mode !== "same_brooks_2025",
@@ -71,7 +74,7 @@
       const training = rows.filter((r) => (!across || brook(r) !== name) && (!future || !later(r)));
       const testing = rows.filter((r) => (!across || brook(r) === name) && (!future || later(r)));
       if (!training.length || !testing.length) throw Error("Missing training or test group");
-      const predict = fit(training, start);
+      const predict = fit(training, start, zeroIntercept);
       return testing.map((r) => ({
         key: r.station + "-" + r.date,
         row: r,
@@ -81,7 +84,21 @@
       }));
     });
   }
-  const api = Object.freeze({ replay, starts: Object.freeze(starts), modes: Object.freeze(modes) });
+  function replay(rows, mode, start) {
+    return compare(rows, mode, start, false);
+  }
+  function replayZero(rows, mode, start = 250) {
+    if (start !== 250 || rows.some((r) => r.values.length !== 451)) {
+      throw Error("Zero-intercept comparison requires the complete 250–700 nm range");
+    }
+    return compare(rows, mode, start, true);
+  }
+  const api = Object.freeze({
+    replay,
+    replayZero,
+    starts: Object.freeze(starts),
+    modes: Object.freeze(modes),
+  });
   if (typeof module === "object") module.exports = api;
   else globalThis.RoverStreamFit = api;
 })();

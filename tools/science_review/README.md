@@ -17,8 +17,8 @@ Open `tools/science_review/build/index.html`. The default build includes the sam
 1. Open **Samples**. The rehearsal has two simulated samples, two containers using slot 03 at different times, three heights on one sample and a missing intensity record on the other. Select an overlay to compare heights within a quantity. Drag a plot to zoom. Use the arrow keys to step through the primary readings.
 2. Choose **New run** and give it a stable ID. Add a sample and site ID, then record the cuvette, handoff, slot, depth, evidence links, rationale and notes when known. A [site receipt](RECEIPT.md) can refer to a particular archived visit using matching run and site IDs. Retain the original archive.
 3. Choose **Add reading** once for each trace. Use a [normalized two-column file with explicit units](TRACE_FORMAT.md). A different native export may need a separately documented conversion. Retain the unmodified instrument file as well. A commanded position never becomes a measured one automatically. Keep unknowns blank.
-4. **Files** shows checksums and permits export of the exact imported text, correction of metadata, and removal of a mistaken link in memory. Keep earlier reviews if you need a correction history. **Save review** downloads the current project and its normalized files as JSON. Confirm the download before leaving. Nothing is automatically stored in the browser. **Open review** validates the contents before replacement.
-5. Open **Debrief** for the site and sample record, first linked trace of each quantity, all file references, unresolved fields and team interpretation. Record the returned container separately, even when it refers to a tested sample. Print the review for a local backup. The example and all saved simulation reviews retain their origin label.
+4. **Files** shows checksums and permits export of the exact imported text, correction of metadata, and removal of a mistaken link in memory. Keep earlier reviews if you need a correction history. **Save review** downloads the current project and its normalized files as JSON. Reopen the downloaded copy using **Open review** to verify it exactly. Alternatively check the file in Downloads and choose **I saved a copy**. A download request alone leaves the unsaved warning in place. Nothing is automatically stored in the browser. A replacement is checked before the current run is discarded.
+5. Open **Debrief** for the site and sample record, first linked trace of each quantity, all file references, unresolved fields and team interpretation. Record the returned container separately, even when it refers to a tested sample. A missing handoff slot stays visible as an advisory. The printout includes source filenames and instrument settings. Print the review for a local backup. The example and all saved simulation reviews retain their origin label.
 
 Files are limited to 4 MiB and 50,000 rows each. A review supports up to 48 samples and 100 readings per sample, bounded by 16 MiB of source data, 500,000 rows and 24 MiB of encoded JSON. Exact duplicate file content is rejected to flag accidental reuse. SHA-256 checks can detect inconsistent contents. They do not authenticate the operator, prove provenance or prevent someone from editing a packet and computing new hashes. Notes, instrument identifiers and visit references may be private. Save them outside source control.
 
@@ -34,6 +34,8 @@ Files are limited to 4 MiB and 50,000 rows each. A review supports up to 48 samp
 | What about an optical estimate of dissolved carbon? | On Finnish peatland water, single-band linear error was 6.66 mg/L for runoff and 18.46 mg/L for porewater. A nonlinear monotone fit scored 12.70 mg/L on porewater. The input units are cm⁻¹. | [Water comparison](water_study/README.md) |
 | How much does UV help? | Partial least squares gave 1.58 mg/L RMSE on 24 later readings from a held-out brook. Three estimates were negative. In an exploratory visible-only comparison the error rose to 4.08 mg/L. The UV range view refits the model from 96 measured curves. | [Harvard Forest streams](stream_study/README.md) |
 | Can an automatic quality alarm replace visual review? | A synthetic-only detector flagged 18.6% of unfamiliar clean curves. It is excluded from the sample workflow. | [Quality study](quality_study/README.md) |
+| Does a better fit travel? | The [exploratory zero-intercept model](stream_followup/README.md) reduced RMSE from 1.58 to 0.60 mg/L on the 24 readings, with a loss on Nelson. In an [independent coastal test](stream_external/README.md) on 234 readings, a line at 254 nm did best overall at 0.67 mg/L. The candidate scored 0.79 and the original 0.81. Neither full-spectrum fit avoided negative values. |
+| Do readers do better? | The [separate reader exercise](reader_study/README.md) scores initial estimates, decisions to withhold, and second looks with and without help. Each reader sees one set. No actual readers have been evaluated. |
 | Where does the reference data live? | The optional [SQLite catalog](library/README.md) has 190 measured spectra, 58,830 values and separate query and training roles. The app lets you search and export a record with its labels. | [Schema](library/schema.sql) |
 
 These are different optical measurements and different targets. The results are independent analyses of teaching or published data, except for the explicitly synthetic checks. No real CU measurements were used. A plausible spectral match does not establish unique molecular identity, general composition or life.
@@ -46,13 +48,13 @@ Decide what quantity, units, type of material and error the team can defend befo
 
 ## Build with the optional public data
 
-Use a clean Python 3.11 environment and the pinned [requirements](requirements.txt). Get the exact source releases from the [mineral study](mineral_study/README.md), [absorbance study](absorbance_study/README.md), [water study](water_study/README.md) and [stream study](stream_study/README.md). Keep them outside the checkout. Set `USGS_SPLIB07A` to the USGS ZIP, `ROVER_HARVEY_WORKBOOK` to the original XLSX, `WATER` to the directory containing the two Finnish source files and `ROVER_STREAM_SOURCES` to the directory with the six HF459 CSVs. Choose an empty output directory `OUT` outside the repository. Run from the repository root.
+Use a clean Python 3.11 environment and the pinned [requirements](requirements.txt). Get the exact source releases from the [mineral study](mineral_study/README.md), [absorbance study](absorbance_study/README.md), [water study](water_study/README.md) and [stream study](stream_study/README.md). Keep them outside the checkout. Set `USGS_SPLIB07A` to the USGS ZIP, `ROVER_HARVEY_WORKBOOK` to the original XLSX, `WATER` to the directory containing the two Finnish source files and `ROVER_STREAM_SOURCES` to the directory with the six HF459 CSVs. For an independent transfer check, set `ROVER_COASTAL_CSV` to the [BCO-DMO 3296 file](stream_external/README.md#reproduce). Choose an empty output directory `OUT` outside the repository. Run from the repository root.
 
 ```sh
 python -m pip install -r tools/science_review/requirements.txt
 s=tools/science_review
 export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1
-export USGS_SPLIB07A ROVER_HARVEY_WORKBOOK ROVER_STREAM_SOURCES
+export USGS_SPLIB07A ROVER_HARVEY_WORKBOOK ROVER_STREAM_SOURCES ROVER_COASTAL_CSV
 export ROVER_STREAM_EXAMPLES="$OUT/streams.json"
 export ROVER_STREAM_PREDICTIONS="$OUT/stream-predictions.csv"
 export ROVER_MINERAL_EXAMPLES="$OUT/minerals.json"
@@ -67,6 +69,14 @@ python -B "$s/library/catalog.py" build "$ROVER_MINERAL_EXAMPLES" "$ROVER_HARVEY
 python -B "$s/build.py" --minerals "$ROVER_MINERAL_EXAMPLES" --absorbance "$ROVER_HARVEY_EXAMPLES" --water "$ROVER_WATER_EXAMPLES" --catalog "$ROVER_CATALOG" --streams "$ROVER_STREAM_EXAMPLES"
 ```
 
+Reproduce the follow-up checks, generate the two reader forms and build the separate score page with the same environment. The main app uses the versioned aggregate summaries. Running the coastal check requires the unchanged CSV.
+
+```sh
+python -B -W error -m tools.science_review.stream_followup.study "$ROVER_STREAM_SOURCES" --check
+python -B -W error -m tools.science_review.stream_external.study "$ROVER_STREAM_SOURCES" "$ROVER_COASTAL_CSV" --check --predictions "$OUT/external-predictions.csv"
+python -B "$s/reader_study/build.py" "$ROVER_STREAM_EXAMPLES" "$ROVER_STREAM_PREDICTIONS" "$s/build/reader"
+```
+
 Only pass local, trusted study exports to the builder. Optional study exports include reference answers and training data. Keep them separate from field input. The application checks pinned observations and discrete decisions and embeds frozen teaching models. The browser recomputes mixture estimates and fits two-component partial least squares on the Harvard Forest study. Mineral decisions and held-out Finnish water points are replayed. The two soil comparisons use recorded aggregate scores. No generated database or raw measurement files are required for normal repository builds.
 
 ## Test
@@ -79,10 +89,15 @@ node --test tools/science_review/tests/*.test.cjs
 node tools/science_review/tests/workflow.mjs
 node tools/science_review/tests/preview.mjs
 node tools/science_review/tests/performance.mjs
+node tools/science_review/tests/sample_workflow.mjs
+node tools/science_review/tests/sample_edits.mjs
+node tools/science_review/tests/reader_workflow.mjs
 ```
 
 To exercise the two smaller builds as well, generate them with `--out tools/science_review/build/base.html` and `--no-soil --out tools/science_review/build/empty.html`, then set `CHECK_SMALL_BUILDS=1` for the preview command.
 
+For before-and-after timings, put the older app in `tools/science_review/build/review-before.html` and append `review-before.html index.html` to both the performance and sample edit commands. Each run checks that both builds produce the same checksum on the same 500,000 synthetic rows. Reopening verifies a newly parsed file every time. Saving an already verified project is timed separately from serializing fresh input. These are local browser times without disk writes or final screen painting. There is no hardware timing claim.
+
 The browser workflow checks a visit, file import, incorrect units and IDs, correction, overlays, byte-for-byte export, return record, save and recovery from altered data. Preview runs across three viewport sizes. Timing uses synthetic packets and labeled teaching examples. Missing public source files cause explicitly marked skips for the associated unit tests. Study READMEs document full regeneration of published-data results.
 
-**Data terms.** Software is covered by the repository [license](../../LICENSE). Public source measurements and adapted datasets retain their own terms. The USGS subset and Harvard Forest streams are CC0 1.0, the Harvey teaching examples are CC BY-NC-SA 4.0, and the Swiss and Finnish data are CC BY 4.0. Retain the study-specific citations, transformation notes and licenses with any shared data. The full public-data build includes noncommercial teaching material.
+**Data terms.** Software is covered by the repository [license](../../LICENSE). Public source measurements and adapted datasets retain their own terms. The USGS subset and Harvard Forest streams are CC0 1.0, the Harvey teaching examples are CC BY-NC-SA 4.0, and the Swiss, Finnish and Gulf of Mexico data are CC BY 4.0. Retain the study-specific citations, transformation notes and licenses with any shared data. The full public-data build includes noncommercial teaching material.

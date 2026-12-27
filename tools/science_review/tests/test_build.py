@@ -84,7 +84,17 @@ def test_complete_build_contains_original_data_but_no_lookup_predictions(tmp_pat
             assert ex["absorbance"] == subset
     assert len(data["water"]["points"]["runoff"]) == 665
     assert len(data["water"]["points"]["porewater"]) == 319
-    streams = data["streams"]["observations"]["rows"]
+    comparisons = data["streams"]
+    assert comparisons["followup"]["splits"]["new_brook_2024"]["results"]["All"]["n"] == 36
+    coast = comparisons["external"]
+    assert (
+        coast["groups"]["All"]["n"]
+        == coast["external"]["n"] - coast["external"]["missing_doc"]
+        == 234
+    )
+    assert coast["training"]["n"] == 72
+    assert coast["groups"]["All"]["models"]["uv254"]["rmse"] < 0.672
+    streams = comparisons["observations"]["rows"]
     assert len(streams) == 96 and sum(len(r["values"]) for r in streams) == 43296
     assert all(set(r) == {"station", "date", "lab", "values"} for r in streams)
 

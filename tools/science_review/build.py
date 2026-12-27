@@ -145,7 +145,21 @@ def build(
         report = asset(HERE / "stream_study/summary.json", "schema", "hf459-transfer-v1")
         if any(readings[k] != report[k] for k in ("attribution", "license", "source")):
             raise ValueError("Expected matching Harvard Forest attribution")
-        data["streams"] = {"observations": readings, "report": report}
+        followup = asset(HERE / "stream_followup/summary.json", "schema", "hf459-zero-v1")
+        external = asset(
+            HERE / "stream_external/summary.json", "schema", "hf459-coastal-transfer-v1"
+        )
+        if (
+            followup["source"] != report["source"]
+            or external["training"]["source"] != report["source"]
+        ):
+            raise ValueError("Stream comparisons use different training sources")
+        data["streams"] = {
+            "observations": readings,
+            "report": report,
+            "followup": followup,
+            "external": external,
+        }
     if soil:
         data["soil"] = asset(HERE / "soil_study/summary.json", "schema", "soil-transfer-v1")
         data["soilModels"] = asset(HERE / "soil_models/summary.json", "schema", "soil-models-v1")

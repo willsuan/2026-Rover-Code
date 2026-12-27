@@ -1,0 +1,396 @@
+{
+  "schema": "hf459-zero-v1",
+  "source": "https://doi.org/10.6073/pasta/8c70d34ad58a58021dea56acf49e8523",
+  "attribution": "Fichot, Whittington, Hong, Kaiser & Ghosh (2026) · HF459 v1",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "splits": {
+    "new_brook_2025": {
+      "results": {
+        "All": {
+          "n": 24,
+          "models": {
+            "pls2": {
+              "mae": 1.371158,
+              "rmse": 1.581559,
+              "bias": -1.169031,
+              "worst_absolute_error": 2.090525,
+              "negative_estimates": 3,
+              "worst": {
+                "station": "au",
+                "date": "2025-01-14",
+                "lab": 1.444443,
+                "predicted": -0.646082
+              }
+            },
+            "post_zero": {
+              "mae": 0.359974,
+              "rmse": 0.601835,
+              "bias": 0.052896,
+              "worst_absolute_error": 1.898344,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 32.200165
+              }
+            }
+          }
+        },
+        "Arthur": {
+          "n": 16,
+          "models": {
+            "pls2": {
+              "mae": 1.80034,
+              "rmse": 1.873427,
+              "bias": -1.707138,
+              "worst_absolute_error": 2.090525,
+              "negative_estimates": 3,
+              "worst": {
+                "station": "au",
+                "date": "2025-01-14",
+                "lab": 1.444443,
+                "predicted": -0.646082
+              }
+            },
+            "post_zero": {
+              "mae": 0.246349,
+              "rmse": 0.477577,
+              "bias": 0.070812,
+              "worst_absolute_error": 1.626387,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 19.08978
+              }
+            }
+          }
+        },
+        "Nelson": {
+          "n": 8,
+          "models": {
+            "pls2": {
+              "mae": 0.512794,
+              "rmse": 0.696084,
+              "bias": -0.092817,
+              "worst_absolute_error": 1.692462,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 32.406046
+              }
+            },
+            "post_zero": {
+              "mae": 0.587224,
+              "rmse": 0.794013,
+              "bias": 0.017063,
+              "worst_absolute_error": 1.898344,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 32.200165
+              }
+            }
+          }
+        }
+      }
+    },
+    "same_brooks_2025": {
+      "results": {
+        "All": {
+          "n": 24,
+          "models": {
+            "pls2": {
+              "mae": 0.324892,
+              "rmse": 0.512388,
+              "bias": -0.046554,
+              "worst_absolute_error": 1.68901,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 32.409499
+              }
+            },
+            "post_zero": {
+              "mae": 0.31875,
+              "rmse": 0.509943,
+              "bias": 0.000925,
+              "worst_absolute_error": 1.526145,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 18.989538
+              }
+            }
+          }
+        },
+        "Arthur": {
+          "n": 16,
+          "models": {
+            "pls2": {
+              "mae": 0.24338,
+              "rmse": 0.410281,
+              "bias": 0.02077,
+              "worst_absolute_error": 1.363704,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 18.827098
+              }
+            },
+            "post_zero": {
+              "mae": 0.251398,
+              "rmse": 0.459695,
+              "bias": 0.053123,
+              "worst_absolute_error": 1.526145,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 18.989538
+              }
+            }
+          }
+        },
+        "Nelson": {
+          "n": 8,
+          "models": {
+            "pls2": {
+              "mae": 0.487917,
+              "rmse": 0.671538,
+              "bias": -0.181202,
+              "worst_absolute_error": 1.68901,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 32.409499
+              }
+            },
+            "post_zero": {
+              "mae": 0.453452,
+              "rmse": 0.597902,
+              "bias": -0.10347,
+              "worst_absolute_error": 1.457879,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2025-07-02",
+                "lab": 34.098508,
+                "predicted": 32.640629
+              }
+            }
+          }
+        }
+      }
+    },
+    "new_brook_all_years": {
+      "results": {
+        "All": {
+          "n": 96,
+          "models": {
+            "pls2": {
+              "mae": 1.373737,
+              "rmse": 1.976086,
+              "bias": -0.879049,
+              "worst_absolute_error": 11.808073,
+              "negative_estimates": 3,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 38.596088
+              }
+            },
+            "post_zero": {
+              "mae": 0.674845,
+              "rmse": 1.626614,
+              "bias": 0.043065,
+              "worst_absolute_error": 11.361903,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 39.042259
+              }
+            }
+          }
+        },
+        "Arthur": {
+          "n": 64,
+          "models": {
+            "pls2": {
+              "mae": 1.426831,
+              "rmse": 1.467577,
+              "bias": -1.372286,
+              "worst_absolute_error": 2.018405,
+              "negative_estimates": 3,
+              "worst": {
+                "station": "au",
+                "date": "2024-01-15",
+                "lab": 2.618758,
+                "predicted": 0.600354
+              }
+            },
+            "post_zero": {
+              "mae": 0.308522,
+              "rmse": 0.418833,
+              "bias": -0.136129,
+              "worst_absolute_error": 1.875408,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2025-07-16",
+                "lab": 17.463393,
+                "predicted": 19.338801
+              }
+            }
+          }
+        },
+        "Nelson": {
+          "n": 32,
+          "models": {
+            "pls2": {
+              "mae": 1.26755,
+              "rmse": 2.721614,
+              "bias": 0.107423,
+              "worst_absolute_error": 11.808073,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 38.596088
+              }
+            },
+            "post_zero": {
+              "mae": 1.407492,
+              "rmse": 2.754411,
+              "bias": 0.401453,
+              "worst_absolute_error": 11.361903,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 39.042259
+              }
+            }
+          }
+        }
+      }
+    },
+    "new_brook_2024": {
+      "results": {
+        "All": {
+          "n": 36,
+          "models": {
+            "pls2": {
+              "mae": 0.944886,
+              "rmse": 2.419103,
+              "bias": 0.21445,
+              "worst_absolute_error": 11.141533,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 39.262629
+              }
+            },
+            "post_zero": {
+              "mae": 1.098346,
+              "rmse": 2.391596,
+              "bias": -0.077488,
+              "worst_absolute_error": 10.640236,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 39.763925
+              }
+            }
+          }
+        },
+        "Arthur": {
+          "n": 24,
+          "models": {
+            "pls2": {
+              "mae": 0.319876,
+              "rmse": 0.465659,
+              "bias": 0.171487,
+              "worst_absolute_error": 1.380216,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2024-09-17",
+                "lab": 9.807222,
+                "predicted": 11.187437
+              }
+            },
+            "post_zero": {
+              "mae": 0.52389,
+              "rmse": 0.58063,
+              "bias": -0.353176,
+              "worst_absolute_error": 1.2985,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "al",
+                "date": "2024-12-16",
+                "lab": 6.829815,
+                "predicted": 5.531315
+              }
+            }
+          }
+        },
+        "Nelson": {
+          "n": 12,
+          "models": {
+            "pls2": {
+              "mae": 2.194906,
+              "rmse": 4.137935,
+              "bias": 0.300377,
+              "worst_absolute_error": 11.141533,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 39.262629
+              }
+            },
+            "post_zero": {
+              "mae": 2.247259,
+              "rmse": 4.060163,
+              "bias": 0.473886,
+              "worst_absolute_error": 10.640236,
+              "negative_estimates": 0,
+              "worst": {
+                "station": "nb",
+                "date": "2024-11-12",
+                "lab": 50.404162,
+                "predicted": 39.763925
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

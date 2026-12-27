@@ -118,6 +118,11 @@
      <p class="credit">${srcLink("https://www.usgs.gov/data/usgs-spectral-library-version-7-data", "USGS Spectral Library v7")} · Results above are independent analyses. Detailed splits, negative results and tests are in the study notes.</p>
    </article>
    <article class="panel pad">
+     <h2>Would people do better?</h2>
+     <p>In a test on 192 rocks, one expert recognized 24 of 92 samples containing carbonate and made one false call. An algorithm found 38 with three false calls. The same expert had judged the reference labels from rock descriptions. This comparison used infrared reflectance, so its scores cannot predict how well our team will interpret water spectra. ${srcLink("https://www.cmu.edu/dietrich/philosophy/docs/glymour/ramseyetal2002.pdf#page=12", "Ramsey et al. · Table 4")}</p>
+     <p>Our offline exercise asks readers to estimate carbon, flag results they would hold, then revisit cases with or without a suggestion. We have no reader scores yet. Compare errors on the same cases and count what each reader would report.</p>
+   </article>
+   <article class="panel pad">
      <h2>What would change the decision?</h2>
      <ol class="criteria">
        <li><b>Pick a measurable quantity.</b> Record its units, an independent reference value and an error margin the Science team can use.</li>

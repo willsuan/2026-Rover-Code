@@ -1,0 +1,757 @@
+{
+  "schema": "hf459-coastal-transfer-v1",
+  "training": {
+    "source": "https://doi.org/10.6073/pasta/8c70d34ad58a58021dea56acf49e8523",
+    "n": 72,
+    "uv254_range": [
+      10.4713,
+      601.7471
+    ],
+    "lab_range": [
+      1.262716,
+      50.404162
+    ]
+  },
+  "external": {
+    "source": "https://www.bco-dmo.org/dataset/3296",
+    "credit": "Osburn et al. (2011), BCO-DMO 3296",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "sha256": "ffdc3bc890fc415b03843489c6de33e1983a4330d6987c9bb1ab52f3712fff95",
+    "n": 245,
+    "missing_doc": 11,
+    "processing": {
+      "Atchafalaya": {
+        "spectra": 47,
+        "both_rises_and_falls_over_0.001": 47,
+        "negative_coefficients": 1312,
+        "curves_with_negatives": 24
+      },
+      "Mississippi_Plume": {
+        "spectra": 198,
+        "both_rises_and_falls_over_0.001": 198,
+        "negative_coefficients": 10267,
+        "curves_with_negatives": 143
+      }
+    }
+  },
+  "units": {
+    "carbon": "mg C/L",
+    "optics": "Napierian m^-1"
+  },
+  "groups": {
+    "All": {
+      "n": 234,
+      "dates": 11,
+      "uv254_range": [
+        0.9036,
+        36.2612
+      ],
+      "lab_range": [
+        0.295471,
+        5.107077
+      ],
+      "uv254_vs_training": {
+        "below": 199,
+        "inside": 35,
+        "above": 0
+      },
+      "lab_vs_training": {
+        "below": 129,
+        "inside": 105,
+        "above": 0
+      },
+      "models": {
+        "mean": {
+          "mae": 12.418281,
+          "rmse": 12.455739,
+          "bias": 12.418281,
+          "worst_absolute_error": 13.649696,
+          "r2": -165.511937,
+          "negative_estimates": 0,
+          "prediction_range": [
+            13.945166,
+            13.945166
+          ],
+          "worst": {
+            "campaign": "Mississippi_Plume",
+            "date": "20000625",
+            "station": "sample-151",
+            "lab": 0.295471,
+            "predicted": 13.945166
+          }
+        },
+        "uv254": {
+          "mae": 0.517471,
+          "rmse": 0.67144,
+          "bias": -0.486284,
+          "worst_absolute_error": 2.507871,
+          "r2": 0.516139,
+          "negative_estimates": 0,
+          "prediction_range": [
+            0.623448,
+            3.447158
+          ],
+          "worst": {
+            "campaign": "Atchafalaya",
+            "date": "20070509",
+            "station": "GOM18S",
+            "lab": 3.796677,
+            "predicted": 1.288806
+          }
+        },
+        "pls2": {
+          "mae": 0.740994,
+          "rmse": 0.80689,
+          "bias": -0.718305,
+          "worst_absolute_error": 2.464534,
+          "r2": 0.301229,
+          "negative_estimates": 3,
+          "prediction_range": [
+            -0.129935,
+            4.691788
+          ],
+          "worst": {
+            "campaign": "Atchafalaya",
+            "date": "20070509",
+            "station": "GOM18S",
+            "lab": 3.796677,
+            "predicted": 1.332143
+          }
+        },
+        "post_zero": {
+          "mae": 0.719631,
+          "rmse": 0.787516,
+          "bias": -0.698874,
+          "worst_absolute_error": 2.457885,
+          "r2": 0.334382,
+          "negative_estimates": 1,
+          "prediction_range": [
+            -0.085361,
+            4.649735
+          ],
+          "worst": {
+            "campaign": "Atchafalaya",
+            "date": "20070509",
+            "station": "GOM18S",
+            "lab": 3.796677,
+            "predicted": 1.338793
+          }
+        }
+      }
+    },
+    "Atchafalaya": {
+      "n": 37,
+      "dates": 4,
+      "uv254_range": [
+        1.4441,
+        36.2612
+      ],
+      "lab_range": [
+        0.672616,
+        4.744345
+      ],
+      "uv254_vs_training": {
+        "below": 24,
+        "inside": 13,
+        "above": 0
+      },
+      "lab_vs_training": {
+        "below": 15,
+        "inside": 22,
+        "above": 0
+      },
+      "models": {
+        "mean": {
+          "mae": 11.922936,
+          "rmse": 11.998651,
+          "bias": 11.922936,
+          "worst_absolute_error": 13.27255,
+          "r2": -78.486614,
+          "negative_estimates": 0,
+          "prediction_range": [
+            13.945166,
+            13.945166
+          ],
+          "worst": {
+            "campaign": "Atchafalaya",
+            "date": "20070509",
+            "station": "GOM21A",
+            "lab": 0.672616,
+            "predicted": 13.945166
+          }
+        },
+        "uv254": {
+          "mae": 0.52443,
+          "rmse": 0.741248,
+          "bias": -0.518692,
+          "worst_absolute_error": 2.507871,
+          "r2": 0.696642,
+          "negative_estimates": 0,
+          "prediction_range": [
+            0.666613,
+            3.447158
+          ],
+          "worst": {
+            "campaign": "Atchafalaya",
+            "date": "20070509",
+            "station": "GOM18S",
+            "lab": 3.796677,
+            "predicted": 1.288806
+          }
+        },
+        "pls2": {
+          "mae": 0.517383,
+          "rmse": 0.658874,
+          "bias": -0.399814,
+          "worst_absolute_error": 2.464534,
+          "r2": 0.760319,
+          "negative_estimates": 0,
+          "prediction_range": [
+            0.199422,
+            4.691788
+          ],
+          "worst": {
+            "campaign": "Atchafalaya",
+            "date": "20070509",
+            "station": "GOM18S",
+            "lab": 3.796677,
+            "predicted": 1.332143
+          }
+        },
+        "post_zero": {
+          "mae": 0.498263,
+          "rmse": 0.64424,
+          "bias": -0.394133,
+          "worst_absolute_error": 2.457885,
+          "r2": 0.770847,
+          "negative_estimates": 0,
+          "prediction_range": [
+            0.229634,
+            4.649735
+          ],
+          "worst": {
+            "campaign": "Atchafalaya",
+            "date": "20070509",
+            "station": "GOM18S",
+            "lab": 3.796677,
+            "predicted": 1.338793
+          }
+        }
+      }
+    },
+    "Mississippi_Plume": {
+      "n": 197,
+      "dates": 7,
+      "uv254_range": [
+        0.9036,
+        33.3682
+      ],
+      "lab_range": [
+        0.295471,
+        5.107077
+      ],
+      "uv254_vs_training": {
+        "below": 175,
+        "inside": 22,
+        "above": 0
+      },
+      "lab_vs_training": {
+        "below": 114,
+        "inside": 83,
+        "above": 0
+      },
+      "models": {
+        "mean": {
+          "mae": 12.511315,
+          "rmse": 12.53973,
+          "bias": 12.511315,
+          "worst_absolute_error": 13.649696,
+          "r2": -219.906404,
+          "negative_estimates": 0,
+          "prediction_range": [
+            13.945166,
+            13.945166
+          ],
+          "worst": {
+            "campaign": "Mississippi_Plume",
+            "date": "20000625",
+            "station": "sample-151",
+            "lab": 0.295471,
+            "predicted": 13.945166
+          }
+        },
+        "uv254": {
+          "mae": 0.516164,
+          "rmse": 0.657503,
+          "bias": -0.480197,
+          "worst_absolute_error": 1.890958,
+          "r2": 0.392666,
+          "negative_estimates": 0,
+          "prediction_range": [
+            0.623448,
+            3.216119
+          ],
+          "worst": {
+            "campaign": "Mississippi_Plume",
+            "date": "20000627",
+            "station": "sample-210",
+            "lab": 5.107077,
+            "predicted": 3.216119
+          }
+        },
+        "pls2": {
+          "mae": 0.782993,
+          "rmse": 0.831757,
+          "bias": -0.778123,
+          "worst_absolute_error": 1.789083,
+          "r2": 0.028093,
+          "negative_estimates": 3,
+          "prediction_range": [
+            -0.129935,
+            4.233781
+          ],
+          "worst": {
+            "campaign": "Mississippi_Plume",
+            "date": "20000622",
+            "station": "sample-038",
+            "lab": 2.738508,
+            "predicted": 0.949425
+          }
+        },
+        "post_zero": {
+          "mae": 0.761207,
+          "rmse": 0.811609,
+          "bias": -0.756109,
+          "worst_absolute_error": 1.776762,
+          "r2": 0.074607,
+          "negative_estimates": 1,
+          "prediction_range": [
+            -0.085361,
+            4.201576
+          ],
+          "worst": {
+            "campaign": "Mississippi_Plume",
+            "date": "20000622",
+            "station": "sample-038",
+            "lab": 2.738508,
+            "predicted": 0.961746
+          }
+        }
+      }
+    },
+    "salinity_below_1": {
+      "n": 10,
+      "dates": 5,
+      "uv254_range": [
+        14.0301,
+        36.2612
+      ],
+      "lab_range": [
+        3.303025,
+        4.839232
+      ],
+      "uv254_vs_training": {
+        "below": 0,
+        "inside": 10,
+        "above": 0
+      },
+      "lab_vs_training": {
+        "below": 0,
+        "inside": 10,
+        "above": 0
+      },
+      "models": {
+        "mean": {
+          "mae": 10.202899,
+          "rmse": 10.216834,
+          "bias": 10.202899,
+          "worst_absolute_error": 10.642141,
+          "r2": -365.838889,
+          "negative_estimates": 0,
+          "prediction_range": [
+            13.945166,
+            13.945166
+          ],
+          "worst": {
+            "campaign": "Mississippi_Plume",
+            "date": "20000622",
+            "station": "sample-050",
+            "lab": 3.303025,
+            "predicted": 13.945166
+          }
+        },
+        "uv254": {
+          "mae": 1.41296,
+          "rmse": 1.428422,
+          "bias": -1.41296,
+          "worst_absolute_error": 1.870294,
+          "r2": -6.170608,
+          "negative_estimates": 0,
+          "prediction_range": [
+            1.671749,
+            3.447158
+          ],
+          "worst": {
+            "campaign": "Mississippi_Plume",
+            "date": "20000623",
+            "station": "sample-053",
+            "lab": 3.542044,
+            "predicted": 1.671749
+          }
+        },
+        "pls2": {
+          "mae": 0.837917,
+          "rmse": 0.941098,
+          "bias": -0.837917,
+          "worst_absolute_error": 1.699795,
+          "r2": -2.112524,
+          "negative_estimates": 0,
+          "prediction_range": [
+            1.842249,
+            4.691788
+          ],
+          "worst": {
+            "campaign": "Mississippi_Plume",
+            "date": "20000623",
+            "station": "sample-053",
+            "lab": 3.542044,
+            "predicted": 1.842249
+          }
+        },
+        "post_zero": {
+          "mae": 0.850711,
+          "rmse": 0.947797,
+          "bias": -0.850711,
+          "worst_absolute_error": 1.699131,
+          "r2": -2.156993,
+          "negative_estimates": 0,
+          "prediction_range": [
+            1.842913,
+            4.649735
+          ],
+          "worst": {
+            "campaign": "Mississippi_Plume",
+            "date": "20000623",
+            "station": "sample-053",
+            "lab": 3.542044,
+            "predicted": 1.842913
+          }
+        }
+      }
+    },
+    "salinity_1_to_below_30": {
+      "n": 52,
+      "dates": 11,
+      "uv254_range": [
+        2.6335,
+        34.3919
+      ],
+      "lab_range": [
+        1.16867,
+        5.107077
+      ],
+      "uv254_vs_training": {
+        "below": 27,
+        "inside": 25,
+        "above": 0
+      },
+      "lab_vs_training": {
+        "below": 1,
+        "inside": 51,
+        "above": 0
+      },
+      "models": {
+        "mean": {
+          "mae": 11.329702,
+          "rmse": 11.367021,
+          "bias": 11.329702,
+          "worst_absolute_error": 12.776496,
+          "r2": -151.544553,
+          "negative_estimates": 0,
+          "prediction_range": [
+            13.945166,
+            13.945166
+          ],
+          "worst": {
+            "campaign": "Mississippi_Plume",
+            "date": "20000622",
+            "station": "sample-020",
+            "lab": 1.16867,
+            "predicted": 13.945166
+          }
+        },
+        "uv254": {
+          "mae": 0.917251,
+          "rmse": 1.004441,
+          "bias": -0.917251,
+          "worst_absolute_error": 2.507871,
+          "r2": -0.191111,
+          "negative_estimates": 0,
+          "prediction_range": [
+            0.7616,
+            3.297873
+          ],
+          "worst": {
+            "campaign": "Atchafalaya",
+            "date": "20070509",
+            "station": "GOM18S",
+            "lab": 3.796677,
+            "predicted": 1.288806
+          }
+        },
+        "pls2": {
+          "mae": 0.783304,
+          "rmse": 0.902915,
+          "bias": -0.699649,
+          "worst_absolute_error": 2.464534,
+          "r2": 0.037509,
+          "negative_estimates": 0,
+          "prediction_range": [
+            0.464924,
+            4.555832
+          ],
+          "worst": {
+            "campaign": "Atchafalaya",
+            "date": "20070509",
+            "station": "GOM18S",
+            "lab": 3.796677,
+            "predicted": 1.332143
+          }
+        },
+        "post_zero": {
+          "mae": 0.772507,
+          "rmse": 0.893207,
+          "bias": -0.698415,
+          "worst_absolute_error": 2.457885,
+          "r2": 0.058095,
+          "negative_estimates": 0,
+          "prediction_range": [
+            0.484878,
+            4.511202
+          ],
+          "worst": {
+            "campaign": "Atchafalaya",
+            "date": "20070509",
+            "station": "GOM18S",
+            "lab": 3.796677,
+            "predicted": 1.338793
+          }
+        }
+      }
+    },
+    "salinity_30_and_over": {
+      "n": 171,
+      "dates": 10,
+      "uv254_range": [
+        0.9036,
+        7.4813
+      ],
+      "lab_range": [
+        0.295471,
+        2.158377
+      ],
+      "uv254_vs_training": {
+        "below": 171,
+        "inside": 0,
+        "above": 0
+      },
+      "lab_vs_training": {
+        "below": 127,
+        "inside": 44,
+        "above": 0
+      },
+      "models": {
+        "mean": {
+          "mae": 12.873869,
+          "rmse": 12.879368,
+          "bias": 12.873869,
+          "worst_absolute_error": 13.649696,
+          "r2": -1170.451684,
+          "negative_estimates": 0,
+          "prediction_range": [
+            13.945166,
+            13.945166
+          ],
+          "worst": {
+            "campaign": "Mississippi_Plume",
+            "date": "20000625",
+            "station": "sample-151",
+            "lab": 0.295471,
+            "predicted": 13.945166
+          }
+        },
+        "uv254": {
+          "mae": 0.34646,
+          "rmse": 0.436812,
+          "bias": -0.303981,
+          "worst_absolute_error": 1.370621,
+          "r2": -0.347485,
+          "negative_estimates": 0,
+          "prediction_range": [
+            0.623448,
+            1.148753
+          ],
+          "worst": {
+            "campaign": "Mississippi_Plume",
+            "date": "20000621",
+            "station": "sample-011",
+            "lab": 2.094718,
+            "predicted": 0.724097
+          }
+        },
+        "pls2": {
+          "mae": 0.724377,
+          "rmse": 0.768266,
+          "bias": -0.718767,
+          "worst_absolute_error": 1.695915,
+          "r2": -3.168301,
+          "negative_estimates": 3,
+          "prediction_range": [
+            -0.129935,
+            1.05487
+          ],
+          "worst": {
+            "campaign": "Mississippi_Plume",
+            "date": "20000627",
+            "station": "sample-197",
+            "lab": 2.158377,
+            "predicted": 0.462462
+          }
+        },
+        "post_zero": {
+          "mae": 0.697856,
+          "rmse": 0.743417,
+          "bias": -0.691983,
+          "worst_absolute_error": 1.670965,
+          "r2": -2.903013,
+          "negative_estimates": 1,
+          "prediction_range": [
+            -0.085361,
+            1.064638
+          ],
+          "worst": {
+            "campaign": "Mississippi_Plume",
+            "date": "20000627",
+            "station": "sample-197",
+            "lab": 2.158377,
+            "predicted": 0.487412
+          }
+        }
+      }
+    },
+    "unknown_salinity": {
+      "n": 1,
+      "dates": 1,
+      "uv254_range": [
+        1.7319,
+        1.7319
+      ],
+      "lab_range": [
+        0.672616,
+        0.672616
+      ],
+      "uv254_vs_training": {
+        "below": 1,
+        "inside": 0,
+        "above": 0
+      },
+      "lab_vs_training": {
+        "below": 1,
+        "inside": 0,
+        "above": 0
+      },
+      "models": {
+        "mean": {
+          "mae": 13.27255,
+          "rmse": 13.27255,
+          "bias": 13.27255,
+          "worst_absolute_error": 13.27255,
+          "r2": null,
+          "negative_estimates": 0,
+          "prediction_range": [
+            13.945166,
+            13.945166
+          ],
+          "worst": {
+            "campaign": "Atchafalaya",
+            "date": "20070509",
+            "station": "GOM21A",
+            "lab": 0.672616,
+            "predicted": 13.945166
+          }
+        },
+        "uv254": {
+          "mae": 0.016981,
+          "rmse": 0.016981,
+          "bias": 0.016981,
+          "worst_absolute_error": 0.016981,
+          "r2": null,
+          "negative_estimates": 0,
+          "prediction_range": [
+            0.689597,
+            0.689597
+          ],
+          "worst": {
+            "campaign": "Atchafalaya",
+            "date": "20070509",
+            "station": "GOM21A",
+            "lab": 0.672616,
+            "predicted": 0.689597
+          }
+        },
+        "pls2": {
+          "mae": 0.413333,
+          "rmse": 0.413333,
+          "bias": -0.413333,
+          "worst_absolute_error": 0.413333,
+          "r2": null,
+          "negative_estimates": 0,
+          "prediction_range": [
+            0.259283,
+            0.259283
+          ],
+          "worst": {
+            "campaign": "Atchafalaya",
+            "date": "20070509",
+            "station": "GOM21A",
+            "lab": 0.672616,
+            "predicted": 0.259283
+          }
+        },
+        "post_zero": {
+          "mae": 0.382715,
+          "rmse": 0.382715,
+          "bias": -0.382715,
+          "worst_absolute_error": 0.382715,
+          "r2": null,
+          "negative_estimates": 0,
+          "prediction_range": [
+            0.289901,
+            0.289901
+          ],
+          "worst": {
+            "campaign": "Atchafalaya",
+            "date": "20070509",
+            "station": "GOM21A",
+            "lab": 0.672616,
+            "predicted": 0.289901
+          }
+        }
+      }
+    }
+  },
+  "unmet_criteria": [
+    "negative"
+  ],
+  "omitted_dates": 11,
+  "rmse_gain_range_omitting_one_date": [
+    0.018356,
+    0.020489
+  ],
+  "equal_campaign_rmse": {
+    "mean": 12.272173,
+    "uv254": 0.700628,
+    "pls2": 0.750311,
+    "post_zero": 0.732719
+  }
+}
