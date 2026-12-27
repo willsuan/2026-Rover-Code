@@ -67,6 +67,15 @@ try {
     .locator("#status")
     .filter({ hasText: /nonnegative/ })
     .waitFor();
+  for (const [bad, message] of [
+    ["1,000", "no commas"],
+    ["0.0000000000000012", "16 characters"],
+  ]) {
+    await p.locator("#estimate").fill(bad);
+    await p.locator("#commit").click();
+    await p.locator("#status").filter({ hasText: message }).waitFor();
+    assert.equal(await p.locator("#estimate").inputValue(), bad);
+  }
   await response(p, 1, true);
   const progress = await download(p, "#export");
   await p.close();
@@ -78,6 +87,8 @@ try {
     .waitFor();
   await wrong.locator("#new").click();
   assert.equal(await wrong.locator("#example option").count(), 25);
+  for (let i = 1; i <= 16; i++) await response(wrong, i, i % 4 === 0);
+  const otherSet = await download(wrong, "#export");
   await wrong.close();
   p = await open("Reader-B");
   await p.locator("#resume").setInputFiles(json(progress));
@@ -141,6 +152,33 @@ try {
     path: join(out, "reader-run.pdf"),
     margin: { top: ".4in", right: ".4in", bottom: ".4in", left: ".4in" },
   });
+  await score
+    .locator("#responses")
+    .setInputFiles([
+      json(final, "latest.json"),
+      json(first, "first.json"),
+      json(otherSet, "other.json"),
+    ]);
+  await score.locator("#results").filter({ hasText: "3 files · 2 distinct sessions" }).waitFor();
+  assert.equal(await score.locator("#results table").count(), 0);
+  await score.locator("#reveal").click();
+  assert.equal(await score.locator("#results table").count(), 2);
+  await checkView(score, "group");
+  const summary = JSON.parse(await download(score, "#summarySave"));
+  assert.equal(summary.unique, 2);
+  assert.deepEqual(
+    summary.groups.map((g) => [g.form, g.profile, g.cases, g.second]),
+    [
+      ["A", "new", 16, 0],
+      ["B", "practice", 8, 1],
+    ],
+  );
+  assert.equal(summary.groups[1].sessions[0].reports, 3);
+  await score
+    .locator("#responses")
+    .setInputFiles([json(progress, "unfinished.json"), json(final, "latest.json")]);
+  await score.locator("#status").filter({ hasText: "complete first pass" }).waitFor();
+  assert.equal(await score.locator("#results table").count(), 0);
   const changed = JSON.parse(final.toString());
   changed.payload.first[0].value += 1;
   await score.locator("#responses").setInputFiles(json(Buffer.from(JSON.stringify(changed))));
@@ -151,7 +189,7 @@ try {
   assert.equal(await score.locator("#results table").count(), 0);
   assert.deepEqual(faults, []);
   console.log(
-    "Reader forms, contact-free transfers, locked answers, first and second pass, 4 viewport widths, print and scorer passed with synthetic inputs.",
+    "Reader forms, contact-free transfers, locked answers, first and second pass, group comparisons, 4 viewport widths, print and scorer passed with synthetic inputs.",
   );
 } finally {
   if (faults.length) console.error(faults);

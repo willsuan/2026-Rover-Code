@@ -617,3 +617,11 @@ tr:last-child td {
     gap: 9px;
   }
 }
+@media print {
+  .panel.batch {
+    break-inside: auto;
+  }
+  .batch tr {
+    break-inside: avoid;
+  }
+}

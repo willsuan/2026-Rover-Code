@@ -15,6 +15,10 @@ Only after the first pass has been saved, provide the suggestions file. Revisit 
 
 For a completed second pass, compare the decrease in absolute error in each condition. Report the difference in improvement between those shown a suggestion and those simply reconsidered. A positive number favors assistance. Assignment is generated without lab values and stored in the response. Cases from each station are equally split. Show counts of helpful changes, harmful changes and unchanged errors. The control estimates the benefit of a second look. Readers may learn during the exercise, and assignment remains visible to an analyst inspecting files. There is no tamper-proof or double-blind claim.
 
+## Group summaries
+
+Group summaries were added before collecting human responses. They describe each form and exposure status separately. Keep only one session per participant. A session with multiple compatible saves counts once, using the longest saved second pass. Conflicting saves stop the comparison. A complete first pass remains eligible when the second pass is missing or incomplete. Take the median first-pass RMSE across sessions and report the number above, below and tied with the original PLS error. Ties allow 10⁻¹⁰ mg/L numerical tolerance. For the optional second analysis, take the median paired difference in improvement among completed second passes and show that denominator. Use these summaries for description only.
+
 ## Interpretation
 
 Score each completed reader separately. Repeated readers, stations along the same brook and samples from the same date are related. Do not count readers × spectra as independent sites or declare a population winner. Hold flags never remove inconvenient estimates from the primary score. Comparisons on a subset must include coverage and use the same subset for both methods. Reusing training banks or previously seen answers can bias a comparison. File checks detect ordinary mix-ups. They cannot prove who participated, whether a measurement was recognized or whether the protocol was followed.

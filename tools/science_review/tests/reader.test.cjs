@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { start, validate, seal, unseal, hints, validEstimate } = require("../reader_study/core.js");
-const { score, suggestions } = require("../reader_study/score.js");
+const { score, suggestions, compareSessions } = require("../reader_study/score.js");
 const { createHash } = require("node:crypto");
 function mock() {
   const form = { id: "A", cases: {} };
@@ -119,4 +119,74 @@ test("Only assigned suggestions are present, bound to the first pass and verifie
   file.advice.extra = 1;
   await assert.rejects(hints(config, p, JSON.stringify(file)));
   await assert.rejects(suggestions(f, start(f, "new")));
+});
+
+test("Group scores count each session once, keep forms and practice separate and retain the fullest copy", () => {
+  const A = mock(),
+    B = { ...mock(), id: "B" },
+    forms = { A, B };
+  const first = packet(A);
+  first.profile = "new";
+  const finished = structuredClone(first);
+  for (const id of finished.again) {
+    finished.second.push({
+      case: id,
+      value: A.cases[id].lab + (finished.advised.includes(id) ? 0 : 1),
+      hold: false,
+    });
+  }
+  const partial = structuredClone(finished);
+  partial.second = partial.second.slice(0, 4);
+  const other = packet(A);
+  other.profile = "new";
+  for (const r of other.first) {
+    r.value += 2;
+    r.hold = false;
+  }
+  const practice = packet(A),
+    separate = packet(B);
+  separate.profile = "new";
+  const snapshots = [first, finished, other, practice, separate, partial, first];
+  const result = compareSessions(forms, snapshots);
+  assert.deepEqual(result, compareSessions(forms, snapshots.slice().reverse()));
+  assert.equal(result.files, 7);
+  assert.equal(result.unique, 4);
+  assert.deepEqual(
+    result.groups.map((g) => [g.profile, g.form, g.sessions.length]),
+    [
+      ["new", "A", 2],
+      ["new", "B", 1],
+      ["practice", "A", 1],
+    ],
+  );
+  const g = result.groups[0];
+  assert.equal(g.readerMedian, 2);
+  assert.equal(g.lower, 1);
+  assert.equal(g.tied, 0);
+  assert.equal(g.second, 1);
+  assert.equal(g.adviceMedian, 1);
+  assert.equal(g.sessions.find((r) => r.id === first.id).readerReported, null);
+  assert.equal(g.sessions.find((r) => r.id === other.id).readerReported, 3);
+  assert.equal(result.groups[1].adviceMedian, null);
+  assert.equal(JSON.stringify(result).includes('"lab":'), false);
+});
+
+test("Group comparisons fail closed on an incomplete first pass or contradictory versions", () => {
+  const f = mock(),
+    p = packet(f),
+    forms = { A: f };
+  assert.throws(() => compareSessions(forms, []), /at least one/);
+  const incomplete = structuredClone(p);
+  incomplete.first.pop();
+  assert.throws(() => compareSessions(forms, [p, incomplete]), /complete first pass/);
+  const fork = structuredClone(p);
+  fork.first[1].hold = !fork.first[1].hold;
+  assert.throws(() => compareSessions(forms, [p, fork]), /Conflicting/);
+  p.second.push({ case: p.again[0], value: 5, hold: false });
+  const revised = structuredClone(p);
+  revised.second[0].value += 1;
+  assert.throws(() => compareSessions(forms, [revised, p]), /Conflicting/);
+  const partial = compareSessions(forms, [p]);
+  assert.equal(partial.groups[0].second, 0);
+  assert.equal(partial.groups[0].adviceMedian, null);
 });

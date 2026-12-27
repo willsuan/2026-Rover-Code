@@ -148,8 +148,8 @@
  <h2>Dissolved organic carbon</h2>${prior}
  <form id="record" autocomplete="off">
  <label for="estimate">Your estimate in mg/L</label>
- <input id="estimate" type="text" maxlength="16" inputmode="decimal" required placeholder="0.00" aria-describedby="help">
- <p class="small" id="help">Give a best estimate on every reading. A hold keeps it out of your proposed report.</p>
+ <input id="estimate" type="text" inputmode="decimal" required placeholder="0.00" aria-describedby="help">
+ <p class="small" id="help">Use a decimal point with no thousands separators. A hold keeps the reading out of your proposed report.</p>
  <fieldset><legend>Would you report it?</legend><div class="decide"><label><input type="radio" name="decision" required value="report">Report</label><label><input type="radio" name="decision" required value="hold">Hold</label></div></fieldset>
  <button type="submit" class="primary" id="commit">Lock reading ${answers.length + 1} ${answers.length + 1 === n ? "&amp; finish" : "&amp; continue"} →</button>
  </form>
@@ -193,10 +193,13 @@
     editor.onsubmit = (e) => {
       e.preventDefault();
       if (editor !== $("#record")) return;
-      const data = $("#estimate").value.trim().replace(",", ".");
+      const data = $("#estimate").value.trim();
+      if (data.length > 16) return status("Use up to 16 characters. No estimate was recorded.");
       const decision = new FormData(editor).get("decision");
       if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(data) || !Reader.validEstimate(Number(data)))
-        return status("Enter a nonnegative number in mg/L using a decimal point.");
+        return status(
+          "Enter a nonnegative number up to 1,000,000 mg/L with a decimal point and no commas.",
+        );
       if (!["report", "hold"].includes(decision)) return status("Choose Report or Hold.");
       answers.push({ case: id, value: Number(data), hold: decision === "hold" });
       pending = false;

@@ -74,8 +74,82 @@
       advice: Object.fromEntries(packet.advised.map((key) => [key, form.cases[key].pls])),
     });
   }
+  // Several local snapshots can represent a single anonymous session. A later
+  // snapshot may only extend the same second pass. Never guess between forks.
+  function distinctSessions(forms, packets) {
+    R.check(packets.length, "Choose at least one response.");
+    const byId = new Map();
+    for (const p of packets) {
+      R.validate(forms[p.form], p);
+      R.check(
+        p.first.length === p.order.length,
+        "Include only copies with a complete first pass. No scores are shown.",
+      );
+      const previous = byId.get(p.id);
+      if (previous) {
+        const common = Math.min(p.second.length, previous.second.length);
+        const prefix = (copy) => JSON.stringify({ ...copy, second: copy.second.slice(0, common) });
+        R.check(
+          prefix(previous) === prefix(p),
+          "Conflicting versions of session " +
+            p.id.slice(0, 8) +
+            ". Check the original files before scoring.",
+        );
+        if (previous.second.length >= p.second.length) continue;
+      }
+      byId.set(p.id, p);
+    }
+    return Array.from(byId.values()).sort((a, b) => a.id.localeCompare(b.id));
+  }
+  function median(values) {
+    if (!values.length) return null;
+    const ordered = values.slice().sort((a, b) => a - b);
+    const mid = Math.floor(ordered.length / 2);
+    return ordered.length % 2 ? ordered[mid] : (ordered[mid - 1] + ordered[mid]) / 2;
+  }
+  function compareSessions(forms, packets) {
+    const sessions = distinctSessions(forms, packets);
+    const groups = [];
+    for (const profile of ["new", "practice"])
+      for (const form of Object.keys(forms).sort()) {
+        const group = sessions.filter((p) => p.form === form && p.profile === profile);
+        if (!group.length) continue;
+        const results = group.map((p) => {
+          const s = score(forms[form], p);
+          return {
+            id: p.id,
+            reports: s.reportOnly.n,
+            reader: s.all.value.rmse,
+            original: s.all.pls.rmse,
+            line: s.all.uv.rmse,
+            readerReported: s.reportOnly.reader?.rmse ?? null,
+            originalReported: s.reportOnly.pls?.rmse ?? null,
+            adviceGain: s.assisted ? s.assisted.improvement - s.control.improvement : null,
+          };
+        });
+        const gains = results.filter((r) => r.adviceGain !== null).map((r) => r.adviceGain);
+        groups.push({
+          profile,
+          form,
+          cases: group[0].first.length,
+          sessions: results,
+          readerMedian: median(results.map((r) => r.reader)),
+          lower: results.filter((r) => r.reader < r.original - 1e-10).length,
+          tied: results.filter((r) => Math.abs(r.reader - r.original) <= 1e-10).length,
+          second: gains.length,
+          adviceMedian: median(gains),
+        });
+      }
+    return {
+      format: "hf459-session-summary-1",
+      study: sessions[0].study,
+      files: packets.length,
+      unique: sessions.length,
+      groups,
+    };
+  }
   if (typeof module === "object") {
-    module.exports = { score, suggestions };
+    module.exports = { score, suggestions, compareSessions };
     return;
   }
   const { $, status, pick, config, unseal, file, check } = R;
@@ -138,16 +212,60 @@
  </section><button id="print">Print comparison</button>`;
     $("#print").onclick = () => window.print();
   }
+  function displayGroup(result) {
+    const groups = result.groups
+      .map((g) => {
+        const baseline = g.sessions[0];
+        const rows = g.sessions
+          .map(
+            (r) =>
+              `<tr><th>${r.id.slice(0, 8)}</th><td>${number(r.reader)}</td><td>${r.reports} / ${g.cases}</td><td>${number(r.readerReported)}</td><td>${number(r.originalReported)}</td><td>${signed(r.adviceGain)}</td></tr>`,
+          )
+          .join("");
+        const repeats = g.second
+          ? `${g.second} of ${g.sessions.length} finished both passes. Median advice benefit <b>${signed(g.adviceMedian)} mg/L</b>.`
+          : "No complete second passes in this group.";
+        return `<section class="panel batch"><div class="row"><h2>Set ${g.form} · ${g.profile === "new" ? "First exposure" : "Practice"}</h2><span class="pill">${g.sessions.length} ${g.sessions.length === 1 ? "session" : "sessions"} · ${g.cases} cases each</span></div>
+      <p>Median reader RMSE <b>${number(g.readerMedian)} mg/L</b>. Original PLS ${number(baseline.original)} mg/L. The 254 nm line scored ${number(baseline.line)} mg/L.</p>
+      <p>Compared with original PLS, ${g.lower} had lower error, ${g.tied} tied and ${g.sessions.length - g.lower - g.tied} had higher error. ${repeats}</p>
+      ${table(["Session", "All RMSE", "Reported", "Reader on reported", "PLS on reported", "Advice benefit"], rows)}</section>`;
+      })
+      .join("");
+    $("#results").innerHTML =
+      `<section class="panel"><h2>${result.unique} distinct ${result.unique === 1 ? "session" : "sessions"}</h2>
+    <p>${result.files} files loaded. Matching copies count once. Keep one session per person. The same cases recur across readers. Do not pool the forms or interpret these counts as independent field trials.</p>
+    <p class="small">All errors are in mg/L. Only the first estimate counts toward RMSE, including cases held back. The reported columns compare RMSE on the same subset. Advice benefit is the additional drop in mean absolute error over a second look alone. Positive values favor advice. A dash means no reported cases or no completed second pass.</p></section>
+    ${groups}
+    <div class="row"><button id="print">Print comparisons</button><button id="summarySave" class="primary">Save session summary</button></div>`;
+    $("#print").onclick = () => window.print();
+    $("#summarySave").onclick = () =>
+      R.save("reader-summary.json", JSON.stringify(result, null, 2));
+  }
   page.innerHTML = `<div class="eyebrow">Coordinator &nbsp; / &nbsp; Lab results included</div>
  <h1>Reader and model comparison</h1>
  <p class="lead">Open a complete first pass to issue suggestions, or a final file to compare outcomes. Keep this page with the coordinator.</p>
- <div class="panel row import"><label class="file">Open a response<input type="file" id="responses" accept=".json"></label>
- <span class="small">One anonymous session at a time. All scoring runs on this device.</span></div>
+ <div class="panel row import"><label class="file">Open responses<input type="file" id="responses" accept=".json" multiple></label>
+ <span class="small">Choose one file for suggestions or several to compare sessions. All scoring runs on this device.</span></div>
  <div id="results"><section class="panel"><h2>No responses loaded</h2><p>The lab key covers 24 station readings across two forms. Each result compares a reader against the original model on that reader’s exact cases.</p></section></div>`;
-  pick("#responses", async ([item]) => {
+  pick("#responses", async (files) => {
     $("#results").replaceChildren();
-    const p = await unseal(config.forms, await file(item));
-    check(p.study === config.study, "Wrong study.");
+    check(files.length <= 250, "Select up to 250 response files at once.");
+    const packets = [];
+    for (const item of files) {
+      const packet = await unseal(config.forms, await file(item));
+      check(packet.study === config.study, "Wrong study.");
+      packets.push(packet);
+    }
+    if (packets.length > 1) {
+      const sessions = distinctSessions(config.forms, packets);
+      $("#results").innerHTML =
+        `<section class="panel"><h2>${packets.length} files · ${sessions.length} distinct ${sessions.length === 1 ? "session" : "sessions"}</h2>
+        <p>Repeated copies count once. For matching copies the longest second pass is retained. Keep the lab scores hidden until all readings are finished.</p>
+        <button id="reveal">Reveal group scores</button></section>`;
+      $("#reveal").onclick = () => displayGroup(compareSessions(config.forms, packets));
+      return;
+    }
+    const p = packets[0];
     const form = config.forms[p.form];
     check(
       p.first.length === p.order.length,

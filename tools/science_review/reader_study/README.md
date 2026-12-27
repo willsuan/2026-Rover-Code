@@ -10,11 +10,17 @@
 4. The reader confirms the saved first pass or reloads it, opens the matching suggestions file and reconsiders each case. Both groups see their first response. The control group gets no model value. A resumed second pass needs the same suggestions file again.
 5. Collect the final JSON. In `Score.html` open that response, reveal the scores and print locally. Keep one final record per session. For a first pass alone the first saved completed file suffices. Never substitute a later practice attempt. The pages save nothing automatically. Keep downloaded responses, suggestions and printouts outside version control.
 
+### Compare multiple sessions
+
+Select several response files together in **Open responses** (up to 250 files per selection). A single session receives its own results screen when opened alone. Group scoring separates sets A and B and first exposures from practice. Each first pass must be complete. A first-only file can contribute a first score even if no second pass was taken. A partial second pass contributes no advice score.
+
+The coordinator counts a session ID once. Among matching copies it keeps the longest second pass. If first answers, assignments or overlapping second answers disagree, it stops and asks you to check the files. Do not combine multiple sessions from the same person. The software cannot recognize a reader who restarts. **Save session summary** exports per-session and group metrics without names, dates, case labels or raw estimates. Session IDs can still link the summary to someone's original responses. Keep the summary private and separate from response files.
+
 ## Interpret it
 
 Compare the first pass to the **fixed original** two-component partial least squares model on the same readings. Report all-case error first, then the proportion reported and error for both methods on the identical reported subset. The second pass compares changes in mean absolute error between advised and unadvised cases. Negative model predictions remain in the original score. A floor at zero and a 254 nm line are secondary comparisons. The later zero-intercept model was designed after seeing these cases and does not supply advice.
 
-The [protocol](PROTOCOL.md) explains the limits. The two forms differ substantially in difficulty. Across the 24 cases, 21 lab values fall outside the matching training range. Readers can extrapolate from 250–700 nm spectra, but cannot use field context. Keep results by reader and form. The samples share dates and locations. A small exercise cannot establish rover accuracy or a general winner.
+The [protocol](PROTOCOL.md) explains the limits. The two forms differ substantially in difficulty. Across the 24 cases, 21 lab values fall outside the matching training range. Readers can extrapolate from 250–700 nm spectra, but cannot use field context. The group display shows the median of session RMSE values for each form and exposure group. It counts how many had lower, equal or higher RMSE than the original model before rounding. The median advice benefit includes only complete second passes. Keep results by reader and form. The samples share dates and locations. A small exercise cannot establish rover accuracy or a general winner.
 
 ## Rebuild and verify
 
